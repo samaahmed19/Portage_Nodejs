@@ -1,0 +1,40 @@
+# dependencies & build
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# env & secrets (only .env.example is committed)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+firebase-adminsdk*.json
+service-account*.json
+
+# runtime data
+uploads/
+private-files/
+backups/
+logs/
+*.log
+npm-debug.log*
+
+# deploy artifacts
+publish/
+deploy/*.local.*
+app_offline.htm
+
+# local docs that hold credentials
+docs/CREDENTIALS.local.md
+docs/credentials.local.*
+
+# editors & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
