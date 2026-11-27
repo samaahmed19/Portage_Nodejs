@@ -4,6 +4,12 @@ import { DbService } from '../database/db.service';
 import { AccountsService } from '../accounts/accounts.service';
 import { uuidv7 } from '../common/text/ids';
 import { normalizeUsername } from '../common/text/username';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { CatalogService } from '../catalog/catalog.service';
+import { ShowcaseService } from './showcase.service';
+import { readTable } from '../catalog/file-readers';
+import { rowsFromTable } from '../common/portage/catalog-rules';
 
 /**
  * Startup seeding:
@@ -18,6 +24,8 @@ export class SeedService implements OnApplicationBootstrap {
   constructor(
     private readonly db: DbService,
     private readonly accounts: AccountsService,
+    private readonly catalog: CatalogService,
+    private readonly showcase: ShowcaseService,
     @Inject(APP_ENV) private readonly env: AppEnv,
   ) {}
 
@@ -25,6 +33,38 @@ export class SeedService implements OnApplicationBootstrap {
     if (this.env.nodeEnv === 'test') return;
     await this.ensurePlatformOwner();
     if (this.env.seedDemo && this.env.nodeEnv !== 'production') await this.seedDemo();
+    await this.seedCatalog();
+    if (this.env.guestEnabled) await this.showcase.ensure().catch((e: Error) => this.logger.warn(`Showcase not ready: ${e.message}`));
+  }
+
+  /**
+   * First start: when the activity catalog is empty and CATALOG_SEED_FILE exists (default
+   * seed-private/portage_activities.csv, never committed), import it. Rows with errors are skipped and listed.
+   */
+  private async seedCatalog(): Promise<void> {
+    if (!(await this.catalog.isEmpty())) return;
+    const path = resolve(this.env.catalogSeedFile);
+    if (!existsSync(path)) {
+      this.logger.warn(`Activity catalog is empty. Put the activities file at ${path} and restart, or import it from the app (Activities).`);
+      return;
+    }
+    const { table } = await readTable(readFileSync(path));
+    const { rows, headerErrors } = rowsFromTable(table);
+    if (headerErrors.length) {
+      this.logger.error(`Activities file not imported (${headerErrors.join(', ')})`);
+      return;
+    }
+    const good = rows.filter((r) => !r.errors.length);
+    const bad = rows.filter((r) => r.errors.length);
+    const res = await this.catalog.commit(null, {
+      mode: 'replace',
+      rows: good.map((r) => ({
+        domainId: r.domainId!, itemNo: r.itemNo!, ageLabel: r.ageLabel ?? undefined, ageFromMonths: r.ageFromMonths!,
+        ageToMonths: r.ageToMonths!, textAr: r.textAr, textEn: r.textEn ?? undefined, notes: r.notes ?? undefined,
+      })),
+    });
+    this.logger.log(`Activity catalog imported from file: ${res.inserted} activities.`);
+    if (bad.length) this.logger.warn(`Skipped lines: ${bad.map((r) => `${r.line} (${r.errors.join('/')})`).join(', ')}`);
   }
 
   private async ensurePlatformOwner(): Promise<void> {

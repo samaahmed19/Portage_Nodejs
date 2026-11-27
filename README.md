@@ -28,6 +28,14 @@ SEED_DEMO=true
 ```
 With `SEED_DEMO=true` (never in production) a demo center is created and its accounts are printed in the server console.
 
+### Portage activities (licensed, not in git)
+Put the activities file at `seed-private/portage_activities.csv` (the folder is git-ignored). On start, if the catalog is empty,
+it is imported once. After that the platform owner manages the list in the app (Activities tab: import Excel/CSV/PDF, export, add, edit, delete).
+
+### Guest mode
+`GUEST_ENABLED=true` (default) creates a read-only "showcase" center with three sample children; "Explore as a guest" on the
+sign-in screen opens it. Guests can look at everything there and change nothing.
+
 ## Tests
 ```bash
 npm run test:unit                   # pure logic (usernames, phones, ids)

@@ -11,6 +11,7 @@ import { AuthUser, Role } from '../common/auth/auth-user';
 import { classifyIdentifier } from '../common/text/contacts';
 import { uuidv7 } from '../common/text/ids';
 import { ChangePasswordDto, LoginDto } from './auth.dto';
+import { ShowcaseService } from '../bootstrap/showcase.service';
 
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MINUTES = 10;
@@ -34,6 +35,7 @@ export interface MeView {
   role: Role;
   isAdmin: boolean;
   isMainAdmin: boolean;
+  isGuest: boolean;
   locale: 'ar' | 'en';
   theme: 'system' | 'light' | 'dark';
   photoVersion: number;
@@ -51,8 +53,31 @@ export class AuthService {
     private readonly accounts: AccountsService,
     private readonly sessions: SessionsService,
     private readonly audit: AuditService,
+    private readonly showcase: ShowcaseService,
     @Inject(APP_ENV) private readonly env: AppEnv,
   ) {}
+
+  /**
+   * "Explore as guest": a 24-hour read-only session on the showcase center. Many people can be guests
+   * at the same time; each device gets its own session.
+   */
+  async guestLogin(dto: { deviceId?: string; deviceName?: string; platform?: string }, meta: { ip?: string; userAgent?: string }) {
+    if (!this.env.guestEnabled) throw new AppError(403, 'GUEST_DISABLED', 'Guest mode is turned off');
+    const guestId = await this.showcase.ensure();
+    const center = await this.db.one<{ center_id: string }>('SELECT center_id FROM users WHERE id = $1', [guestId]);
+    const sessionId = uuidv7();
+    const ttlSeconds = 24 * 3_600;
+    const deviceId = dto.deviceId || randomUUID();
+    await this.db.exec(
+      `INSERT INTO user_sessions (id, user_id, center_id, device_id, device_name, platform, ip, user_agent, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now() + interval '24 hours')`,
+      [sessionId, guestId, center?.center_id ?? null, deviceId, dto.deviceName ?? null, dto.platform ?? null, meta.ip ?? null,
+        meta.userAgent?.slice(0, 300) ?? null],
+    );
+    await this.audit.log({ centerId: center?.center_id, actorId: guestId, action: 'auth.guest_login', entity: 'session', entityId: sessionId, ip: meta.ip });
+    const token = await this.jwt.signAsync({ sub: guestId, sid: sessionId }, { expiresIn: ttlSeconds });
+    return { token, expiresAt: new Date(Date.now() + ttlSeconds * 1000), deviceId, user: await this.me(guestId) };
+  }
 
   async login(dto: LoginDto, meta: { ip?: string; userAgent?: string }) {
     const id = classifyIdentifier(dto.identifier);
@@ -147,12 +172,12 @@ export class AuthService {
 
   async me(userId: string): Promise<MeView> {
     const r = await this.db.one<{
-      id: string; username: string; display_name: string; role: Role; is_admin: boolean; is_main_admin: boolean;
+      id: string; username: string; display_name: string; role: Role; is_admin: boolean; is_main_admin: boolean; is_guest: boolean;
       locale: 'ar' | 'en'; theme: 'system' | 'light' | 'dark'; photo_version: number; photo_path: string | null;
       uses_default_password: boolean; center_id: string | null; center_name: string | null; center_code: string | null;
       specialist_id: string | null; specialist_name: string | null; profile_completed_at: Date | null;
     }>(
-      `SELECT u.id, u.username, u.display_name, u.role, u.is_admin, u.is_main_admin, u.locale, u.theme,
+      `SELECT u.id, u.username, u.display_name, u.role, u.is_admin, u.is_main_admin, u.is_guest, u.locale, u.theme,
               u.photo_version, u.photo_path, u.uses_default_password,
               c.id AS center_id, c.name AS center_name, c.code AS center_code,
               ch.specialist_id, sp.display_name AS specialist_name, ch.profile_completed_at
@@ -171,6 +196,7 @@ export class AuthService {
       role: r.role,
       isAdmin: r.is_admin,
       isMainAdmin: r.is_main_admin,
+      isGuest: r.is_guest,
       locale: r.locale,
       theme: r.theme,
       photoVersion: r.photo_version,

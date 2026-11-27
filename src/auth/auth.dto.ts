@@ -35,3 +35,9 @@ export class ChangePasswordDto {
   @Length(8, 128)
   newPassword: string;
 }
+
+export class GuestDto {
+  @IsOptional() @IsString() @Length(8, 100) deviceId?: string;
+  @IsOptional() @IsString() @MaxLength(100) deviceName?: string;
+  @IsOptional() @IsIn(['android', 'ios', 'web', 'windows', 'macos', 'linux', 'other']) platform?: string;
+}

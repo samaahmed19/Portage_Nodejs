@@ -19,6 +19,7 @@ interface Row {
   is_admin: boolean;
   is_main_admin: boolean;
   is_hidden: boolean;
+  is_guest: boolean;
   username: string;
   display_name: string;
   locale: 'ar' | 'en';
@@ -64,7 +65,7 @@ export class AuthGuard implements CanActivate {
     }
 
     const row = await this.db.one<Row>(
-      `SELECT u.id, u.center_id, u.role, u.is_admin, u.is_main_admin, u.is_hidden, u.username,
+      `SELECT u.id, u.center_id, u.role, u.is_admin, u.is_main_admin, u.is_hidden, u.is_guest, u.username,
               u.display_name, u.locale, u.status, u.sessions_valid_after,
               c.status AS center_status, c.deleted_at AS center_deleted,
               s.revoked_at AS session_revoked, s.expires_at AS session_expires, s.last_seen_at AS session_last_seen
@@ -93,11 +94,17 @@ export class AuthGuard implements CanActivate {
       isAdmin: row.is_admin,
       isMainAdmin: row.is_main_admin,
       isHidden: row.is_hidden,
+      isGuest: row.is_guest,
       username: row.username,
       displayName: row.display_name,
       locale: row.locale,
     };
     req.user = user;
+
+    // Guests explore read-only: anything but reading (and signing out) is refused.
+    if (user.isGuest && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !String(req.path ?? req.url).endsWith('/auth/logout')) {
+      throw new AppError(403, 'GUEST_READ_ONLY', 'Guests can look around but not change anything');
+    }
 
     // "Last seen" for the devices list; written at most every 5 minutes per session.
     if (Date.now() - row.session_last_seen.getTime() > 5 * 60_000) {

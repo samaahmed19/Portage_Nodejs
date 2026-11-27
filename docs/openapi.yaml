@@ -22,9 +22,76 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /assessments/{id}:
+    get:
+      operationId: get
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /assessments/{id}/cancel:
+    post:
+      operationId: cancel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /assessments/{id}/domains/{domainId}/items:
+    get:
+      operationId: items
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: domainId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /assessments/{id}/errors:
+    get:
+      operationId: errors
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /assessments/{id}/finish:
+    post:
+      operationId: finish
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /assessments/{id}/items/{itemId}:
+    put:
+      operationId: answer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
   /auth/change-password:
     post:
       operationId: changePassword
+      responses: { '200': { description: OK } }
+  /auth/guest:
+    post:
+      operationId: guest
+      security: []
       responses: { '200': { description: OK } }
   /auth/login:
     post:
@@ -56,6 +123,59 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /catalog/activities:
+    get:
+      operationId: list
+      responses: { '200': { description: OK } }
+    post:
+      operationId: create
+      responses: { '200': { description: OK } }
+  /catalog/activities/{id}:
+    delete:
+      operationId: remove
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+    patch:
+      operationId: update
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /catalog/domains:
+    get:
+      operationId: domains
+      responses: { '200': { description: OK } }
+  /catalog/domains/{id}:
+    patch:
+      operationId: updateDomain
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /catalog/export:
+    get:
+      operationId: export
+      responses: { '200': { description: OK } }
+  /catalog/import/commit:
+    post:
+      operationId: commit
+      responses: { '200': { description: OK } }
+  /catalog/import/preview:
+    post:
+      operationId: preview
+      responses: { '200': { description: OK } }
+  /catalog/template:
+    get:
+      operationId: template
+      responses: { '200': { description: OK } }
   /children:
     get:
       operationId: list
@@ -66,6 +186,23 @@ paths:
   /children/{id}:
     get:
       operationId: get
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children/{id}/assessments:
+    get:
+      operationId: list
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+    post:
+      operationId: start
       parameters:
         - name: id
           in: path

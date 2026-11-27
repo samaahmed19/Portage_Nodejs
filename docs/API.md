@@ -1,6 +1,6 @@
-# Smart Portage API (phase 1: accounts)
+# Smart Portage API (phase 2: accounts, activities, assessment)
 
-Base URL: `/api`. JSON in and out. Every route needs `Authorization: Bearer <token>` except `POST /auth/login` and `GET /health`.
+Base URL: `/api`. JSON in and out. Every route needs `Authorization: Bearer <token>` except `POST /auth/login`, `POST /auth/guest` and `GET /health`.
 
 ## Errors
 Always `{ "statusCode": 400, "code": "VALIDATION_FAILED", "message": "...", "fields": { "fullName": "..." } }`.
@@ -20,7 +20,17 @@ The app translates by `code`:
 | WRONG_PASSWORD, WEAK_PASSWORD, INVALID_SPECIALIST, CANNOT_REMOVE_SELF | 400 | |
 | FILE_TOO_LARGE | 413 | photo > 2 MB |
 | UNSUPPORTED_FILE | 400 | not JPG/PNG/WebP (checked from the bytes) |
-| TOO_MANY_REQUESTS | 429 | rate limit (login: 20 / 15 min / IP) |
+| TOO_MANY_REQUESTS | 429 | rate limit (login: 20 / 15 min / IP; guest: 30 / 15 min / IP) |
+| GUEST_READ_ONLY | 403 | a guest tried to change something |
+| GUEST_DISABLED | 403 | `GUEST_ENABLED=false` |
+| IMPORT_PARSE_FAILED | 400 | the uploaded file could not be read |
+| PDF_NOT_AVAILABLE | 400 | PDF reading needs `pdfjs-dist` on the server (not installed yet) |
+| CATALOG_EMPTY | 409 | no activities in the included domains for this child's age |
+| ASSESSMENT_IN_PROGRESS | 409 | the child already has an open assessment (`fields.assessmentId`) |
+| ASSESSMENT_LOCKED | 409 | the assessment is finished or cancelled |
+| ANSWER_OUT_OF_ORDER | 409 | answer the next activity, or change an earlier one; clearing is only for the last answer |
+| DOMAIN_STOPPED | 409 | the domain stopped (N fails in a row); only change an earlier answer |
+| ASSESSMENT_NOT_READY | 409 | some domains are not stopped/completed yet |
 
 ## Roles
 `platform_owner` (hidden) · `center_admin` (main admin + hidden backup `sys-<code>`) · `specialist` (may be granted admin) · `child` (used by the guardian).
@@ -30,6 +40,7 @@ The app translates by `code`:
 ### Auth
 | Method | Path | Who | Notes |
 |---|---|---|---|
+| POST | /auth/guest | public | `{ deviceId?, deviceName?, platform? }` → same as login, for the read-only showcase center (24 h) |
 | POST | /auth/login | public | `{ identifier, password, deviceId?, deviceName?, platform? }` → `{ token, expiresAt, deviceId, user }`. Identifier = username, or a phone/email enabled for sign-in |
 | POST | /auth/logout | any | ends this device's session |
 | GET | /auth/me | any | account summary |
@@ -73,6 +84,33 @@ The app translates by `code`:
 | PATCH | /platform/accounts/:id/move | `{ centerId, specialistId? }` (child needs a specialist of the target center) |
 | PATCH | /platform/accounts/:id/status | `{ status: active|disabled }` |
 | POST | /platform/accounts/:id/reset-password | `{ newPassword? }` |
+
+### Activities catalog (Portage book; global, not per center)
+Reading: platform owner, center admins, specialists (and the guest). Writing: platform owner only.
+| Method | Path | Notes |
+|---|---|---|
+| GET | /catalog/domains | 6 domains with counts; `inAssessment` (infant is off by default) |
+| PATCH | /catalog/domains/:id | `{ inAssessment }` |
+| GET | /catalog/activities?domainId=&q= | ordered by domain + number; `q` ignores Arabic letter variants |
+| POST | /catalog/activities | `{ domainId, itemNo?, ageLabel?, ageFromMonths, ageToMonths, textAr, textEn?, notes? }` (no number = last + 1; an existing number shifts the rest down) |
+| PATCH | /catalog/activities/:id | same fields, all optional |
+| DELETE | /catalog/activities/:id | soft delete (204); running assessments keep their snapshot |
+| POST | /catalog/import/preview | multipart `file` (CSV, XLSX, PDF; ≤ 10 MB) → `{ format, rows[{line, domainId, itemNo, ..., errors[], warnings[]}], headerErrors, summary }`. Saves nothing |
+| POST | /catalog/import/commit | `{ mode: replace|merge, rows }` (the reviewed rows) → `{ inserted, updated, removed }` |
+| GET | /catalog/export?format=xlsx|csv | the whole list in the import format |
+| GET | /catalog/template?format=xlsx|csv | empty file with the headers + one example row |
+
+### Assessment (child's specialist, center admins, platform owner)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /children/:id/assessments | newest first (cancelled ones hidden) |
+| POST | /children/:id/assessments | starts one: a frozen copy of every activity from month 0 up to the child's age (capped at `PORTAGE_MAX_MONTHS`, 36 = Part 1) |
+| GET | /assessments/:id | totals + per-domain progress (`status` pending/in_progress/stopped/completed, `consecutiveFails`, `stopAfter`) + `readyToFinish` |
+| GET | /assessments/:id/domains/:domainId/items | the domain's activities in order with `result`, `isNext`, `locked` |
+| PUT | /assessments/:id/items/:itemId | `{ result: pass|fail|null }`. In order only; after `ASSESSMENT_STOP_AFTER` (10) fails in a row the domain stops (`justStopped: true`). Changing an earlier answer re-evaluates the domain (it can reopen) |
+| POST | /assessments/:id/finish | locks it (all domains stopped/completed) |
+| POST | /assessments/:id/cancel | 204 |
+| GET | /assessments/:id/errors | the "cannot do" activities grouped by domain (input for Feature 3) |
 
 ### Health
 | GET | /health | public | `{ status, db, time }` |

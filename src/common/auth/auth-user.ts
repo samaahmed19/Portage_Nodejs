@@ -9,6 +9,8 @@ export interface AuthUser {
   isAdmin: boolean;
   isMainAdmin: boolean;
   isHidden: boolean;
+  /** Read-only explorer of the showcase center. */
+  isGuest: boolean;
   username: string;
   displayName: string;
   locale: 'ar' | 'en';

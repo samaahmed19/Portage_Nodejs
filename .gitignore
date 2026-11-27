@@ -39,3 +39,6 @@ docs/credentials.local.*
 .DS_Store
 Thumbs.db
 dist-unit/
+
+# Licensed content (Portage activities) and local seeds: never committed
+seed-private/

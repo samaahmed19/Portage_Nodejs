@@ -10,7 +10,8 @@ for dirpath, _, files in os.walk(os.path.join(ROOT, 'src')):
             continue
         src = open(os.path.join(dirpath, name), encoding='utf-8').read()
         for cls in re.split(r"(?=@Controller\()", src)[1:]:
-            base = re.match(r"@Controller\('([^']*)'\)", cls).group(1)
+            mb = re.match(r"@Controller\((?:'([^']*)')?\)", cls)
+            base = (mb.group(1) or '') if mb else ''
             prev_end = 0
             for v in re.finditer(r"@(Get|Post|Put|Patch|Delete)\((?:'([^']*)')?\)", cls):
                 after = cls[v.end():]

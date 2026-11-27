@@ -16,6 +16,9 @@ import { PlatformModule } from './platform/platform.module';
 import { HealthController } from './health/health.controller';
 import { SeedService } from './bootstrap/seed.service';
 import { EnvModule } from './config/env.module';
+import { CatalogModule } from './catalog/catalog.module';
+import { AssessmentsModule } from './assessments/assessments.module';
+import { ShowcaseModule } from './bootstrap/showcase.module';
 
 const env: AppEnv = loadEnv();
 
@@ -32,6 +35,9 @@ const env: AppEnv = loadEnv();
     ChildrenModule,
     StaffModule,
     PlatformModule,
+    CatalogModule,
+    AssessmentsModule,
+    ShowcaseModule,
   ],
   controllers: [HealthController],
   providers: [

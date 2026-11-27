@@ -18,6 +18,14 @@ export interface AppEnv {
   platformOwnerUsername?: string;
   platformOwnerPassword?: string;
   seedDemo: boolean;
+  /** Part 1 of the assessment covers activities whose age stage starts before this (36 = three years). */
+  portageMaxMonths: number;
+  /** Consecutive failures that stop an assessment domain. */
+  assessmentStopAfter: number;
+  /** "Explore as guest": a read-only session on a showcase center. */
+  guestEnabled: boolean;
+  /** First start only: activities file imported when the catalog is empty (kept out of git). */
+  catalogSeedFile: string;
 }
 
 function bool(v: string | undefined, fallback = false): boolean {
@@ -68,6 +76,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     platformOwnerUsername: source.PLATFORM_OWNER_USERNAME || undefined,
     platformOwnerPassword: source.PLATFORM_OWNER_PASSWORD || undefined,
     seedDemo,
+    portageMaxMonths: int(source.PORTAGE_MAX_MONTHS, 36),
+    assessmentStopAfter: int(source.ASSESSMENT_STOP_AFTER, 10),
+    guestEnabled: bool(source.GUEST_ENABLED, true),
+    catalogSeedFile: source.CATALOG_SEED_FILE || 'seed-private/portage_activities.csv',
   };
 }
 

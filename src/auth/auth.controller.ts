@@ -6,7 +6,7 @@ import type { AuthUser } from '../common/auth/auth-user';
 import { SessionsService } from '../accounts/sessions.service';
 import { AuditService } from '../audit/audit.service';
 import { AuthService } from './auth.service';
-import { ChangePasswordDto, LoginDto } from './auth.dto';
+import { ChangePasswordDto, GuestDto, LoginDto } from './auth.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -23,6 +23,15 @@ export class AuthController {
   @HttpCode(200)
   login(@Body() dto: LoginDto, @Req() req: Request) {
     return this.auth.login(dto, { ip: req.ip, userAgent: req.headers['user-agent'] });
+  }
+
+  /** Explore the app read-only, without an account. 30 per 15 min per IP. */
+  @Public()
+  @Throttle({ default: { limit: 30, ttl: 15 * 60_000 } })
+  @Post('guest')
+  @HttpCode(200)
+  guest(@Body() dto: GuestDto, @Req() req: Request) {
+    return this.auth.guestLogin(dto, { ip: req.ip, userAgent: req.headers['user-agent'] });
   }
 
   @Post('logout')
