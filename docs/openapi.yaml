@@ -1,0 +1,315 @@
+openapi: 3.0.3
+info:
+  title: Smart Portage API
+  version: 0.1.0
+  description: Generated from the controllers by scripts/openapi_gen.py. Details in docs/API.md.
+servers:
+  - url: /api
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+security:
+  - bearer: []
+paths:
+  /accounts/{id}/photo:
+    get:
+      operationId: photo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      responses: { '200': { description: OK } }
+  /auth/login:
+    post:
+      operationId: login
+      security: []
+      responses: { '200': { description: OK } }
+  /auth/logout:
+    post:
+      operationId: logout
+      responses: { '200': { description: OK } }
+  /auth/me:
+    get:
+      operationId: me
+      responses: { '200': { description: OK } }
+  /auth/sessions:
+    get:
+      operationId: listSessions
+      responses: { '200': { description: OK } }
+  /auth/sessions/revoke-others:
+    post:
+      operationId: revokeOthers
+      responses: { '200': { description: OK } }
+  /auth/sessions/{id}:
+    delete:
+      operationId: revokeSession
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children:
+    get:
+      operationId: list
+      responses: { '200': { description: OK } }
+    post:
+      operationId: create
+      responses: { '200': { description: OK } }
+  /children/{id}:
+    get:
+      operationId: get
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children/{id}/contacts:
+    put:
+      operationId: replaceContacts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children/{id}/photo:
+    post:
+      operationId: setPhoto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children/{id}/profile:
+    patch:
+      operationId: updateProfile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children/{id}/reset-password:
+    post:
+      operationId: resetPassword
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children/{id}/sessions:
+    get:
+      operationId: sessions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children/{id}/sessions/revoke-all:
+    post:
+      operationId: revokeAll
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children/{id}/sessions/{sessionId}:
+    delete:
+      operationId: revokeSession
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: sessionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children/{id}/specialist:
+    patch:
+      operationId: assign
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /health:
+    get:
+      operationId: health
+      security: []
+      responses: { '200': { description: OK } }
+  /platform/accounts:
+    get:
+      operationId: accounts
+      responses: { '200': { description: OK } }
+  /platform/accounts/{id}/move:
+    patch:
+      operationId: move
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /platform/accounts/{id}/reset-password:
+    post:
+      operationId: resetPassword
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /platform/accounts/{id}/status:
+    patch:
+      operationId: status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /platform/centers:
+    get:
+      operationId: centers
+      responses: { '200': { description: OK } }
+    post:
+      operationId: createCenter
+      responses: { '200': { description: OK } }
+  /platform/centers/{id}:
+    patch:
+      operationId: updateCenter
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /platform/centers/{id}/backup-admin/reset:
+    post:
+      operationId: resetBackup
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /profile:
+    get:
+      operationId: get
+      responses: { '200': { description: OK } }
+    patch:
+      operationId: update
+      responses: { '200': { description: OK } }
+  /profile/contacts:
+    put:
+      operationId: contacts
+      responses: { '200': { description: OK } }
+  /profile/photo:
+    delete:
+      operationId: removePhoto
+      responses: { '200': { description: OK } }
+    post:
+      operationId: setPhoto
+      responses: { '200': { description: OK } }
+  /staff:
+    get:
+      operationId: list
+      responses: { '200': { description: OK } }
+    post:
+      operationId: create
+      responses: { '200': { description: OK } }
+  /staff/{id}:
+    delete:
+      operationId: remove
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+    get:
+      operationId: get
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /staff/{id}/admin:
+    delete:
+      operationId: revokeAdmin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+    post:
+      operationId: grantAdmin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /staff/{id}/contacts:
+    put:
+      operationId: contacts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /staff/{id}/profile:
+    patch:
+      operationId: updateProfile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /staff/{id}/reset-password:
+    post:
+      operationId: resetPassword
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /staff/{id}/sessions:
+    get:
+      operationId: sessions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /staff/{id}/sessions/revoke-all:
+    post:
+      operationId: revokeAll
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }

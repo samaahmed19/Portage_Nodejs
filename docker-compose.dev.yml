@@ -1,0 +1,16 @@
+# Local development database only. Production uses a managed Postgres (see docs/reference/05-DEPLOYMENT.md).
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: portage-dev-db
+    environment:
+      POSTGRES_USER: portage
+      POSTGRES_PASSWORD: portage
+      POSTGRES_DB: portage_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - portage_pg:/var/lib/postgresql/data
+      - ./scripts/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+volumes:
+  portage_pg:

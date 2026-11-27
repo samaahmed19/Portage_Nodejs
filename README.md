@@ -1,15 +1,38 @@
-# Portage: backend (Node.js)
+# Smart Portage: backend (Node.js)
 
-NestJS + PostgreSQL API for the Portage graduation project. The Flutter app lives in [`samaahmed19/Portage_Flutter1`](https://github.com/samaahmed19/Portage_Flutter1).
+NestJS + PostgreSQL API for **Smart Portage**: follow-up of children with Down syndrome through the Portage method, from the center to home.
+The Flutter app lives in [`samaahmed19/Portage_Flutter1`](https://github.com/samaahmed19/Portage_Flutter1).
 
-**Status:** Phase 0 (reference and planning). No application code yet.
+- Working rules: [`CLAUDE.md`](CLAUDE.md) · Knowledge base: [`docs/reference/00-INDEX.md`](docs/reference/00-INDEX.md)
+- API: [`docs/API.md`](docs/API.md) · [`docs/openapi.yaml`](docs/openapi.yaml) · Changes: [`docs/CHANGES-1.md`](docs/CHANGES-1.md)
 
-- Working rules: [`CLAUDE.md`](CLAUDE.md)
-- Knowledge base from the team's earlier projects: [`docs/reference/00-INDEX.md`](docs/reference/00-INDEX.md)
-- Backend design: [`docs/reference/03-BACKEND-NODE-ARCHITECTURE.md`](docs/reference/03-BACKEND-NODE-ARCHITECTURE.md)
-- Env variable names: [`.env.example`](.env.example)
+## Run locally
+Needs Node 22+ and Docker (for Postgres).
+
+```bash
+npm install
+npm run db:up                       # Postgres 16 in Docker (portage_dev + portage_test)
+cp .env.example .env                # then fill the values (see below)
+npm run build
+node --env-file=.env dist/main.js   # migrates the DB, then listens on :5000
+```
+
+Minimum `.env` for development:
+```
+DATABASE_URL=postgres://portage:portage@127.0.0.1:5432/portage_dev
+JWT_SECRET=<at least 32 random characters>
+CLIENT_URL=http://localhost:8080
+PLATFORM_OWNER_USERNAME=owner
+PLATFORM_OWNER_PASSWORD=<your password>
+SEED_DEMO=true
+```
+With `SEED_DEMO=true` (never in production) a demo center is created and its accounts are printed in the server console.
+
+## Tests
+```bash
+npm run test:unit                   # pure logic (usernames, phones, ids)
+npm run test:e2e                    # API against portage_test (needs npm run db:up)
+python3 scripts/openapi_gen.py      # regenerate docs/openapi.yaml after changing routes
+```
 
 Branches: one per phase, same name in both repos (`phase-<N>-<name>`).
-
----
-Amer And Mannona Apps · +201011245647
