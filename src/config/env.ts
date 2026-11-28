@@ -63,7 +63,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     port: int(source.PORT, 5000),
     databaseUrl,
     jwtSecret,
-    clientUrls: (source.CLIENT_URL ?? 'http://localhost:8080')
+    clientUrls: (source.CLIENT_URL ?? 'http://localhost:8090')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean),

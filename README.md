@@ -21,9 +21,9 @@ node --env-file=.env dist/main.js   # migrates the DB, then listens on :5000
 
 Minimum `.env` for development:
 ```
-DATABASE_URL=postgres://portage:portage@127.0.0.1:5432/portage_dev
+DATABASE_URL=postgres://portage:portage@127.0.0.1:5433/portage_dev
 JWT_SECRET=<at least 32 random characters>
-CLIENT_URL=http://localhost:8080
+CLIENT_URL=http://localhost:8090
 PLATFORM_OWNER_USERNAME=owner
 PLATFORM_OWNER_PASSWORD=<your password>
 SEED_DEMO=true

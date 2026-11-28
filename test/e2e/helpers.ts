@@ -1,5 +1,5 @@
 // Must be imported FIRST by every e2e spec: forces a *_test database and a test secret.
-const testUrl = process.env.DATABASE_URL_TEST ?? 'postgres://portage:portage@127.0.0.1:5432/portage_test';
+const testUrl = process.env.DATABASE_URL_TEST ?? 'postgres://portage:portage@127.0.0.1:5433/portage_test';
 if (!/\/[^/]+_test(\?|$)/.test(testUrl)) {
   throw new Error('DATABASE_URL_TEST must point at a database whose name ends with _test');
 }

@@ -13,15 +13,26 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const envPath = join(root, '.env');
 
 if (existsSync(envPath)) {
-  console.log('.env exists: left as it is.');
+  // Older setups used host ports 5432 / 8080, which clash with other projects' containers.
+  const before = readFileSync(envPath, 'utf8');
+  const after = before
+    .replace(/\r$/gm, '')
+    .replace(/@127\.0\.0\.1:5432\/portage_(dev|test)/g, '@127.0.0.1:5433/portage_$1')
+    .replace(/^CLIENT_URL=http:\/\/localhost:8080$/m, 'CLIENT_URL=http://localhost:8090');
+  if (after !== before) {
+    writeFileSync(envPath, after);
+    console.log('.env updated to the new local ports (database 5433, app 8090).');
+  } else {
+    console.log('.env exists: left as it is.');
+  }
 } else {
   const ownerPassword = randomBytes(9).toString('base64url');
   const values = {
     NODE_ENV: 'development',
-    DATABASE_URL: 'postgres://portage:portage@127.0.0.1:5432/portage_dev',
-    DATABASE_URL_TEST: 'postgres://portage:portage@127.0.0.1:5432/portage_test',
+    DATABASE_URL: 'postgres://portage:portage@127.0.0.1:5433/portage_dev',
+    DATABASE_URL_TEST: 'postgres://portage:portage@127.0.0.1:5433/portage_test',
     JWT_SECRET: randomBytes(48).toString('base64url'),
-    CLIENT_URL: 'http://localhost:8080',
+    CLIENT_URL: 'http://localhost:8090',
     PLATFORM_OWNER_USERNAME: 'owner',
     PLATFORM_OWNER_PASSWORD: ownerPassword,
     SEED_DEMO: 'true',

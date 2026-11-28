@@ -3,7 +3,10 @@
 Everything lives in the **Downloads** folder:
 `Downloads/Portage_Nodejs`, `Downloads/Portage_Flutter1` and the licensed activities file `Downloads/portage_activities.csv`.
 Two terminals: one for the API (stays running), one for the app.
-Open http://localhost:8080 when the app is up. The platform owner's password is printed once by `setup-local.mjs` (first run only).
+
+Local ports (chosen so they do not clash with the team's other projects, e.g. Ordira uses 5432 and 8080):
+API **5000**, app **8090**, Postgres **5433** (container `portage-dev-db`).
+Open http://localhost:8090 when the app is up. The platform owner's password is printed once by `setup-local.mjs` (first run only).
 
 ## Windows (cmd)
 
@@ -44,7 +47,7 @@ git pull
 call flutter pub get
 call flutter gen-l10n
 call flutter analyze
-call flutter run -d web-server --web-port 8080 --dart-define-from-file=env/dev.json
+call flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json
 ```
 
 ## Ubuntu (bash)
@@ -80,7 +83,7 @@ git fetch origin && git checkout phase-2-assessment && git pull
 flutter pub get
 flutter gen-l10n
 flutter analyze
-flutter run -d web-server --web-port 8080 --dart-define-from-file=env/dev.json
+flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json
 ```
 
 ## Optional: API e2e tests (with the database up, API stopped or running)
