@@ -1,4 +1,4 @@
-import { api, bearer, createApp, login, ownerToken } from './helpers';
+import { DEFAULT_CHILD_PASSWORD, api, bearer, createApp, login, ownerToken } from './helpers';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { INestApplication } from '@nestjs/common';
@@ -7,6 +7,8 @@ let app: INestApplication;
 let owner: string;
 let sp: string;
 let childId: string;
+let assessmentId: string;
+let childUsername: string;
 
 /** A tiny catalog: 15 motor activities in the first year, 3 social ones at 2-3 years. */
 const rows = [
@@ -25,6 +27,7 @@ before(async () => {
   sp = await login(app, 'dr-sara', 'Sara@12345');
   const child = await api(app).post('/api/children').set(bearer(sp)).send({ fullName: 'Ahmed', ageYears: 1, ageMonths: 2 });
   childId = child.body.child.id;
+  childUsername = child.body.credentials.username;
 });
 
 after(async () => app?.close());
@@ -49,6 +52,7 @@ test('assessment: 14-month-old gets the first-year motor activities only; 10 fai
   const started = await api(app).post(`/api/children/${childId}/assessments`).set(bearer(sp));
   assert.equal(started.status, 201, JSON.stringify(started.body));
   const id = started.body.id;
+  assessmentId = id;
   const motor = started.body.domains.find((d: { domainId: string }) => d.domainId === 'motor');
   const social = started.body.domains.find((d: { domainId: string }) => d.domainId === 'social');
   assert.equal(motor.totalItems, 15);
@@ -88,6 +92,36 @@ test('assessment: 14-month-old gets the first-year motor activities only; 10 fai
   assert.equal(done.body.status, 'completed');
   const locked = await api(app).put(`/api/assessments/${id}/items/${items[0].id}`).set(bearer(sp)).send({ result: 'fail' });
   assert.equal(locked.body.code, 'ASSESSMENT_LOCKED');
+});
+
+test('weekly plan: chosen failed activities become the child plan; the child sees it; a new plan archives the old one', async () => {
+  const errors = (await api(app).get(`/api/assessments/${assessmentId}/errors`).set(bearer(sp))).body;
+  const motor = errors.domains.find((d: { domainId: string }) => d.domainId === 'motor');
+  const picked = motor.items.slice(0, 2).map((i: { id: string }) => i.id);
+
+  const empty = await api(app).post(`/api/assessments/${assessmentId}/weekly-plans`).set(bearer(sp)).send({ itemIds: [] });
+  assert.equal(empty.status, 400);
+  const items = (await api(app).get(`/api/assessments/${assessmentId}/domains/motor/items`).set(bearer(sp))).body;
+  const passed = items.find((i: { result: string }) => i.result === 'pass');
+  const wrong = await api(app).post(`/api/assessments/${assessmentId}/weekly-plans`).set(bearer(sp)).send({ itemIds: [passed.id] });
+  assert.equal(wrong.body.code, 'PLAN_ITEMS_INVALID');
+
+  const plan = await api(app).post(`/api/assessments/${assessmentId}/weekly-plans`).set(bearer(sp)).send({ itemIds: picked, notes: 'twice a day' });
+  assert.equal(plan.status, 201, JSON.stringify(plan.body));
+  assert.equal(plan.body.total, 2);
+  assert.equal(plan.body.status, 'active');
+
+  const childToken = await login(app, childUsername, DEFAULT_CHILD_PASSWORD);
+  const mine = await api(app).get(`/api/children/${childId}/weekly-plans`).set(bearer(childToken));
+  assert.equal(mine.status, 200);
+  assert.equal(mine.body[0].id, plan.body.id);
+  const cannot = await api(app).post(`/api/assessments/${assessmentId}/weekly-plans`).set(bearer(childToken)).send({ itemIds: picked });
+  assert.equal(cannot.status, 403);
+
+  const second = await api(app).post(`/api/assessments/${assessmentId}/weekly-plans`).set(bearer(sp)).send({ itemIds: [picked[0]] });
+  assert.equal(second.status, 201);
+  const all = (await api(app).get(`/api/children/${childId}/weekly-plans`).set(bearer(sp))).body;
+  assert.deepEqual(all.map((p: { status: string }) => p.status), ['active', 'archived']);
 });
 
 test('guest explores read-only', async () => {

@@ -18,6 +18,7 @@ import { SeedService } from './bootstrap/seed.service';
 import { EnvModule } from './config/env.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { AssessmentsModule } from './assessments/assessments.module';
+import { WeeklyPlansModule } from './weekly-plans/weekly-plans.module';
 import { ShowcaseModule } from './bootstrap/showcase.module';
 
 const env: AppEnv = loadEnv();
@@ -37,6 +38,7 @@ const env: AppEnv = loadEnv();
     PlatformModule,
     CatalogModule,
     AssessmentsModule,
+    WeeklyPlansModule,
     ShowcaseModule,
   ],
   controllers: [HealthController],

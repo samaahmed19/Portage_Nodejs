@@ -93,8 +93,42 @@ export class ShowcaseService {
             this.logger.warn(`Sample assessment skipped: ${e.message}`);
           });
         }
+        if (c.assessment === 'completed') await this.samplePlan(child.id, center!.id, guest.id);
       }
     }
     return guest.id;
+  }
+
+  /** A sample weekly plan for the finished sample assessment: two activities of the first domain, one of the next. */
+  private async samplePlan(childId: string, centerId: string, createdBy: string): Promise<void> {
+    if (await this.db.one('SELECT 1 FROM weekly_plans WHERE child_id = $1', [childId])) return;
+    const a = await this.db.one<{ id: string }>("SELECT id FROM assessments WHERE child_id = $1 AND status = 'completed' ORDER BY started_at DESC LIMIT 1", [childId]);
+    if (!a) return;
+    const fails = await this.db.many<{ id: string; domain_id: string; item_no: number; age_label: string | null; text_ar: string; text_en: string | null }>(
+      `SELECT i.id, i.domain_id, i.item_no, i.age_label, i.text_ar, i.text_en
+         FROM assessment_items i JOIN assessment_domains ad ON ad.assessment_id = i.assessment_id AND ad.domain_id = i.domain_id
+        WHERE i.assessment_id = $1 AND i.result = 'fail' ORDER BY ad.sort_order, i.position`,
+      [a.id],
+    );
+    const domains = [...new Set(fails.map((f) => f.domain_id))].slice(0, 2);
+    const picked = [...fails.filter((f) => f.domain_id === domains[0]).slice(0, 2), ...fails.filter((f) => f.domain_id === domains[1]).slice(0, 1)];
+    if (picked.length === 0) return;
+    await this.db.tx(async (tx) => {
+      const planId = uuidv7();
+      await this.db.exec(
+        'INSERT INTO weekly_plans (id, center_id, child_id, assessment_id, created_by) VALUES ($1, $2, $3, $4, $5)',
+        [planId, centerId, childId, a.id, createdBy],
+        tx,
+      );
+      let pos = 0;
+      for (const f of picked) {
+        await this.db.exec(
+          `INSERT INTO weekly_plan_items (id, plan_id, assessment_item_id, domain_id, position, item_no, age_label, text_ar, text_en)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+          [uuidv7(), planId, f.id, f.domain_id, ++pos, f.item_no, f.age_label, f.text_ar, f.text_en],
+          tx,
+        );
+      }
+    });
   }
 }

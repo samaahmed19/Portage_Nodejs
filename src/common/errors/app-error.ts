@@ -32,6 +32,7 @@ export type ErrorCode =
   | 'ASSESSMENT_NOT_READY'
   | 'GUEST_READ_ONLY'
   | 'GUEST_DISABLED'
+  | 'PLAN_ITEMS_INVALID'
   | 'INTERNAL_ERROR';
 
 export interface ErrorBody {

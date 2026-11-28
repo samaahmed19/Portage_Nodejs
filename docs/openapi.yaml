@@ -84,6 +84,15 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /assessments/{id}/weekly-plans:
+    post:
+      operationId: create
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
   /auth/change-password:
     post:
       operationId: changePassword
@@ -285,6 +294,15 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /children/{id}/weekly-plans:
+    get:
+      operationId: list
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
   /health:
     get:
       operationId: health
@@ -444,6 +462,15 @@ paths:
   /staff/{id}/sessions/revoke-all:
     post:
       operationId: revokeAll
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /weekly-plans/{id}:
+    get:
+      operationId: get
       parameters:
         - name: id
           in: path

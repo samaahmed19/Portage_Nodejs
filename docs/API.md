@@ -1,4 +1,4 @@
-# Smart Portage API (phase 2: accounts, activities, assessment)
+# Smart Portage API (phase 3: accounts, activities, assessment, errors report and weekly plan)
 
 Base URL: `/api`. JSON in and out. Every route needs `Authorization: Bearer <token>` except `POST /auth/login`, `POST /auth/guest` and `GET /health`.
 
@@ -30,7 +30,8 @@ The app translates by `code`:
 | ASSESSMENT_LOCKED | 409 | the assessment is finished or cancelled |
 | ANSWER_OUT_OF_ORDER | 409 | answer the next activity, or change an earlier one; clearing is only for the last answer |
 | DOMAIN_STOPPED | 409 | the domain stopped (N fails in a row); only change an earlier answer |
-| ASSESSMENT_NOT_READY | 409 | some domains are not stopped/completed yet |
+| ASSESSMENT_NOT_READY | 409 | some domains are not stopped/completed yet; or a weekly plan was requested before finishing |
+| PLAN_ITEMS_INVALID | 400 | the selection is empty, has more than 20 activities, or contains an activity the child did not fail (`fields.itemIds` = `empty`, `too_many`, `not_failed`; `fields.ids`) |
 
 ## Roles
 `platform_owner` (hidden) · `center_admin` (main admin + hidden backup `sys-<code>`) · `specialist` (may be granted admin) · `child` (used by the guardian).
@@ -111,6 +112,14 @@ Reading: platform owner, center admins, specialists (and the guest). Writing: pl
 | POST | /assessments/:id/finish | locks it (all domains stopped/completed) |
 | POST | /assessments/:id/cancel | 204 |
 | GET | /assessments/:id/errors | the "cannot do" activities grouped by domain (input for Feature 3) |
+
+### Errors report and weekly plan (Feature 3)
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | /assessments/:id/errors | owner, center admin, child's specialist | the "cannot do" activities grouped by domain: `{ total, domains: [{ domainId, nameAr, nameEn, items: [{ id, position, itemNo, ageLabel, textAr, textEn }] }] }` |
+| POST | /assessments/:id/weekly-plans | owner, center admin, child's specialist | `{ itemIds: uuid[1..20], weekStart?: YYYY-MM-DD, notes? }` → the plan. The assessment must be finished. Archives the child's previous active plan |
+| GET | /children/:id/weekly-plans | + the child account itself | newest first, with items grouped by domain |
+| GET | /weekly-plans/:id | + the child account itself | one plan |
 
 ### Health
 | GET | /health | public | `{ status, db, time }` |
