@@ -9,5 +9,6 @@
 | Viva Q&A (309) | `docs/site/Portage_Viva_QA.html` (source `docs/site/viva.py`) |
 | Defense slides + Arabic presenting guide | `docs/defense/deck/`; source `docs/defense/content.js`; build `docs/defense/build.sh` |
 | Read-only accounts SQL report | `docs/sql/accounts_report.sql` |
+| Book study file (each English paragraph + Arabic explanation, one tab per chapter) | `docs/study/Portage_Book_Study_AR.html`; regenerate `python3 docs/study/gen_study.py` |
 | Run locally (Windows + Ubuntu) | `docs/RUN-LOCAL.md` |
 | Changes per phase | `docs/CHANGES-1.md`, `docs/CHANGES-2.md` |
