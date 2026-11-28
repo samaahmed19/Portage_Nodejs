@@ -12,6 +12,19 @@ export interface MigrateOptions {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** user@host:port/db of a connection string, never the password (safe to log). */
+export function describeDatabaseUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    return `${decodeURIComponent(u.username) || '?'}@${u.hostname}:${u.port || '5432'}${u.pathname}`;
+  } catch {
+    return '(unreadable DATABASE_URL)';
+  }
+}
+
+// Wrong password / unknown user / missing database: waiting will not fix these.
+const FATAL_PG_CODES = new Set(['28P01', '28000', '3D000']);
+
 /**
  * Applies migrations/NNNN_name.sql in order, each in its own transaction, recording them in
  * schema_migrations. Waits for Postgres first (lesson from Ordira: booting before the DB
@@ -31,8 +44,15 @@ export async function migrate(opts: MigrateOptions): Promise<string[]> {
         await pool.query('SELECT 1');
         break;
       } catch (err) {
+        const code = (err as { code?: string }).code ?? '';
+        if (FATAL_PG_CODES.has(code)) {
+          throw new Error(
+            `Database refused ${describeDatabaseUrl(opts.databaseUrl)}: ${(err as Error).message}. ` +
+              'Check DATABASE_URL (a DATABASE_URL already set in the shell wins over the .env file).',
+          );
+        }
         if (i >= attempts) throw err;
-        log(`Waiting for the database (${i}/${attempts}): ${(err as Error).message}`);
+        log(`Waiting for the database ${describeDatabaseUrl(opts.databaseUrl)} (${i}/${attempts}): ${(err as Error).message}`);
         await sleep(delayMs);
       }
     }
