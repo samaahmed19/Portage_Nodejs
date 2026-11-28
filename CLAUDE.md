@@ -17,6 +17,7 @@ Portage = **Flutter app** (`samaahmed19/Portage_Flutter1`: Android, iOS, Web, Wi
 12. Anything touching money, contracts or identity data gets an explicit security and legal note in the reply. Legal texts are templates until a lawyer reviews them.
 13. UI: no emoji, no heavy gradients, no "AI-generated" look. Loading, empty and error states on every screen.
 14. **After every phase, send complete local-run commands twice: Ubuntu (bash) and Windows (cmd).** The projects and the activities file always live in the **Downloads** folder (`~/Downloads`, `%USERPROFILE%\Downloads`). Keep `docs/RUN-LOCAL.md` in both repos up to date with the same commands.
+15. **Docs, graduation book, slides, viva and deployment docs follow `docs/reference/09-DOCS-BOOK-DELIVERY.md`**, built from `docs/PROJECT-TRUTH.md` (every number comes from there). Stage files by name (`git add <files>`), never `git add -A` / `git add .`.
 
 ## Backend invariants (Portage_Nodejs)
 - Tenant data carries `tenant_id`, indexes lead with it, composite FKs; cross-tenant = **404**. Tenant and role come from the DB, never the token.
