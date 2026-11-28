@@ -22,6 +22,10 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /activity-log:
+    get:
+      operationId: list
+      responses: { '200': { description: OK } }
   /assessments/{id}:
     get:
       operationId: get
@@ -245,6 +249,15 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /children/{id}/history:
+    get:
+      operationId: history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
   /children/{id}/photo:
     post:
       operationId: setPhoto
@@ -333,6 +346,14 @@ paths:
     get:
       operationId: health
       security: []
+      responses: { '200': { description: OK } }
+  /notifications:
+    get:
+      operationId: list
+      responses: { '200': { description: OK } }
+  /notifications/read:
+    post:
+      operationId: read
       responses: { '200': { description: OK } }
   /platform/accounts:
     get:

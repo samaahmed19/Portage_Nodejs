@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DbService, Queryable } from '../database/db.service';
 import { AuditService } from '../audit/audit.service';
 import { ProfileService } from '../profile/profile.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { AppError, badRequest, notFound } from '../common/errors/app-error';
 import { AuthUser, ChildRef, canManageChild, canSeeChild } from '../common/auth/auth-user';
 import { uuidv7 } from '../common/text/ids';
@@ -69,6 +70,7 @@ export class WeeklyPlansService {
     private readonly db: DbService,
     private readonly audit: AuditService,
     private readonly profile: ProfileService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private async access(actor: AuthUser, childId: string, mode: 'see' | 'manage', db?: Queryable): Promise<ChildRef> {
@@ -193,6 +195,11 @@ export class WeeklyPlansService {
         { centerId: ref.centerId, actorId: actor.id, action: 'weekly_plan.created', entity: 'weekly_plan', entityId: planId, ip, meta: { items: pos, domains: check.domains } },
         tx,
       );
+      // The guardian (child account) is told a new plan arrived.
+      await this.notifications.notify(
+        { centerId: ref.centerId, userId: a.child_id, kind: 'plan_created', entity: 'weekly_plan', entityId: planId, childId: a.child_id, data: { total: pos } },
+        tx,
+      );
     });
     return this.get(actor, planId);
   }
@@ -239,6 +246,16 @@ export class WeeklyPlansService {
         { centerId: p.center_id, actorId: actor.id, action: 'weekly_plan.home_marked', entity: 'weekly_plan', entityId: p.id, ip, meta: { item: it.id, status } },
         tx,
       );
+      // The child's specialist is told the guardian marked activities (merged per plan while unread).
+      if (status !== null) {
+        const sp = await this.db.one<{ specialist_id: string; full_name: string }>('SELECT specialist_id, full_name FROM children WHERE user_id = $1', [p.child_id], tx);
+        if (sp) {
+          await this.notifications.notify(
+            { centerId: p.center_id, userId: sp.specialist_id, kind: 'home_marked', entity: 'weekly_plan', entityId: p.id, childId: p.child_id, data: { childName: sp.full_name } },
+            tx,
+          );
+        }
+      }
     });
     return this.get(actor, planId);
   }
@@ -290,6 +307,15 @@ export class WeeklyPlansService {
         },
         tx,
       );
+      // The guardian is told when the specialist confirms an activity is mastered.
+      if (change === 'set') {
+        const item = await this.db.one<{ item_no: number; text_ar: string }>('SELECT item_no, text_ar FROM weekly_plan_items WHERE id = $1', [it.id], tx);
+        await this.notifications.notify(
+          { centerId: p.center_id, userId: p.child_id, kind: 'item_mastered', entity: 'weekly_plan', entityId: p.id, childId: p.child_id,
+            data: { itemNo: item?.item_no ?? null, textAr: item?.text_ar ?? null } },
+          tx,
+        );
+      }
     });
     return this.get(actor, planId);
   }

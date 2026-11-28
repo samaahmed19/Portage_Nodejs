@@ -206,6 +206,32 @@ test('cycle: finishing opens 8 weekly sessions; the next assessment is locked un
   assert.equal(range.status, 400);
 });
 
+test('notifications and the activity log: the guardian hears of plans, the specialist of home marks; admins read the log', async () => {
+  const childToken = await login(app, childUsername, DEFAULT_CHILD_PASSWORD);
+  const mine = (await api(app).get('/api/notifications').set(bearer(childToken))).body;
+  assert.ok(mine.unread >= 1, JSON.stringify(mine));
+  assert.ok(mine.items.some((n: { kind: string }) => n.kind === 'plan_created'));
+  const spN = (await api(app).get('/api/notifications?unread=true').set(bearer(sp))).body;
+  const marked = spN.items.find((n: { kind: string }) => n.kind === 'home_marked');
+  assert.ok(marked, JSON.stringify(spN));
+  assert.ok(marked.count >= 1);
+  await api(app).post('/api/notifications/read').set(bearer(sp)).send({ ids: [marked.id] }).expect(200);
+  await api(app).post('/api/notifications/read').set(bearer(childToken)).send({}).expect(200);
+  assert.equal((await api(app).get('/api/notifications').set(bearer(childToken))).body.unread, 0);
+
+  // A plain specialist cannot read the center log; the center admin can; the child's history is for its staff.
+  assert.equal((await api(app).get('/api/activity-log').set(bearer(sp))).status, 403);
+  const admin = await login(app, 'admin-nour', 'Admin@12345');
+  const log = await api(app).get('/api/activity-log?action=weekly_plan.').set(bearer(admin));
+  assert.equal(log.status, 200, JSON.stringify(log.body));
+  assert.ok(log.body.items.length > 0);
+  assert.ok(log.body.items.every((x: { action: string }) => x.action.startsWith('weekly_plan.')));
+  const hist = await api(app).get(`/api/children/${childId}/history`).set(bearer(sp));
+  assert.equal(hist.status, 200);
+  assert.ok(hist.body.items.some((x: { action: string }) => x.action === 'assessment.completed'));
+  assert.equal((await api(app).get(`/api/children/${childId}/history`).set(bearer(childToken))).status, 403);
+});
+
 test('guest explores read-only', async () => {
   const g = await api(app).post('/api/auth/guest').send({ deviceId: 'guest-device-1', platform: 'web' });
   assert.equal(g.status, 200, JSON.stringify(g.body));

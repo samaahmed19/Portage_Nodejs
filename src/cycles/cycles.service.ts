@@ -8,6 +8,7 @@ import { AppError, badRequest, notFound } from '../common/errors/app-error';
 import { AuthUser, ChildRef, canManageChild, canSeeChild, isCenterAdmin, isPlatform } from '../common/auth/auth-user';
 import { CYCLE_WEEKS, attendanceRate, cleanLayout, cycleState, parseSessionStatus } from '../common/portage/cycle-rules';
 import { generateCycleSessions } from './session-schedule';
+import { NotificationsService } from '../notifications/notifications.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -46,6 +47,7 @@ export class CyclesService {
     private readonly profile: ProfileService,
     private readonly assessments: AssessmentsService,
     @Inject(APP_ENV) private readonly env: AppEnv,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // ------------------------------------------------------------ helpers
@@ -247,6 +249,21 @@ export class CyclesService {
           meta: { status: status ?? null, moved: at !== null, shifted } },
         tx,
       );
+      // The guardian is told when a session is moved or cancelled.
+      if (status === 'cancelled' || (at && at.getTime() !== s.scheduled_at.getTime())) {
+        await this.notifications.notify(
+          {
+            centerId: ref.centerId,
+            userId: s.child_id,
+            kind: status === 'cancelled' ? 'session_cancelled' : 'session_moved',
+            entity: 'therapy_session',
+            entityId: s.id,
+            childId: s.child_id,
+            data: { sessionNo: s.session_no, at: (at ?? s.scheduled_at).toISOString(), shifted },
+          },
+          tx,
+        );
+      }
     });
     const r = await this.db.one<SessionRow>(`${SESSION_SELECT} WHERE s.id = $1`, [id]);
     return this.sessionView(r!);

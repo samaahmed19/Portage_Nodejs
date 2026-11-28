@@ -1,4 +1,4 @@
-# Smart Portage API (phase 5: accounts, activities, assessment, errors report, weekly plan, follow-up, cycles, sessions and dashboard)
+# Smart Portage API (phase 6: + notifications and the activity log)
 
 Base URL: `/api`. JSON in and out. Every route needs `Authorization: Bearer <token>` except `POST /auth/login`, `POST /auth/guest` and `GET /health`.
 
@@ -147,6 +147,23 @@ A child is assessed on entry and then every 8 weeks; between two assessments the
 | POST | /assessments/:id/sessions | owner, center admin, child's specialist | `{ firstAt? }` creates the cycle's sessions for an assessment finished before Feature 5 (409 `SESSIONS_EXIST`) |
 | GET | /dashboard?specialistId=&centerId= | owner, center admin, specialist | `{ layout, kpis: { children, inCycle, firstAssessmentNeeded, inProgress, due, overdue, sessionsToday, sessionsWeek, toRecord, attendance, homeRate, toRetest, mastered30 }, today[], week[], due[], retest[], attention[], sessionsTrend[8], masteredTrend[8], domains[] }` |
 | PUT | /dashboard/layout | owner, center admin, specialist | `{ order: card[], hidden: card[] }` (cards: kpis, today, week, due, retest, attention, sessionsTrend, masteredTrend, domains); unknown keys are dropped |
+
+### Notifications and activity log (phase 6, from CS Gawda and the ERP)
+Notifications are written in the same transaction as the event and merged while unread (same kind on the same plan or session: `count` + 1). The text is made by the app: `kind` + `data`.
+
+| kind | to | data |
+|---|---|---|
+| plan_created | the child account | `{ total }` |
+| home_marked | the child's specialist | `{ childName }` |
+| item_mastered | the child account | `{ itemNo, textAr }` |
+| session_moved / session_cancelled | the child account | `{ sessionNo, at, shifted }` |
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | /notifications?unread=true | every signed-in account | `{ unread, items: [{ id, kind, entity, entityId, childId, data, count, createdAt, updatedAt, read }] }`, 60 newest |
+| POST | /notifications/read | every signed-in account | `{ ids?: uuid[] }`; omit `ids` to mark all as read |
+| GET | /activity-log?actorId=&action=&from=&to=&before=&centerId= | center admins (their center), platform owner | 50 newest per page, `{ items: [{ id, at, action, entity, entityId, actorId, actorName, actorRole, meta, ip }], next }`; `action` is a prefix (`assessment.`); the hidden backup admin and the platform owner are left out of a center's view |
+| GET | /children/:id/history?before= | owner, center admin, child's specialist | everything recorded about the child (account, assessments, plans, sessions), sign-ins excluded |
 
 ### Health
 | GET | /health | public | `{ status, db, time }` |

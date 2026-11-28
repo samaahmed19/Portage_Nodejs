@@ -20,6 +20,8 @@ import { CatalogModule } from './catalog/catalog.module';
 import { AssessmentsModule } from './assessments/assessments.module';
 import { WeeklyPlansModule } from './weekly-plans/weekly-plans.module';
 import { CyclesModule } from './cycles/cycles.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { ActivityLogModule } from './activity-log/activity-log.module';
 import { ShowcaseModule } from './bootstrap/showcase.module';
 
 const env: AppEnv = loadEnv();
@@ -41,6 +43,8 @@ const env: AppEnv = loadEnv();
     AssessmentsModule,
     WeeklyPlansModule,
     CyclesModule,
+    NotificationsModule,
+    ActivityLogModule,
     ShowcaseModule,
   ],
   controllers: [HealthController],
