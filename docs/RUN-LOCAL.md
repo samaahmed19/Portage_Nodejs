@@ -86,6 +86,11 @@ flutter analyze
 flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json
 ```
 
+## Local accounts page
+`node scripts/credentials-page.mjs` writes `seed-private/credentials.html` (git-ignored): the platform owner from this machine's `.env`,
+the demo accounts (`SEED_DEMO=true`), the child default password, and the guest. Local only; never share or commit it.
+Open it: Ubuntu `xdg-open seed-private/credentials.html` · Windows `start seed-private\credentials.html`.
+
 ## Optional: API e2e tests (with the database up, API stopped or running)
 Windows: `cd /d %USERPROFILE%\Downloads\Portage_Nodejs && call npm run test:e2e`
 Ubuntu: `cd ~/Downloads/Portage_Nodejs && npm run test:e2e`
