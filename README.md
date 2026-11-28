@@ -7,6 +7,8 @@ The Flutter app lives in [`samaahmed19/Portage_Flutter1`](https://github.com/sam
 - API: [`docs/API.md`](docs/API.md) · [`docs/openapi.yaml`](docs/openapi.yaml) · Changes: [`docs/CHANGES-1.md`](docs/CHANGES-1.md)
 
 ## Run locally
+Full step-by-step commands for Windows and Ubuntu: [docs/RUN-LOCAL.md](docs/RUN-LOCAL.md) (`node scripts/setup-local.mjs` creates `.env` and copies the activities file).
+
 Needs Node 22+ and Docker (for Postgres).
 
 ```bash
