@@ -64,13 +64,14 @@ Local ports: API 5000, app 8090, Postgres 5433.
 | SQL migrations / tables | 2 / 11 |
 | Flutter Dart files in `lib/` (without generated l10n) / lines | 72 / 7,343 |
 | Flutter features | 8 (assessment, auth, catalog, children, home, platform, profile, staff) |
-| Screens (Stateless/Stateful widgets incl. sub-widgets) | 60 |
+| Pages / dialogs | 21 / 2 (60 widget classes in total) |
 | l10n keys (each in AR + EN) | 352 |
 | Direct pub dependencies | 15 (+ flutter_test, flutter_lints) |
 
 ## 9. Verification status
 - Run for real on Ubuntu (team machine, 2026-11-28): backend build, migrations, boot, `/api/health` ok (db ok), Flutter web sign-in screen with the bear. Catalog import from the real file: copied, import log not confirmed yet.
-- Unit tests 24/24 run here. e2e tests written, not run yet. `flutter analyze`: 3 findings fixed, re-run pending.
+- Unit tests 24/24 run here. e2e tests written, not run yet. `flutter analyze`: 3 findings fixed (re-run pending); assessment answer buttons raised to 48 px.
+- Local ports moved to Postgres 5433 / app 8090 after clashes with another project's containers.
 
 ## Re-measure
 ```bash

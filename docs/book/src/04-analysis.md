@@ -19,7 +19,7 @@ TABLE: Functional requirements
 | FR-04 | The platform owner lists every account (hidden ones included), disables or enables it, resets its password and moves it to another center. |
 | FR-05 | A center admin adds and deletes specialists; a specialist with children can only be deleted after the children are moved to another specialist. |
 | FR-06 | A center admin grants or removes admin rights of a specialist; the main admin cannot lose them or be deleted by other admins. |
-| FR-07 | A specialist creates a child account with the child's name and age in months (required) and a phone (optional). |
+| FR-07 | A specialist creates a child account with the child's name and age (years required, extra months optional) and a phone (optional); an English spelling of the name is optional. |
 | FR-08 | The child's username is the first name in Latin letters plus three random letters, lower-case, unique on the platform and never changed; the password is the configured default. |
 | FR-09 | After creating a child, the credentials are shown in a card that can be copied, captured, downloaded, sent and printed, and the assessment can start at once. |
 | FR-10 | The guardian completes the child's profile step by step: guardian name and relation, birth date, gender, address, notes, any number of contacts and a photo. |

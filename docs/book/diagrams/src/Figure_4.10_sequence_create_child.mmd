@@ -5,7 +5,7 @@ sequenceDiagram
   participant C as ChildrenService
   participant A as AccountsService
   participant DB as PostgreSQL
-  S->>App: name (required), age in months (required), phone (optional)
+  S->>App: name (required), age in years + months (required), phone (optional)
   App->>C: POST /api/children
   C->>DB: BEGIN
   C->>A: uniqueChildUsername(first name)
