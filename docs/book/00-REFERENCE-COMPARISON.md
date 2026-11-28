@@ -40,4 +40,4 @@ Nothing (sentences or figures) is copied from them.
    sub-order: requirements and analysis → software process model → functional requirements → system users → user stories → system models.
 3. **Front matter** = template order + List of Tables (CS Gawda), all with real page numbers (PAGEREF).
 4. **Diagrams:** every type in the template plus state, deployment and architecture (CS Gawda level), PNG 2x + Mermaid sources.
-5. Running header like CS Gawda ("Graduation Project 2026 / 2027 | Smart Portage") inside the border; footer brand line only if the team confirms.
+5. Running header like CS Gawda ("Graduation Project 2026 / 2027 | Smart Portage") inside the border; **no brand footer** (team decision, 2026-11-28). Cover data: `COVER.md`.
