@@ -1,0 +1,61 @@
+erDiagram
+  CENTERS ||--o{ USERS : "has"
+  USERS ||--o| CHILDREN : "child profile (center_id, user_id)"
+  USERS ||--o{ CHILDREN : "specialist (center_id, specialist_id)"
+  USERS ||--o{ USER_CONTACTS : "has"
+  USERS ||--o{ USER_SESSIONS : "signs in on"
+  USERS ||--o{ AUDIT_LOGS : "actor"
+  CENTERS {
+    uuid id PK
+    text name
+    text code UK
+    text status
+  }
+  USERS {
+    uuid id PK
+    uuid center_id FK
+    text role
+    bool is_admin
+    bool is_main_admin
+    bool is_hidden
+    bool is_guest
+    text username UK
+    text password_hash
+    bool uses_default_password
+    text status
+    int failed_logins
+    timestamptz locked_until
+  }
+  CHILDREN {
+    uuid user_id PK
+    uuid center_id FK
+    uuid specialist_id FK
+    text full_name
+    int age_months_at_entry
+    date birth_date
+    text gender
+    text guardian_name
+  }
+  USER_CONTACTS {
+    uuid id PK
+    uuid user_id FK
+    text kind
+    text value
+    text normalized
+    bool login_enabled
+  }
+  USER_SESSIONS {
+    uuid id PK
+    uuid user_id FK
+    text device_id
+    timestamptz expires_at
+    timestamptz revoked_at
+  }
+  AUDIT_LOGS {
+    uuid id PK
+    uuid center_id
+    uuid actor_id
+    text action
+    text entity
+    jsonb meta
+  }

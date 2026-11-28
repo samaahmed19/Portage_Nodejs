@@ -1,0 +1,24 @@
+flowchart TB
+  S[Specialist]
+  P51((5.1<br/>Build the<br/>snapshot))
+  P52((5.2<br/>Check the<br/>answer))
+  P53((5.3<br/>Save and evaluate<br/>the domain))
+  P54((5.4<br/>Finish and<br/>lock))
+  P55((5.5<br/>List activities<br/>not achieved))
+  D3[(D3 children)]
+  D4[(D4 activities)]
+  D5[(D5 assessments, domains, items)]
+  S -- "start" --> P51
+  D3 -- "age in months" --> P51
+  D4 -- "activities up to the age, max 36" --> P51
+  P51 -- "items and domains" --> D5
+  S -- "result" --> P52
+  D5 -- "answers in order" --> P52
+  P52 -- "accepted" --> P53
+  P52 -. "refused (409)" .-> S
+  P53 -- "result, counts, status" --> D5
+  P53 -. "stopped / completed" .-> S
+  S -- "finish" --> P54
+  P54 -- "status completed" --> D5
+  D5 -- "fails" --> P55
+  P55 -. "grouped by domain" .-> S

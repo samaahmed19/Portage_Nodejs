@@ -1,0 +1,13 @@
+flowchart TD
+  A([Specialist creates the child]) --> B[Username = name + 3 letters<br/>password = default]
+  B --> C[Credentials handed to the guardian]
+  C --> D[Guardian signs in with the username]
+  D --> W{Still the default<br/>password?}
+  W -- "yes" --> X[Warning shown until it is changed] --> E
+  W -- "no" --> E
+  E{Profile complete?<br/>guardian, relation, birth date,<br/>gender, phone}
+  E -- "no" --> F[Guardian fills the profile<br/>step by step] --> E
+  E -- "yes" --> G{Phone / e-mail used for<br/>sign-in by another account?}
+  G -- "yes" --> H[Saved, not enabled for sign-in<br/>the app explains why] --> J
+  G -- "no" --> I[Enabled for sign-in] --> J
+  J([Guardian can sign in with<br/>username, phone or e-mail])

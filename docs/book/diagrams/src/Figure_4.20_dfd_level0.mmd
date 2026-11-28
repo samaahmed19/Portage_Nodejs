@@ -1,0 +1,16 @@
+flowchart LR
+  O[Platform owner]
+  A[Center admin]
+  P((0<br/>Smart Portage<br/>system))
+  S[Specialist]
+  G[Guardian]
+  V[Guest]
+  O -- "centers, accounts,<br/>activities file" --> P
+  A -- "specialists,<br/>admin rights" --> P
+  P -- "credentials, progress,<br/>activities not achieved" --> S
+  P -- "child profile,<br/>devices" --> G
+  P -- "sample data<br/>(read-only)" --> V
+  S -. "children,<br/>answers" .-> P
+  G -. "profile, contacts,<br/>photo, password" .-> P
+  P -. "accounts, import review,<br/>exports" .-> O
+  P -. "staff and<br/>children lists" .-> A

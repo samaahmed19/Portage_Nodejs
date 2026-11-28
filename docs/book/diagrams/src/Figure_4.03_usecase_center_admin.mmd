@@ -1,0 +1,13 @@
+flowchart LR
+  A(["Center admin<br/>(main admin, backup admin,<br/>or specialist with admin rights)"])
+  subgraph S["Smart Portage: one center"]
+    U1([Add / delete a specialist])
+    U2([Grant / revoke admin rights])
+    U3([Reset a staff password])
+    U4([Sign a staff member out of all devices])
+    U5([Manage every child of the center])
+    U6([Change a child's specialist])
+    U7([Run assessments for any child])
+    U8([View the activities catalog])
+  end
+  A --- U1 & U2 & U3 & U4 & U5 & U6 & U7 & U8

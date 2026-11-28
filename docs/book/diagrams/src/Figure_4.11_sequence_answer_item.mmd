@@ -1,0 +1,30 @@
+sequenceDiagram
+  autonumber
+  actor S as Specialist
+  participant App as Domain page
+  participant AS as AssessmentsService
+  participant R as assessment-rules
+  participant DB as PostgreSQL
+  S->>App: tap "can do" or "cannot do"
+  App->>AS: PUT /api/assessments/:id/items/:itemId {result}
+  AS->>DB: BEGIN, SELECT assessment FOR UPDATE
+  AS->>AS: access check (child's specialist, center admin, owner), else 404
+  alt assessment not in progress
+    AS-->>App: 409 ASSESSMENT_LOCKED
+  end
+  AS->>DB: load the domain's items in order
+  AS->>R: checkAnswer(results, index, value, stopAfter)
+  alt out_of_order / after_stop / clear_not_last
+    AS-->>App: 409 ANSWER_OUT_OF_ORDER or DOMAIN_STOPPED
+  else ok
+    AS->>DB: UPDATE assessment_items SET result
+    AS->>R: evaluateDomain(results, 10)
+    AS->>DB: UPDATE assessment_domains (counts, status, stopped_at)
+    AS->>DB: COMMIT
+    AS-->>App: {domain, justStopped, justCompleted, readyToFinish}
+  end
+  alt justStopped
+    App-->>S: "This domain stopped" dialog, then back to the domains
+  else
+    App->>App: reload items, scroll to the next activity
+  end

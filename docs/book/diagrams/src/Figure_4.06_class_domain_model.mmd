@@ -1,0 +1,89 @@
+classDiagram
+  direction LR
+  class Center {
+    uuid id
+    text name
+    text code
+    text status
+  }
+  class User {
+    uuid id
+    uuid centerId
+    text role
+    bool isAdmin
+    bool isMainAdmin
+    bool isHidden
+    bool isGuest
+    text username
+    text displayName
+    bool usesDefaultPassword
+    text status
+    int failedLogins
+    timestamptz lockedUntil
+  }
+  class Child {
+    uuid userId
+    uuid specialistId
+    text fullName
+    int ageMonthsAtEntry
+    date birthDate
+    text guardianName
+    timestamptz profileCompletedAt
+  }
+  class UserContact {
+    text kind
+    text value
+    bool loginEnabled
+  }
+  class UserSession {
+    text deviceId
+    timestamptz expiresAt
+    timestamptz revokedAt
+  }
+  class AuditLog {
+    text action
+    text entity
+    jsonb meta
+  }
+  class PortageDomain {
+    text id
+    text nameAr
+    text nameEn
+    bool inAssessment
+  }
+  class PortageActivity {
+    int itemNo
+    text ageLabel
+    int ageFromMonths
+    int ageToMonths
+    text textAr
+  }
+  class Assessment {
+    text status
+    int childAgeMonths
+    int maxAgeMonths
+    int stopAfterFails
+  }
+  class AssessmentDomain {
+    text status
+    int passed
+    int failed
+    int consecutiveFails
+  }
+  class AssessmentItem {
+    int position
+    int itemNo
+    text textAr
+    text result
+  }
+  Center "1" --> "*" User : has
+  User "1" --> "0..1" Child : child profile
+  User "1" --> "*" Child : specialist of
+  User "1" --> "*" UserContact
+  User "1" --> "*" UserSession
+  User "1" --> "*" AuditLog : actor
+  PortageDomain "1" --> "*" PortageActivity
+  Child "1" --> "*" Assessment
+  Assessment "1" *-- "*" AssessmentDomain
+  Assessment "1" *-- "*" AssessmentItem
+  AssessmentItem "*" ..> "0..1" PortageActivity : snapshot of

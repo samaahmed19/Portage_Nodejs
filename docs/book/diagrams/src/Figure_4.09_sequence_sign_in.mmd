@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant App as Flutter app
+  participant API as AuthController / AuthService
+  participant DB as PostgreSQL
+  U->>App: username / phone / e-mail + password
+  App->>API: POST /api/auth/login {identifier, password, deviceId}
+  API->>DB: find user by username or login-enabled contact
+  alt unknown, wrong password, locked or disabled
+    API->>DB: failed_logins + 1 (lock 10 min at 5)
+    API->>DB: audit auth.login_failed
+    API-->>App: 401 INVALID_CREDENTIALS (same answer for all)
+  else valid
+    API->>DB: reset failed_logins, revoke old session of this device
+    API->>DB: revoke oldest sessions above 5 devices
+    API->>DB: INSERT user_sessions (expires 12 h staff / 90 days child)
+    API->>API: sign JWT {sub, sid}
+    API->>DB: audit auth.login
+    API-->>App: {token, expiresAt, user}
+    App->>App: store token in secure storage
+  end
+  Note over App,API: Every later request: AuthGuard checks the JWT<br/>and reloads user, role, center and session from the DB

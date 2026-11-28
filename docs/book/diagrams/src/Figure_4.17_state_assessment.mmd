@@ -1,0 +1,15 @@
+stateDiagram-v2
+  direction LR
+  [*] --> in_progress : start
+  in_progress --> completed : finish
+  in_progress --> cancelled : cancel
+  completed --> [*]
+  cancelled --> [*]
+  note right of in_progress
+    one per child (partial unique index)
+    snapshot up to the child's age
+  end note
+  note right of completed
+    every domain stopped or completed
+    locked, read-only
+  end note

@@ -1,0 +1,10 @@
+flowchart TB
+  R[HTTP request] --> MW[configureApp: /api prefix, helmet,<br/>CORS from CLIENT_URL, ValidationPipe]
+  MW --> GU[AuthGuard + RolesGuard<br/>Public, Roles, CenterAdminOnly]
+  GU --> CT[Controller<br/>routes + DTO validation]
+  CT --> SV[Service<br/>business rules, access checks: 404 across centers]
+  SV --> RU[Pure rules<br/>assessment-rules, catalog-rules, csv, xlsx]
+  SV --> DBS[DbService<br/>one, many, exec, tx]
+  DBS --> PG[(PostgreSQL)]
+  SV --> AU[AuditService<br/>append-only log]
+  CT -. "errors" .-> EF[AllExceptionsFilter<br/>statusCode, code, message, fields]

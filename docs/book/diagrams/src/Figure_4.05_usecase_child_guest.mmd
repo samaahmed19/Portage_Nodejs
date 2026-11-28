@@ -1,0 +1,17 @@
+flowchart LR
+  G(["Guardian<br/>(child account)"])
+  V(["Guest visitor"])
+  subgraph S["Smart Portage"]
+    U1([Sign in with username])
+    U2([Sign in with phone or e-mail<br/>after the profile is complete])
+    U3([Complete the child's profile])
+    U4([Add phones, e-mails and social links])
+    U5([Upload a photo])
+    U6([Change the default password])
+    U7([See and sign out devices])
+    U8([Explore as a guest])
+    U9([Browse sample children and assessments<br/>read-only])
+  end
+  G --- U1 & U2 & U3 & U4 & U5 & U6 & U7
+  V --- U8
+  U8 -. "include" .-> U9

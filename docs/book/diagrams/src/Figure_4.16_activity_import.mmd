@@ -1,0 +1,16 @@
+flowchart TD
+  A([Owner picks a file]) --> B{Format from the bytes}
+  B -- "xlsx" --> C[Native XLSX reader<br/>first sheet]
+  B -- "csv" --> D[CSV parser<br/>delimiter + BOM detection]
+  B -- "pdf" --> P{pdfjs-dist<br/>installed?}
+  P -- "no" --> PX([PDF_NOT_AVAILABLE]) 
+  P -- "yes" --> PL[Lines to a table<br/>best guess]
+  C & D & PL --> H[Map headers:<br/>domain, number, age, activity, notes]
+  H --> R[Each row: match the domain,<br/>parse the age stage, check text and number]
+  R --> V[Review screen<br/>errors and warnings per row]
+  V --> F{Rows with errors?}
+  F -- "yes" --> FX[Fix or remove them] --> F
+  F -- "no" --> M{Mode}
+  M -- "replace" --> RP[Confirm with the count] --> S[Save in one transaction]
+  M -- "merge" --> S
+  S --> Z([Inserted / updated / removed counts])

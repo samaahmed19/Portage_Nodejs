@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  actor S as Specialist
+  participant App as Flutter app
+  participant C as ChildrenService
+  participant A as AccountsService
+  participant DB as PostgreSQL
+  S->>App: name (required), age in months (required), phone (optional)
+  App->>C: POST /api/children
+  C->>DB: BEGIN
+  C->>A: uniqueChildUsername(first name)
+  A->>DB: try name + 3 random letters until free
+  C->>A: createUser(role child, default password, usesDefaultPassword)
+  C->>DB: INSERT children (center_id, specialist_id = actor)
+  C->>DB: addContact(phone, primary) if given
+  C->>DB: audit child.created
+  C->>DB: COMMIT
+  C-->>App: child + username + default password
+  App-->>S: credentials card: copy, screenshot, download, send, print
+  App->>App: open the assessment entry for this child

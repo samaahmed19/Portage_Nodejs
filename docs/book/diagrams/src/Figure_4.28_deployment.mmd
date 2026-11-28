@@ -1,0 +1,20 @@
+flowchart TB
+  subgraph Dev["Developer machine (current)"]
+    direction LR
+    FL[flutter run / build web<br/>port 8090]
+    API[node dist/main.js<br/>port 5000]
+    subgraph Docker
+      PG[(postgres:16-alpine<br/>portage-dev-db, host port 5433)]
+    end
+    FL -- "HTTP /api" --> API -- "TCP" --> PG
+  end
+  subgraph Prod["Production (host to be chosen)"]
+    direction LR
+    WEB[Static web host<br/>Flutter build/web]
+    APP[Node.js API host<br/>env vars, HTTPS]
+    MDB[(Managed PostgreSQL<br/>daily backups)]
+    MOB[Android / iOS / Windows builds<br/>API_BASE_URL at build time]
+    WEB -- "HTTPS" --> APP
+    MOB -- "HTTPS" --> APP
+    APP -- "TLS" --> MDB
+  end

@@ -1,0 +1,21 @@
+flowchart TB
+  subgraph Presentation["Presentation (per feature)"]
+    PG[Pages and widgets<br/>FormStepper, ShareableCard, PasswordMascot]
+    CU[Cubits: SessionCubit, LoadCubit of T]
+  end
+  subgraph Data["Data (per feature)"]
+    RP[Repositories<br/>AssessmentRepository, CatalogRepository,<br/>ChildrenRepository, StaffRepository, ProfileRepository]
+    MD[Models: fromJson / toJson]
+  end
+  subgraph Core["Core"]
+    AC[ApiClient: dio, Bearer token,<br/>Either Failure or T]
+    DI[get_it service locator]
+    L10N[l10n: one source, ARB AR + EN]
+    TH[Theme tokens, light / dark]
+    ST[Secure storage, GetStorage]
+  end
+  PG --> CU --> RP --> AC
+  RP --> MD
+  DI -. "provides" .-> CU & RP & AC
+  PG --> L10N & TH
+  AC --> ST

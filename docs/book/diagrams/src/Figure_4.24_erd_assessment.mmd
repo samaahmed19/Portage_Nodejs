@@ -1,0 +1,53 @@
+erDiagram
+  PORTAGE_DOMAINS ||--o{ PORTAGE_ACTIVITIES : "contains"
+  USERS ||--o{ ASSESSMENTS : "child (center_id, child_id)"
+  ASSESSMENTS ||--|{ ASSESSMENT_DOMAINS : "one per domain"
+  ASSESSMENTS ||--|{ ASSESSMENT_ITEMS : "snapshot"
+  PORTAGE_DOMAINS ||--o{ ASSESSMENT_DOMAINS : ""
+  PORTAGE_ACTIVITIES |o--o{ ASSESSMENT_ITEMS : "copied from"
+  PORTAGE_DOMAINS {
+    text id PK
+    text name_ar
+    text name_en
+    int sort_order
+    bool in_assessment
+  }
+  PORTAGE_ACTIVITIES {
+    uuid id PK
+    text domain_id FK
+    int item_no
+    text age_label
+    int age_from_months
+    int age_to_months
+    text text_ar
+    timestamptz deleted_at
+  }
+  ASSESSMENTS {
+    uuid id PK
+    uuid center_id FK
+    uuid child_id FK
+    uuid started_by FK
+    text status
+    int child_age_months
+    int max_age_months
+    int stop_after_fails
+  }
+  ASSESSMENT_DOMAINS {
+    uuid assessment_id PK
+    text domain_id PK
+    text status
+    int passed
+    int failed
+    int consecutive_fails
+    int stopped_at_position
+  }
+  ASSESSMENT_ITEMS {
+    uuid id PK
+    uuid assessment_id FK
+    text domain_id FK
+    int position
+    uuid activity_id FK
+    int item_no
+    text text_ar
+    text result
+  }

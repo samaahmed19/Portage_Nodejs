@@ -1,0 +1,30 @@
+flowchart TB
+  O[Platform owner]
+  A[Center admin]
+  S[Specialist]
+  G[Guardian]
+  P1((1.0<br/>Authenticate))
+  P2((2.0<br/>Centers<br/>and staff))
+  P3((3.0<br/>Children and<br/>profiles))
+  P4((4.0<br/>Activities<br/>catalog))
+  P5((5.0<br/>Assessments))
+  D1[(D1 users, centers, sessions)]
+  D3[(D3 children, contacts)]
+  D4[(D4 domains, activities)]
+  D5[(D5 assessments)]
+  D6[(D6 audit log)]
+  O -- "activities file" --> P4
+  O -- "center data" --> P2
+  A -- "staff data" --> P2
+  S -- "child data" --> P3
+  G -- "profile data" --> P3
+  S -- "answers" --> P5
+  O & A & S & G -. "credentials" .-> P1
+  P1 <--> D1
+  P2 <--> D1
+  P3 <--> D3
+  P4 <--> D4
+  D4 -- "snapshot" --> P5
+  D3 -- "child age" --> P5
+  P5 <--> D5
+  P1 & P2 & P3 --> D6

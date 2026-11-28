@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph Clients["Flutter clients (one code base)"]
+    AN[Android]
+    IO[iOS]
+    WE[Web]
+    WI[Windows]
+  end
+  subgraph Server["Node.js 22 - NestJS 11 API"]
+    G[Guards: JWT + session reload,<br/>roles, guest read-only, throttling]
+    M[Feature modules: auth, profile,<br/>children, staff, platform,<br/>catalog, assessments, health]
+    F[AllExceptionsFilter<br/>stable error codes]
+  end
+  DB[(PostgreSQL 16<br/>numbered SQL migrations)]
+  FS[(Uploads folder<br/>private photos)]
+  SEED[/seed-private/<br/>licensed activities file/]
+  Clients -- "HTTPS JSON /api<br/>Bearer token" --> G --> M
+  M --> F
+  M -- "parameterised SQL (pg)" --> DB
+  M --> FS
+  SEED -. "first start, if the catalog is empty" .-> M

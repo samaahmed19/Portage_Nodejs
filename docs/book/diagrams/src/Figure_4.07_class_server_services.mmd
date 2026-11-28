@@ -1,0 +1,103 @@
+classDiagram
+  direction TB
+  class AuthGuard {
+    canActivate(ctx)
+  }
+  class AuthService {
+    login(dto)
+    guestLogin(dto)
+    logout(user)
+    me(user)
+    changePassword(user, dto)
+  }
+  class AccountsService {
+    hashPassword(pw)
+    verifyPassword(hash, pw)
+    assertStrongPassword(pw)
+    uniqueChildUsername(name, tx)
+    createUser(input, tx)
+    replaceContacts(userId, list, tx)
+    refreshLoginContacts(userId, tx)
+  }
+  class SessionsService {
+    listActive(userId)
+    revoke(userId, sid, reason)
+    revokeAll(userId, reason)
+  }
+  class ChildrenService {
+    list(actor, query)
+    create(actor, dto)
+    get(actor, id)
+    assignSpecialist(actor, id, dto)
+    resetPassword(actor, id, dto)
+    revokeAllSessions(actor, id)
+  }
+  class ProfileService {
+    get(actor, targetId)
+    update(actor, targetId, dto)
+  }
+  class StaffService {
+    list(actor)
+    create(actor, dto)
+    setAdmin(actor, id, on)
+    remove(actor, id, dto)
+    resetPassword(actor, id)
+  }
+  class PlatformService {
+    listCenters()
+    createCenter(actor, dto)
+    updateCenter(actor, id, dto)
+    resetBackupAdmin(actor, id)
+    listAccounts(query)
+    moveAccount(actor, id, dto)
+    setStatus(actor, id, dto)
+  }
+  class CatalogService {
+    domains()
+    list(query)
+    create(actor, dto)
+    update(actor, id, dto)
+    remove(actor, id)
+    preview(file)
+    commit(actor, dto)
+    exportFile(format, template)
+  }
+  class AssessmentsService {
+    start(actor, childId)
+    listForChild(actor, childId)
+    get(actor, id)
+    items(actor, id, domainId)
+    answer(actor, id, itemId, result)
+    finish(actor, id)
+    cancel(actor, id)
+    errors(actor, id)
+  }
+  class AssessmentRules {
+    evaluateDomain(results, stopAfter)
+    checkAnswer(results, index, value, stopAfter)
+    includedByAge(from, age, max)
+  }
+  class DbService {
+    one(sql, params, tx)
+    many(sql, params, tx)
+    exec(sql, params, tx)
+    tx(fn)
+  }
+  class AuditService {
+    log(entry, tx)
+  }
+  AuthGuard --> SessionsService
+  AuthService --> AccountsService
+  AuthService --> SessionsService
+  ChildrenService --> AccountsService
+  StaffService --> AccountsService
+  PlatformService --> AccountsService
+  AssessmentsService --> AssessmentRules
+  AssessmentsService --> DbService
+  CatalogService --> DbService
+  AccountsService --> DbService
+  SessionsService --> DbService
+  ChildrenService --> AuditService
+  AuditService --> DbService
+  ProfileService --> AccountsService
+  AssessmentsService --> ProfileService

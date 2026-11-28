@@ -1,0 +1,8 @@
+flowchart TB
+  T[Request with JWT: sub + sid only] --> G[AuthGuard reloads the user:<br/>role, center_id, is_admin, is_guest, session]
+  G --> Q{Resource belongs to<br/>the caller's center?}
+  Q -- "no" --> N[404 Not found<br/>existence never revealed]
+  Q -- "yes" --> R{Role and ownership allow it?<br/>child's specialist, center admin, owner}
+  R -- "no" --> N
+  R -- "yes" --> OK[Service runs]
+  OK --> DB[(Composite FKs center_id + id:<br/>the database rejects a child linked<br/>to another center's specialist)]

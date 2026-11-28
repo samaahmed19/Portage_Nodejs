@@ -1,0 +1,59 @@
+classDiagram
+  direction TB
+  class ApiClient {
+    get(path)
+    post(path, body)
+    put(path, body)
+    upload(path, file)
+    Either~Failure,T~ result
+  }
+  class SessionCubit {
+    login(identifier, password)
+    guest()
+    logout()
+    restore()
+    Me me
+  }
+  class LoadCubit~T~ {
+    reload(quiet)
+    set(value)
+    LoadState~T~ state
+  }
+  class AssessmentRepository {
+    forChild(childId)
+    start(childId)
+    get(id)
+    items(id, domainId)
+    answer(id, itemId, result)
+    finish(id)
+    cancel(id)
+    errors(id)
+  }
+  class CatalogRepository {
+    domains()
+    activities(domainId, q)
+    create(activity)
+    update(activity)
+    remove(id)
+    preview(file)
+    commit(mode, rows)
+    exportFile(format)
+  }
+  class ChildrenRepository
+  class StaffRepository
+  class ProfileRepository
+  class AssessmentOverviewPage
+  class DomainAssessmentPage
+  class CatalogPage
+  class ImportPreviewPage
+  SessionCubit --> ApiClient
+  AssessmentRepository --> ApiClient
+  CatalogRepository --> ApiClient
+  ChildrenRepository --> ApiClient
+  StaffRepository --> ApiClient
+  ProfileRepository --> ApiClient
+  AssessmentOverviewPage --> LoadCubit
+  AssessmentOverviewPage --> AssessmentRepository
+  DomainAssessmentPage --> AssessmentRepository
+  CatalogPage --> CatalogRepository
+  ImportPreviewPage --> CatalogRepository

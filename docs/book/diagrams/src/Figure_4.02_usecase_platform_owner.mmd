@@ -1,0 +1,19 @@
+flowchart LR
+  O(["Platform owner"])
+  subgraph S["Smart Portage"]
+    U1([Sign in / sign out])
+    U2([Create a center with its main admin<br/>and hidden backup admin])
+    U3([Suspend or activate a center])
+    U4([Reset the backup admin password])
+    U5([View every account, hidden ones included])
+    U6([Move an account to another center])
+    U7([Disable / enable an account])
+    U8([Reset any account's password])
+    U9([Manage the activities catalog])
+    U10([Import Excel / CSV / PDF with review])
+    U11([Export the catalog or the template])
+    U12([Include or exclude a domain])
+  end
+  O --- U1 & U2 & U3 & U4 & U5 & U6 & U7 & U8 & U9 & U12
+  U9 -. "include" .-> U10
+  U9 -. "include" .-> U11

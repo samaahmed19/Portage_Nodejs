@@ -1,0 +1,14 @@
+flowchart LR
+  P0["Phase 0<br/>Reference study<br/>and working rules"] --> P1
+  subgraph P1["Increment 1: Accounts"]
+    direction TB
+    A1[Analyse] --> A2[Design] --> A3[Build API + app] --> A4[Test and review]
+  end
+  P1 --> P2
+  subgraph P2["Increment 2: Portage assessment"]
+    direction TB
+    B1[Analyse] --> B2[Design] --> B3[Build API + app] --> B4[Test and review]
+  end
+  P2 --> P3["Increment 3:<br/>Errors report and<br/>home plan (next)"]
+  A4 -. "feedback from the team" .-> B1
+  B4 -. "feedback from the team" .-> P3

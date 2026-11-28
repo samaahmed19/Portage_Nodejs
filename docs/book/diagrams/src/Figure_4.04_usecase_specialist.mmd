@@ -1,0 +1,19 @@
+flowchart LR
+  SP(["Specialist"])
+  subgraph S["Smart Portage"]
+    U1([Create a child account])
+    U2([Share the child's credentials:<br/>copy, screenshot, download, send, print])
+    U3([Edit own children's profiles])
+    U4([Reset a child's password])
+    U5([Manage a child's devices])
+    U6([Start or continue an assessment])
+    U7([Answer can do / cannot do in order])
+    U8([Undo the last answer])
+    U9([Finish or cancel an assessment])
+    U10([View the activities the child could not do])
+    U11([Manage own profile, photo, password, devices])
+  end
+  SP --- U1 & U3 & U4 & U5 & U6 & U9 & U10 & U11
+  U1 -. "include" .-> U2
+  U6 -. "include" .-> U7
+  U8 -. "extend" .-> U7

@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  actor O as Platform owner
+  participant App as Catalog page
+  participant CS as CatalogService
+  participant FR as file-readers
+  participant DB as PostgreSQL
+  O->>App: choose a file (xlsx, csv or pdf)
+  App->>CS: POST /api/catalog/import/preview (multipart, max 10 MB)
+  CS->>FR: sniffFormat (bytes): PDF / ZIP=xlsx / text=csv
+  FR-->>CS: table of rows (pdf only if pdfjs-dist is installed)
+  CS->>CS: rowsFromTable: domains, ages, numbers, errors and warnings
+  CS-->>App: rows + summary (nothing saved)
+  App-->>O: review screen: fix or remove rows, choose replace or merge
+  O->>App: Save
+  App->>CS: POST /api/catalog/import/commit {mode, rows}
+  CS->>DB: BEGIN
+  alt replace
+    CS->>DB: soft-delete current activities
+  end
+  CS->>DB: insert new / update same (domain, number)
+  CS->>DB: COMMIT
+  CS-->>App: {inserted, updated, removed}

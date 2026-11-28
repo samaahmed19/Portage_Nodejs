@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  actor V as Visitor
+  participant App as Flutter app
+  participant API as API
+  participant G as AuthGuard
+  participant DB as PostgreSQL
+  V->>App: "Explore as a guest"
+  App->>API: POST /api/auth/guest
+  API->>DB: guest user of the showcase center (is_guest)
+  API->>DB: INSERT user_sessions (24 h)
+  API-->>App: token + user (isGuest = true)
+  App-->>V: guest banner, edit actions hidden
+  V->>App: open a sample child and assessment
+  App->>G: GET /api/assessments/:id
+  G-->>App: 200 (read allowed)
+  V->>App: any change (if forced)
+  App->>G: PUT / POST / PATCH / DELETE
+  G-->>App: 403 GUEST_READ_ONLY (only sign-out is allowed)

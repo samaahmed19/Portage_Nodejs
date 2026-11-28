@@ -1,0 +1,13 @@
+stateDiagram-v2
+  [*] --> active_default : child created (default password)
+  [*] --> active : staff created
+  active_default --> active : password changed
+  active --> locked : 5 wrong passwords
+  active_default --> locked : 5 wrong passwords
+  locked --> active : after 10 minutes
+  active --> disabled : owner disables
+  disabled --> active : owner enables
+  active --> active_default : specialist resets to default
+  active --> deleted : staff deleted (soft)
+  deleted --> [*]
+  note right of locked : same sign-in error as a wrong password

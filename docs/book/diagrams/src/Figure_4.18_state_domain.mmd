@@ -1,0 +1,10 @@
+stateDiagram-v2
+  direction LR
+  [*] --> pending
+  pending --> in_progress : first answer
+  in_progress --> stopped : 10 fails in a row
+  in_progress --> completed : last item answered
+  stopped --> in_progress : earlier answer changed
+  completed --> in_progress : last answer undone
+  stopped --> [*]
+  completed --> [*]
