@@ -120,14 +120,25 @@ export class ShowcaseService {
         [planId, centerId, childId, a.id, createdBy],
         tx,
       );
+      // Feature 4 sample follow-up: the first activity was done at home and confirmed as mastered, the
+      // second was done at home and waits for the re-test, the third was not done.
+      const home: (string | null)[] = ['done', 'done', 'not_done'];
       let pos = 0;
       for (const f of picked) {
+        const status = home[pos] ?? null;
+        const mastered = pos === 0;
         await this.db.exec(
-          `INSERT INTO weekly_plan_items (id, plan_id, assessment_item_id, domain_id, position, item_no, age_label, text_ar, text_en)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-          [uuidv7(), planId, f.id, f.domain_id, ++pos, f.item_no, f.age_label, f.text_ar, f.text_en],
+          `INSERT INTO weekly_plan_items (id, plan_id, assessment_item_id, domain_id, position, item_no, age_label, text_ar, text_en,
+                                          home_status, home_marked_at, home_marked_by, check_result, checked_at, checked_by)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CASE WHEN $10::text IS NULL THEN NULL ELSE now() END, $11,
+                   $12, CASE WHEN $12::text IS NULL THEN NULL ELSE now() END, $13)`,
+          [uuidv7(), planId, f.id, f.domain_id, ++pos, f.item_no, f.age_label, f.text_ar, f.text_en,
+           status, status ? childId : null, mastered ? 'mastered' : null, mastered ? createdBy : null],
           tx,
         );
+        if (mastered) {
+          await this.db.exec('UPDATE assessment_items SET mastered_at = now(), mastered_by = $2, mastered_plan_id = $3 WHERE id = $1', [f.id, createdBy, planId], tx);
+        }
       }
     });
   }

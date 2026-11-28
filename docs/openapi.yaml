@@ -477,3 +477,29 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /weekly-plans/{id}/items/{itemId}/check:
+    put:
+      operationId: check
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /weekly-plans/{id}/items/{itemId}/home:
+    put:
+      operationId: markHome
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }

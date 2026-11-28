@@ -1,4 +1,4 @@
-# Smart Portage API (phase 3: accounts, activities, assessment, errors report and weekly plan)
+# Smart Portage API (phase 4: accounts, activities, assessment, errors report, weekly plan and its follow-up)
 
 Base URL: `/api`. JSON in and out. Every route needs `Authorization: Bearer <token>` except `POST /auth/login`, `POST /auth/guest` and `GET /health`.
 
@@ -31,6 +31,7 @@ The app translates by `code`:
 | ANSWER_OUT_OF_ORDER | 409 | answer the next activity, or change an earlier one; clearing is only for the last answer |
 | DOMAIN_STOPPED | 409 | the domain stopped (N fails in a row); only change an earlier answer |
 | ASSESSMENT_NOT_READY | 409 | some domains are not stopped/completed yet; or a weekly plan was requested before finishing |
+| PLAN_ARCHIVED | 409 | the guardian marked an activity of a plan that a newer plan replaced |
 | PLAN_ITEMS_INVALID | 400 | the selection is empty, has more than 20 activities, or contains an activity the child did not fail (`fields.itemIds` = `empty`, `too_many`, `not_failed`; `fields.ids`) |
 
 ## Roles
@@ -116,10 +117,20 @@ Reading: platform owner, center admins, specialists (and the guest). Writing: pl
 ### Errors report and weekly plan (Feature 3)
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| GET | /assessments/:id/errors | owner, center admin, child's specialist | the "cannot do" activities grouped by domain: `{ total, domains: [{ domainId, nameAr, nameEn, items: [{ id, position, itemNo, ageLabel, textAr, textEn }] }] }` |
+| GET | /assessments/:id/errors | owner, center admin, child's specialist | the "cannot do" activities grouped by domain: `{ total, mastered, domains: [{ domainId, nameAr, nameEn, items: [{ id, position, itemNo, ageLabel, textAr, textEn, mastered, masteredAt }] }] }`. `total` counts the activities still not mastered; a mastered one cannot go into a new plan |
 | POST | /assessments/:id/weekly-plans | owner, center admin, child's specialist | `{ itemIds: uuid[1..20], weekStart?: YYYY-MM-DD, notes? }` → the plan. The assessment must be finished. Archives the child's previous active plan |
 | GET | /children/:id/weekly-plans | + the child account itself | newest first, with items grouped by domain |
 | GET | /weekly-plans/:id | + the child account itself | one plan |
+
+### Following the weekly plan (Feature 4)
+Each plan item carries `homeStatus` (`done`, `not_done` or null), `homeMarkedAt`, `checkResult` (`mastered`, `not_yet` or null), `checkedAt`, `checkedByName`, `mastered`, `masteredAt`; each plan carries `progress: { total, homeDone, homeNotDone, homeOpen, mastered, notYet, toCheck }` (`toCheck` = done at home, not re-tested yet). Both calls return the whole plan.
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| PUT | /weekly-plans/:id/items/:itemId/home | the child account (guardian) of that plan | `{ status: done \| not_done \| null }`. Active plan only, else 409 `PLAN_ARCHIVED` |
+| PUT | /weekly-plans/:id/items/:itemId/check | owner, center admin, child's specialist | `{ result: mastered \| not_yet \| null }`. `mastered` sets `masteredAt` on the assessment item (it leaves the errors and shows a check on the assessment); clearing it or `not_yet` removes a mastery only when this plan set it. Allowed on archived plans too |
+
+Assessment items (`GET /assessments/:id/domains/:domainId/items`) carry `masteredAt`; each domain in `GET /assessments/:id` carries `mastered`, and `totals.mastered` sums them. The item's `result` stays `fail`, so the stop rule and the session's history do not change.
 
 ### Health
 | GET | /health | public | `{ status, db, time }` |

@@ -124,6 +124,49 @@ test('weekly plan: chosen failed activities become the child plan; the child see
   assert.deepEqual(all.map((p: { status: string }) => p.status), ['active', 'archived']);
 });
 
+test('weekly plan follow-up: the guardian marks at home, the specialist confirms mastery, the activity leaves the errors', async () => {
+  const childToken = await login(app, childUsername, DEFAULT_CHILD_PASSWORD);
+  const before = (await api(app).get(`/api/assessments/${assessmentId}/errors`).set(bearer(sp))).body;
+  const motor = before.domains.find((d: { domainId: string }) => d.domainId === 'motor');
+  const plan = (await api(app).post(`/api/assessments/${assessmentId}/weekly-plans`).set(bearer(sp)).send({ itemIds: [motor.items[2].id, motor.items[3].id] })).body;
+  const [first, second] = plan.domains[0].items;
+
+  // The guardian marks the week; staff cannot mark home, another value is refused.
+  const marked = await api(app).put(`/api/weekly-plans/${plan.id}/items/${first.id}/home`).set(bearer(childToken)).send({ status: 'done' });
+  assert.equal(marked.status, 200, JSON.stringify(marked.body));
+  assert.equal(marked.body.domains[0].items[0].homeStatus, 'done');
+  assert.equal(marked.body.progress.toCheck, 1);
+  await api(app).put(`/api/weekly-plans/${plan.id}/items/${second.id}/home`).set(bearer(childToken)).send({ status: 'not_done' }).expect(200);
+  assert.equal((await api(app).put(`/api/weekly-plans/${plan.id}/items/${first.id}/home`).set(bearer(sp)).send({ status: 'done' })).status, 403);
+  assert.equal((await api(app).put(`/api/weekly-plans/${plan.id}/items/${first.id}/home`).set(bearer(childToken)).send({ status: 'maybe' })).status, 400);
+
+  // The specialist re-tests: mastered moves the activity out of the errors; "not yet" keeps it.
+  assert.equal((await api(app).put(`/api/weekly-plans/${plan.id}/items/${first.id}/check`).set(bearer(childToken)).send({ result: 'mastered' })).status, 403);
+  const checked = await api(app).put(`/api/weekly-plans/${plan.id}/items/${first.id}/check`).set(bearer(sp)).send({ result: 'mastered' });
+  assert.equal(checked.status, 200, JSON.stringify(checked.body));
+  assert.equal(checked.body.domains[0].items[0].mastered, true);
+  await api(app).put(`/api/weekly-plans/${plan.id}/items/${second.id}/check`).set(bearer(sp)).send({ result: 'not_yet' }).expect(200);
+
+  const after = (await api(app).get(`/api/assessments/${assessmentId}/errors`).set(bearer(sp))).body;
+  assert.equal(after.mastered, before.mastered + 1);
+  assert.equal(after.total, before.total - 1);
+  const items = (await api(app).get(`/api/assessments/${assessmentId}/domains/motor/items`).set(bearer(sp))).body;
+  assert.ok(items.find((i: { id: string }) => i.id === first.assessmentItemId).masteredAt);
+  assert.equal(items.find((i: { id: string }) => i.id === second.assessmentItemId).masteredAt, null);
+
+  // A mastered activity cannot go into a new plan; clearing the re-test brings it back to the errors.
+  const again = await api(app).post(`/api/assessments/${assessmentId}/weekly-plans`).set(bearer(sp)).send({ itemIds: [first.assessmentItemId] });
+  assert.equal(again.body.code, 'PLAN_ITEMS_INVALID');
+  await api(app).put(`/api/weekly-plans/${plan.id}/items/${first.id}/check`).set(bearer(sp)).send({ result: null }).expect(200);
+  assert.equal((await api(app).get(`/api/assessments/${assessmentId}/errors`).set(bearer(sp))).body.mastered, before.mastered);
+
+  // Marking at home is only for the active plan.
+  await api(app).post(`/api/assessments/${assessmentId}/weekly-plans`).set(bearer(sp)).send({ itemIds: [motor.items[4].id] }).expect(201);
+  const old = await api(app).put(`/api/weekly-plans/${plan.id}/items/${first.id}/home`).set(bearer(childToken)).send({ status: 'done' });
+  assert.equal(old.status, 409);
+  assert.equal(old.body.code, 'PLAN_ARCHIVED');
+});
+
 test('guest explores read-only', async () => {
   const g = await api(app).post('/api/auth/guest').send({ deviceId: 'guest-device-1', platform: 'web' });
   assert.equal(g.status, 200, JSON.stringify(g.body));

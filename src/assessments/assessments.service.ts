@@ -34,6 +34,7 @@ interface DomainRow {
   consecutive_fails: number;
   stopped_at_position: number | null;
   finished_at: Date | null;
+  mastered: number;
 }
 
 interface ItemRow {
@@ -48,6 +49,7 @@ interface ItemRow {
   text_en: string | null;
   result: Result;
   answered_at: Date | null;
+  mastered_at: Date | null;
 }
 
 /**
@@ -91,7 +93,9 @@ export class AssessmentsService {
   private async domainRows(assessmentId: string, db: Queryable = this.db.pool): Promise<DomainRow[]> {
     return this.db.many<DomainRow>(
       `SELECT ad.domain_id, d.name_ar, d.name_en, ad.sort_order, ad.status, ad.total_items, ad.passed, ad.failed,
-              ad.consecutive_fails, ad.stopped_at_position, ad.finished_at
+              ad.consecutive_fails, ad.stopped_at_position, ad.finished_at,
+              (SELECT count(*)::int FROM assessment_items i
+                WHERE i.assessment_id = ad.assessment_id AND i.domain_id = ad.domain_id AND i.mastered_at IS NOT NULL) AS mastered
          FROM assessment_domains ad JOIN portage_domains d ON d.id = ad.domain_id
         WHERE ad.assessment_id = $1 ORDER BY ad.sort_order, ad.domain_id`,
       [assessmentId],
@@ -110,6 +114,8 @@ export class AssessmentsService {
       answered,
       passed: d.passed,
       failed: d.failed,
+      // Feature 4: failed items later confirmed as mastered after a weekly plan.
+      mastered: d.mastered,
       consecutiveFails: d.consecutive_fails,
       stopAfter,
       stoppedAtPosition: d.stopped_at_position,
@@ -143,6 +149,7 @@ export class AssessmentsService {
         answered: domains.reduce((n, d) => n + d.answered, 0),
         passed: domains.reduce((n, d) => n + d.passed, 0),
         failed: domains.reduce((n, d) => n + d.failed, 0),
+        mastered: domains.reduce((n, d) => n + d.mastered, 0),
       },
       domains,
     };
@@ -187,6 +194,8 @@ export class AssessmentsService {
       textEn: r.text_en,
       result: r.result,
       answeredAt: r.answered_at,
+      // Feature 4: failed here, later confirmed as mastered by the specialist after the weekly plan.
+      masteredAt: r.mastered_at,
       // What the screen may do with this row.
       isNext: ev.nextIndex === i,
       locked: a.status !== 'in_progress' || (ev.stoppedAt !== null && i > ev.stoppedAt) || (ev.nextIndex !== null && i > ev.nextIndex) || (ev.nextIndex === null && r.result === null),
@@ -195,7 +204,7 @@ export class AssessmentsService {
 
   private itemRows(assessmentId: string, domainId: string, db: Queryable = this.db.pool): Promise<ItemRow[]> {
     return this.db.many<ItemRow>(
-      `SELECT id, domain_id, position, item_no, age_label, age_from_months, age_to_months, text_ar, text_en, result, answered_at
+      `SELECT id, domain_id, position, item_no, age_label, age_from_months, age_to_months, text_ar, text_en, result, answered_at, mastered_at
          FROM assessment_items WHERE assessment_id = $1 AND domain_id = $2 ORDER BY position`,
       [assessmentId, domainId],
       db,
@@ -389,7 +398,7 @@ export class AssessmentsService {
     await this.access(actor, a, 'see');
     const rows = await this.db.many<ItemRow & { name_ar: string; name_en: string; sort_order: number }>(
       `SELECT i.id, i.domain_id, i.position, i.item_no, i.age_label, i.age_from_months, i.age_to_months, i.text_ar, i.text_en,
-              i.result, i.answered_at, d.name_ar, d.name_en, ad.sort_order
+              i.result, i.answered_at, i.mastered_at, d.name_ar, d.name_en, ad.sort_order
          FROM assessment_items i
          JOIN portage_domains d ON d.id = i.domain_id
          JOIN assessment_domains ad ON ad.assessment_id = i.assessment_id AND ad.domain_id = i.domain_id
@@ -400,10 +409,21 @@ export class AssessmentsService {
     const groups = new Map<string, { domainId: string; nameAr: string; nameEn: string; items: unknown[] }>();
     for (const r of rows) {
       const g = groups.get(r.domain_id) ?? { domainId: r.domain_id, nameAr: r.name_ar, nameEn: r.name_en, items: [] };
-      g.items.push({ id: r.id, position: r.position, itemNo: r.item_no, ageLabel: r.age_label, textAr: r.text_ar, textEn: r.text_en });
+      g.items.push({
+        id: r.id,
+        position: r.position,
+        itemNo: r.item_no,
+        ageLabel: r.age_label,
+        textAr: r.text_ar,
+        textEn: r.text_en,
+        // Feature 4: mastered later (after a weekly plan); shown with a check and no longer an error.
+        mastered: r.mastered_at !== null,
+        masteredAt: r.mastered_at,
+      });
       groups.set(r.domain_id, g);
     }
-    return { assessmentId: id, status: a.status, total: rows.length, domains: [...groups.values()] };
+    const mastered = rows.filter((r) => r.mastered_at !== null).length;
+    return { assessmentId: id, status: a.status, total: rows.length - mastered, mastered, domains: [...groups.values()] };
   }
 
   // ------------------------------------------------------------ demo data (showcase center for guests)

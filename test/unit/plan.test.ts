@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FailedItem, PLAN_MAX_ITEMS, checkPlanSelection } from '../../src/common/portage/plan-rules';
+import {
+  FailedItem,
+  PLAN_MAX_ITEMS,
+  checkPlanSelection,
+  masteryChange,
+  parseCheckResult,
+  parseHomeStatus,
+  planProgress,
+} from '../../src/common/portage/plan-rules';
 
 const failed: FailedItem[] = [
   { id: 'a1', domainId: 'social', domainOrder: 1, position: 7 },
@@ -41,4 +49,35 @@ test('any number of domains is allowed (the week is flexible)', () => {
   const r = checkPlanSelection(['a1', 'b1', 'c1'], failed);
   assert.equal(r.ok, true);
   if (r.ok) assert.deepEqual(r.domains, ['social', 'language', 'motor']);
+});
+
+// ------------------------------------------------------------ Feature 4: following the plan
+
+test('plan progress counts home marks, re-test results and what is left to check', () => {
+  const p = planProgress([
+    { homeStatus: 'done', checkResult: null },
+    { homeStatus: 'done', checkResult: 'mastered' },
+    { homeStatus: 'not_done', checkResult: 'not_yet' },
+    { homeStatus: null, checkResult: null },
+  ]);
+  assert.deepEqual(p, { total: 4, homeDone: 2, homeNotDone: 1, homeOpen: 1, mastered: 1, notYet: 1, toCheck: 1 });
+});
+
+test('home status and check result accept only their values or null', () => {
+  assert.equal(parseHomeStatus('done'), 'done');
+  assert.equal(parseHomeStatus(null), null);
+  assert.equal(parseHomeStatus('mastered'), undefined);
+  assert.equal(parseHomeStatus(undefined), undefined);
+  assert.equal(parseCheckResult('not_yet'), 'not_yet');
+  assert.equal(parseCheckResult(null), null);
+  assert.equal(parseCheckResult('done'), undefined);
+});
+
+test('mastered sets the mastery once; clearing only undoes a mastery made by the same plan', () => {
+  assert.equal(masteryChange('mastered', { masteredPlanId: null }, 'p1'), 'set');
+  assert.equal(masteryChange('mastered', { masteredPlanId: 'p0' }, 'p1'), 'keep');
+  assert.equal(masteryChange('not_yet', { masteredPlanId: 'p1' }, 'p1'), 'clear');
+  assert.equal(masteryChange(null, { masteredPlanId: 'p1' }, 'p1'), 'clear');
+  assert.equal(masteryChange(null, { masteredPlanId: 'p0' }, 'p1'), 'keep');
+  assert.equal(masteryChange('not_yet', { masteredPlanId: null }, 'p1'), 'keep');
 });

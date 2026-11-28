@@ -33,6 +33,7 @@ export type ErrorCode =
   | 'GUEST_READ_ONLY'
   | 'GUEST_DISABLED'
   | 'PLAN_ITEMS_INVALID'
+  | 'PLAN_ARCHIVED'
   | 'INTERNAL_ERROR';
 
 export interface ErrorBody {

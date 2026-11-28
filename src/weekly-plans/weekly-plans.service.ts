@@ -5,7 +5,16 @@ import { ProfileService } from '../profile/profile.service';
 import { AppError, badRequest, notFound } from '../common/errors/app-error';
 import { AuthUser, ChildRef, canManageChild, canSeeChild } from '../common/auth/auth-user';
 import { uuidv7 } from '../common/text/ids';
-import { FailedItem, checkPlanSelection } from '../common/portage/plan-rules';
+import {
+  CheckResult,
+  FailedItem,
+  HomeStatus,
+  checkPlanSelection,
+  masteryChange,
+  parseCheckResult,
+  parseHomeStatus,
+  planProgress,
+} from '../common/portage/plan-rules';
 import { CreatePlanDto } from './weekly-plans.dto';
 
 interface PlanRow {
@@ -35,6 +44,12 @@ interface PlanItemRow {
   age_label: string | null;
   text_ar: string;
   text_en: string | null;
+  home_status: HomeStatus | null;
+  home_marked_at: Date | null;
+  check_result: CheckResult | null;
+  checked_at: Date | null;
+  checked_by_name: string | null;
+  mastered_at: Date | null;
 }
 
 const PLAN_SELECT = `
@@ -67,8 +82,12 @@ export class WeeklyPlansService {
   private async view(plans: PlanRow[], db: Queryable = this.db.pool) {
     if (plans.length === 0) return [];
     const items = await this.db.many<PlanItemRow>(
-      `SELECT i.plan_id, i.id, i.assessment_item_id, i.domain_id, d.name_ar, d.name_en, i.position, i.item_no, i.age_label, i.text_ar, i.text_en
-         FROM weekly_plan_items i JOIN portage_domains d ON d.id = i.domain_id
+      `SELECT i.plan_id, i.id, i.assessment_item_id, i.domain_id, d.name_ar, d.name_en, i.position, i.item_no, i.age_label, i.text_ar, i.text_en,
+              i.home_status, i.home_marked_at, i.check_result, i.checked_at, cu.display_name AS checked_by_name, ai.mastered_at
+         FROM weekly_plan_items i
+         JOIN portage_domains d ON d.id = i.domain_id
+         JOIN assessment_items ai ON ai.id = i.assessment_item_id
+         LEFT JOIN users cu ON cu.id = i.checked_by
         WHERE i.plan_id = ANY($1::uuid[])
         ORDER BY i.plan_id, i.position`,
       [plans.map((p) => p.id)],
@@ -76,10 +95,26 @@ export class WeeklyPlansService {
     );
     return plans.map((p) => {
       const domains: { domainId: string; nameAr: string; nameEn: string; items: unknown[] }[] = [];
-      for (const it of items.filter((i) => i.plan_id === p.id)) {
+      const mine = items.filter((i) => i.plan_id === p.id);
+      for (const it of mine) {
         let g = domains.find((x) => x.domainId === it.domain_id);
         if (!g) domains.push((g = { domainId: it.domain_id, nameAr: it.name_ar, nameEn: it.name_en, items: [] }));
-        g.items.push({ id: it.id, assessmentItemId: it.assessment_item_id, itemNo: it.item_no, ageLabel: it.age_label, textAr: it.text_ar, textEn: it.text_en });
+        g.items.push({
+          id: it.id,
+          assessmentItemId: it.assessment_item_id,
+          itemNo: it.item_no,
+          ageLabel: it.age_label,
+          textAr: it.text_ar,
+          textEn: it.text_en,
+          // Feature 4: the guardian's mark during the week and the specialist's re-test.
+          homeStatus: it.home_status,
+          homeMarkedAt: it.home_marked_at,
+          checkResult: it.check_result,
+          checkedAt: it.checked_at,
+          checkedByName: it.checked_by_name,
+          mastered: it.mastered_at !== null,
+          masteredAt: it.mastered_at,
+        });
       }
       return {
         id: p.id,
@@ -94,6 +129,7 @@ export class WeeklyPlansService {
         createdAt: p.created_at,
         archivedAt: p.archived_at,
         total: domains.reduce((n, g) => n + g.items.length, 0),
+        progress: planProgress(mine.map((i) => ({ homeStatus: i.home_status, checkResult: i.check_result }))),
         domains,
       };
     });
@@ -116,7 +152,7 @@ export class WeeklyPlansService {
         `SELECT i.id, i.domain_id, ad.sort_order, i.position, i.item_no, i.age_label, i.text_ar, i.text_en
            FROM assessment_items i
            JOIN assessment_domains ad ON ad.assessment_id = i.assessment_id AND ad.domain_id = i.domain_id
-          WHERE i.assessment_id = $1 AND i.result = 'fail'`,
+          WHERE i.assessment_id = $1 AND i.result = 'fail' AND i.mastered_at IS NULL`,
         [assessmentId],
         tx,
       );
@@ -155,6 +191,103 @@ export class WeeklyPlansService {
       }
       await this.audit.log(
         { centerId: ref.centerId, actorId: actor.id, action: 'weekly_plan.created', entity: 'weekly_plan', entityId: planId, ip, meta: { items: pos, domains: check.domains } },
+        tx,
+      );
+    });
+    return this.get(actor, planId);
+  }
+
+  /** Locks the plan and one of its items for a follow-up change; 404 when either is missing. */
+  private async lockItem(planId: string, itemId: string, tx: Queryable) {
+    const p = await this.db.one<{ id: string; center_id: string; child_id: string; status: 'active' | 'archived' }>(
+      'SELECT id, center_id, child_id, status FROM weekly_plans WHERE id = $1 FOR UPDATE',
+      [planId],
+      tx,
+    );
+    if (!p) throw notFound('Plan');
+    const it = await this.db.one<{ id: string; assessment_item_id: string; mastered_plan_id: string | null }>(
+      `SELECT i.id, i.assessment_item_id, ai.mastered_plan_id
+         FROM weekly_plan_items i JOIN assessment_items ai ON ai.id = i.assessment_item_id
+        WHERE i.plan_id = $1 AND i.id = $2
+          FOR UPDATE OF i, ai`,
+      [planId, itemId],
+      tx,
+    );
+    return { p, it };
+  }
+
+  /**
+   * Feature 4, the guardian at home: marks an activity of the active plan as done or not done this week
+   * (null clears the mark). Only the child account marks; staff read the marks.
+   */
+  async markHome(actor: AuthUser, planId: string, itemId: string, value: unknown, ip?: string) {
+    const status = parseHomeStatus(value);
+    if (status === undefined) throw badRequest('VALIDATION_FAILED', 'status must be "done", "not_done" or null', { status: 'invalid' });
+    await this.db.tx(async (tx) => {
+      const { p, it } = await this.lockItem(planId, itemId, tx);
+      if (actor.role !== 'child' || actor.id !== p.child_id) throw notFound('Plan');
+      if (!it) throw notFound('Plan item');
+      if (p.status !== 'active') throw new AppError(409, 'PLAN_ARCHIVED', 'This plan was replaced by a newer one');
+      await this.db.exec(
+        `UPDATE weekly_plan_items
+            SET home_status = $2, home_marked_at = CASE WHEN $2::text IS NULL THEN NULL ELSE now() END, home_marked_by = $3
+          WHERE id = $1`,
+        [it.id, status, status === null ? null : actor.id],
+        tx,
+      );
+      await this.audit.log(
+        { centerId: p.center_id, actorId: actor.id, action: 'weekly_plan.home_marked', entity: 'weekly_plan', entityId: p.id, ip, meta: { item: it.id, status } },
+        tx,
+      );
+    });
+    return this.get(actor, planId);
+  }
+
+  /**
+   * Feature 4, the next session: the specialist re-tests an activity of the plan. "mastered" moves the
+   * activity out of the errors list (the assessment item gains mastered_at and shows a check); "not_yet"
+   * leaves it as an error. Works on active and archived plans, since the re-test may come after a new plan.
+   */
+  async check(actor: AuthUser, planId: string, itemId: string, value: unknown, ip?: string) {
+    const result = parseCheckResult(value);
+    if (result === undefined) throw badRequest('VALIDATION_FAILED', 'result must be "mastered", "not_yet" or null', { result: 'invalid' });
+    await this.db.tx(async (tx) => {
+      const { p, it } = await this.lockItem(planId, itemId, tx);
+      await this.access(actor, p.child_id, 'manage', tx).catch(() => {
+        throw notFound('Plan');
+      });
+      if (!it) throw notFound('Plan item');
+      await this.db.exec(
+        `UPDATE weekly_plan_items
+            SET check_result = $2, checked_at = CASE WHEN $2::text IS NULL THEN NULL ELSE now() END, checked_by = $3
+          WHERE id = $1`,
+        [it.id, result, result === null ? null : actor.id],
+        tx,
+      );
+      const change = masteryChange(result, { masteredPlanId: it.mastered_plan_id }, p.id);
+      if (change === 'set') {
+        await this.db.exec(
+          'UPDATE assessment_items SET mastered_at = now(), mastered_by = $2, mastered_plan_id = $3 WHERE id = $1',
+          [it.assessment_item_id, actor.id, p.id],
+          tx,
+        );
+      } else if (change === 'clear') {
+        await this.db.exec(
+          'UPDATE assessment_items SET mastered_at = NULL, mastered_by = NULL, mastered_plan_id = NULL WHERE id = $1',
+          [it.assessment_item_id],
+          tx,
+        );
+      }
+      await this.audit.log(
+        {
+          centerId: p.center_id,
+          actorId: actor.id,
+          action: 'weekly_plan.item_checked',
+          entity: 'weekly_plan',
+          entityId: p.id,
+          ip,
+          meta: { item: it.id, result, mastery: change },
+        },
         tx,
       );
     });

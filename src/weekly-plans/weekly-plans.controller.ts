@@ -1,7 +1,7 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { ClientIp, CurrentUser, Roles } from '../common/auth/decorators';
 import type { AuthUser } from '../common/auth/auth-user';
-import { CreatePlanDto } from './weekly-plans.dto';
+import { CheckItemDto, CreatePlanDto, MarkHomeDto } from './weekly-plans.dto';
 import { WeeklyPlansService } from './weekly-plans.service';
 
 const Uuid = new ParseUUIDPipe();
@@ -28,5 +28,19 @@ export class WeeklyPlansController {
   @Roles('platform_owner', 'center_admin', 'specialist', 'child')
   get(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string) {
     return this.plans.get(u, id);
+  }
+
+  /** Feature 4: the guardian marks an activity as done or not done at home this week. */
+  @Put('weekly-plans/:id/items/:itemId/home')
+  @Roles('child')
+  markHome(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string, @Param('itemId', Uuid) itemId: string, @Body() dto: MarkHomeDto, @ClientIp() ip?: string) {
+    return this.plans.markHome(u, id, itemId, dto.status, ip);
+  }
+
+  /** Feature 4: the specialist re-tests an activity; "mastered" moves it out of the errors. */
+  @Put('weekly-plans/:id/items/:itemId/check')
+  @Roles('platform_owner', 'center_admin', 'specialist')
+  check(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string, @Param('itemId', Uuid) itemId: string, @Body() dto: CheckItemDto, @ClientIp() ip?: string) {
+    return this.plans.check(u, id, itemId, dto.result, ip);
   }
 }
