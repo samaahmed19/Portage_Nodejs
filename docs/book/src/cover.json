@@ -1,0 +1,19 @@
+{
+  "university": "October 6 University",
+  "faculty": "Faculty of Information Systems and Computer Science",
+  "title": "Smart Portage",
+  "subtitle": "A Multi-Center Platform for Portage-Based Assessment and Follow-up of Children with Down Syndrome",
+  "team": [
+    {"name": "Sama Ahmed Mohamed Abdelkarim", "id": "23012612", "dept": "CS"},
+    {"name": "Dina Ragab Elsayed", "id": "23014889", "dept": "CS"},
+    {"name": "Nouran Mashhour Dahesh", "id": "23016247", "dept": "CS"},
+    {"name": "Mariam Mohamed Abdellatif Eita", "id": "23012683", "dept": "CS"},
+    {"name": "Doaa Hesham Ahmed", "id": "23013233", "dept": "CS"},
+    {"name": "Karl Ramy Saad", "id": "23110164", "dept": "CS"},
+    {"name": "Fady Fathy Beheiry", "id": "23014845", "dept": "IS"},
+    {"name": "Mohamed Adel Abdo Abdellatif Badr", "id": "23013272", "dept": "CS"}
+  ],
+  "supervisor": "Dr. Reham Hussein Gabr",
+  "coSupervisors": ["Eng. Mahmoud Hammad", "Eng. Shaimaa Anwar"],
+  "year": "2026 / 2027"
+}

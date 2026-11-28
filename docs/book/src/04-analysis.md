@@ -1,0 +1,224 @@
+# Chapter Four | System Analysis and Design
+
+## 4.1 Requirements and Analysis
+
+### 4.1.1 Software Process Model
+
+The project follows an incremental model. Phase 0 studied the team's earlier projects and fixed the working rules; each later increment delivers one complete feature (server, client, tests and documents) on its own branch in both repositories, and the team reviews it before the next increment starts. Feedback from one review becomes input to the analysis of the next increment. Increment 1 delivered accounts; increment 2 delivered the Portage assessment, the activities catalog and guest mode; increment 3 (errors report and home plan) is next.
+
+FIG: Figure_4.01_incremental_process_model | Incremental process model of the project
+
+### 4.1.2 Functional Requirements
+
+TABLE: Functional requirements
+| ID | Requirement |
+|---|---|
+| FR-01 | The platform owner account is created at first start from configuration and is hidden from every center. |
+| FR-02 | The platform owner creates a center together with its main admin and a hidden backup admin whose password is shown once. |
+| FR-03 | The platform owner suspends or activates a center; nobody in a suspended center can sign in. |
+| FR-04 | The platform owner lists every account (hidden ones included), disables or enables it, resets its password and moves it to another center. |
+| FR-05 | A center admin adds and deletes specialists; a specialist with children can only be deleted after the children are moved to another specialist. |
+| FR-06 | A center admin grants or removes admin rights of a specialist; the main admin cannot lose them or be deleted by other admins. |
+| FR-07 | A specialist creates a child account with the child's name and age in months (required) and a phone (optional). |
+| FR-08 | The child's username is the first name in Latin letters plus three random letters, lower-case, unique on the platform and never changed; the password is the configured default. |
+| FR-09 | After creating a child, the credentials are shown in a card that can be copied, captured, downloaded, sent and printed, and the assessment can start at once. |
+| FR-10 | The guardian completes the child's profile step by step: guardian name and relation, birth date, gender, address, notes, any number of contacts and a photo. |
+| FR-11 | When the profile is complete, the child account can sign in with a phone or e-mail in addition to the username; a contact used for sign-in by another account is saved but not enabled. |
+| FR-12 | The child's specialist or a center admin resets the child's password to the default or a new value, and the child's devices are signed out. |
+| FR-13 | Every user sees the devices signed in to the account and can sign one or all other devices out; staff can do the same for the accounts they manage. |
+| FR-14 | Every user changes his or her password, language (Arabic or English) and theme (system, light or dark). |
+| FR-15 | The activities catalog has six domains; each domain can be included in or excluded from the assessment; infant stimulation is excluded by default. |
+| FR-16 | The platform owner imports activities from Excel, CSV or PDF; the system shows every row with its errors and warnings before anything is saved. |
+| FR-17 | On saving an import the platform owner chooses "replace all" or "add and update"; replacing asks for confirmation with the number of activities. |
+| FR-18 | The platform owner exports the catalog to Excel or CSV in the import layout and downloads an empty template. |
+| FR-19 | The platform owner adds, edits and deletes one activity; inserting an existing number shifts the following activities down. |
+| FR-20 | Center staff read the catalog with search that ignores Arabic letter variants. |
+| FR-21 | Starting an assessment takes a copy of every activity of the included domains from month 0 up to the child's age, capped at 36 months (Part 1). |
+| FR-22 | A child has at most one assessment in progress; starting a second one opens the running one. |
+| FR-23 | The specialist answers "can do" or "cannot do" for the next activity of a domain in the order of the guide; earlier answers can be changed; only the last answer can be cleared. |
+| FR-24 | A domain stops after ten "cannot do" in a row; the system tells the specialist and leaves the domain page; domains are independent. |
+| FR-25 | The assessment can be finished only when every domain is stopped or completed; after finishing it is locked. |
+| FR-26 | An assessment in progress can be cancelled; cancelled assessments are hidden from the child's history. |
+| FR-27 | After finishing, the system lists the activities the child could not do, grouped by domain, ready to copy, capture, download, send or print. |
+| FR-28 | The child's page lists the child's assessments, newest first. |
+| FR-29 | A visitor explores the application as a guest in a showcase center with sample children; every change is refused. |
+| FR-30 | Every sign-in, failed sign-in and account change is written to an audit log that cannot be edited. |
+
+### 4.1.3 Non-Functional Requirements
+
+TABLE: Non-functional requirements
+| ID | Category | Requirement |
+|---|---|---|
+| NFR-01 | Security | Passwords are stored with bcrypt; five wrong passwords lock the account for ten minutes; every failed sign-in returns the same answer. |
+| NFR-02 | Security | Tokens carry only the user id and session id; role and center are read from the database on every request; sessions can be revoked. |
+| NFR-03 | Privacy | Data of another center, or of a child the caller may not see, answers 404 (never 403), so existence is not revealed. |
+| NFR-04 | Integrity | Composite foreign keys keep every child, specialist and assessment inside one center; answers to one assessment are serialised with a row lock. |
+| NFR-05 | Usability | Arabic is the default (right to left) and English is complete; every screen has loading, empty and error states. |
+| NFR-06 | Portability | One client code base for Android, iOS, web and Windows; layouts checked at 360, 768, 1280 and 1920 pixels wide. |
+| NFR-07 | Maintainability | Feature-first modules on both sides; numbered SQL migrations applied at start; one source for all interface texts. |
+| NFR-08 | Reliability | The server waits for the database before migrating, refuses to start with an invalid configuration and returns stable error codes. |
+| NFR-09 | Performance | Tenant indexes start with the center id; one domain table loads in one query; imports are limited to 10 MB and 5,000 rows. |
+| NFR-10 | Licensing | The licensed activity file never enters the public repository; it is read from a git-ignored folder. |
+| NFR-11 | Accessibility | Touch targets are at least 48 pixels; colours come from theme tokens with dark-mode contrast. |
+| NFR-12 | Honesty of status | Every increment documents what was built, what was checked only for syntax, what was run and what was postponed. |
+
+### 4.1.4 System Users
+
+TABLE: Account kinds
+| Account | Created by | Notes |
+|---|---|---|
+| Platform owner | Configuration, first start | Hidden; one per installation |
+| Main admin | Platform owner, with the center | One per center; protected |
+| Backup admin | Platform owner, with the center | Hidden from the center; emergency access; password shown once |
+| Specialist | Center admin (or platform owner) | Can be granted admin rights |
+| Child | Specialist (or admin, or platform owner) | Used by the guardian; default password until changed |
+| Guest | System (showcase center) | Read-only; session of 24 hours |
+
+TABLE: Permissions by role
+| Action | Owner | Center admin | Specialist | Child | Guest |
+|---|---|---|---|---|---|
+| Manage centers | Yes | No | No | No | No |
+| Manage specialists of a center | Yes | Yes | Only with admin rights | No | No |
+| Create children | Yes | Yes | Yes | No | No |
+| See and edit a child | Yes | Yes (own center) | Own children | Own profile | Sample data, read-only |
+| Reset a child's password | Yes | Yes | Own children | No | No |
+| Run assessments | Yes | Yes | Own children | No | Read-only |
+| Manage the activities catalog | Yes | Read | Read | No | Read |
+| Own profile, password, devices | Yes | Yes | Yes | Yes | No |
+
+### 4.1.5 User Stories
+
+The user stories follow the template "As a <role>, I want <goal> so that <benefit>", grouped by epic, and every story is linked to the functional requirements that implement it.
+
+TABLE: User stories by epic
+| ID | Story | FR |
+|---|---|---|
+| US-01 | As the platform owner, I want to create a center with its admins in one step so that the center can start working the same day. | FR-02 |
+| US-02 | As the platform owner, I want a hidden backup admin for each center so that I can help a center that lost its admin. | FR-02, FR-04 |
+| US-03 | As a center admin, I want to add specialists and give one of them admin rights so that work does not stop when I am away. | FR-05, FR-06 |
+| US-04 | As a center admin, I want to move a specialist's children before deleting the specialist so that no child is left without a specialist. | FR-05 |
+| US-05 | As a specialist, I want to create a child account with only the name and age so that I can start the assessment in the first session. | FR-07, FR-09 |
+| US-06 | As a specialist, I want to print or send the credentials card so that the guardian can sign in at home. | FR-08, FR-09 |
+| US-07 | As a guardian, I want to fill the child's profile step by step so that long forms are not overwhelming on a phone. | FR-10 |
+| US-08 | As a guardian, I want to sign in with my phone number so that I do not need to remember the generated username. | FR-11 |
+| US-09 | As a guardian, I want to sign out a lost phone so that nobody else can open the child's account. | FR-13 |
+| US-10 | As a specialist, I want to reset a child's password so that a family that forgot it can sign in again. | FR-12 |
+| US-11 | As the platform owner, I want to import the activities from the spreadsheet and see problems before saving so that the catalog is correct. | FR-16, FR-17 |
+| US-12 | As the platform owner, I want to export the catalog so that the center can review it outside the application. | FR-18 |
+| US-13 | As a specialist, I want the assessment to include only activities up to the child's age so that I do not scroll through irrelevant items. | FR-21 |
+| US-14 | As a specialist, I want the system to stop a domain after ten failures in a row so that I do not count by hand. | FR-23, FR-24 |
+| US-15 | As a specialist, I want to correct an earlier answer so that a mistake does not force a new assessment. | FR-23 |
+| US-16 | As a specialist, I want to finish and lock the assessment so that the result cannot change by accident. | FR-25 |
+| US-17 | As a specialist, I want the list of activities the child could not do so that I can plan the next sessions and the home plan. | FR-27 |
+| US-18 | As a visitor, I want to explore the application without an account so that I can decide whether my center should use it. | FR-29 |
+| US-19 | As the platform owner, I want every sign-in and change recorded so that I can investigate a complaint. | FR-30 |
+| US-20 | As any user, I want the application in Arabic by default and in English on request. | FR-14 |
+
+## 4.2 System Models
+
+The models below are drawn from the code of the current version (branch `phase-2-assessment`). Use-case diagrams show what each role can do; class diagrams show the data and the main services; sequence, activity and state diagrams show behaviour; data flow diagrams show how information moves; the entity relationship diagrams and the data dictionary describe the database; and the last diagrams show the architecture and deployment.
+
+### 4.2.1 Use-Case Diagrams
+
+FIG: Figure_4.02_usecase_platform_owner | Use-case diagram: platform owner
+
+FIG: Figure_4.03_usecase_center_admin | Use-case diagram: center admin
+
+FIG: Figure_4.04_usecase_specialist | Use-case diagram: specialist
+
+FIG: Figure_4.05_usecase_child_guest | Use-case diagram: guardian (child account) and guest
+
+### 4.2.2 Class Diagrams (Structural Perspective)
+
+The domain model mirrors the database tables. A user belongs to at most one center (the platform owner belongs to none). A child is a user with an extra profile row and exactly one specialist. An assessment belongs to one child and holds one row per domain and one row per activity copied at the start.
+
+FIG: Figure_4.06_class_domain_model | Class diagram: domain model
+
+FIG: Figure_4.07_class_server_services | Class diagram: main server services
+
+FIG: Figure_4.08_class_client | Class diagram: client repositories, cubits and pages
+
+### 4.2.3 Sequence Diagrams (Interaction Perspective)
+
+FIG: Figure_4.09_sequence_sign_in | Sequence diagram: sign in
+
+FIG: Figure_4.10_sequence_create_child | Sequence diagram: create a child account
+
+FIG: Figure_4.11_sequence_answer_item | Sequence diagram: answer an assessment activity
+
+FIG: Figure_4.12_sequence_import_catalog | Sequence diagram: import the activities catalog
+
+FIG: Figure_4.13_sequence_guest | Sequence diagram: guest sign-in and the read-only rule
+
+### 4.2.4 Activity Diagrams (Behavioral Perspective)
+
+FIG: Figure_4.14_activity_domain_assessment | Activity diagram: assessing one domain
+
+FIG: Figure_4.15_activity_child_account | Activity diagram: life of a child account
+
+FIG: Figure_4.16_activity_import | Activity diagram: importing activities
+
+### 4.2.5 State Diagrams
+
+FIG: Figure_4.17_state_assessment | State diagram: assessment
+
+FIG: Figure_4.18_state_domain | State diagram: one domain of an assessment
+
+FIG: Figure_4.19_state_account | State diagram: account
+
+### 4.2.6 Data Flow Diagrams
+
+The context diagram treats the whole system as one process. Level 1 splits it into five processes and six data stores; level 2 opens process 5.0 (assessments).
+
+FIG: Figure_4.20_dfd_level0 | Data flow diagram, level 0 (context)
+
+FIG: Figure_4.21_dfd_level1 | Data flow diagram, level 1
+
+FIG: Figure_4.22_dfd_level2_assessment | Data flow diagram, level 2 (process 5.0, assessments)
+
+### 4.2.7 Entity Relationship Diagrams and Data Dictionary
+
+FIG: Figure_4.23_erd_accounts | ERD: centers, users, children, contacts, sessions and audit
+
+FIG: Figure_4.24_erd_assessment | ERD: activities catalog and assessments
+
+TABLE: Data dictionary (main tables)
+| Table | Key columns | Rules |
+|---|---|---|
+| centers | id, name, code (unique), status | code 2–30 lower-case letters, digits or dashes; status active or suspended |
+| users | id, center_id, role, is_admin, is_main_admin, is_hidden, is_guest, username (unique), password_hash, uses_default_password, status, locale, theme, failed_logins, locked_until | one main admin per center; a child cannot be admin; a guest cannot be admin; username 3–40 lower-case characters |
+| children | user_id, center_id, specialist_id, full_name, age_months_at_entry, birth_date, gender, guardian_name, guardian_relation, profile_completed_at | (center_id, user_id) and (center_id, specialist_id) are composite foreign keys to users |
+| user_contacts | id, user_id, kind, value, normalized, is_primary, login_enabled | kinds: phone, e-mail, WhatsApp, Facebook, Instagram, Telegram, website, other |
+| user_sessions | id, user_id, device_id, device_name, platform, expires_at, revoked_at, revoked_reason | at most five active sessions per account |
+| audit_logs | id, center_id, actor_id, action, entity, entity_id, meta, ip | append-only: a trigger blocks update and delete |
+| portage_domains | id, name_ar, name_en, sort_order, in_assessment | six rows seeded by the migration |
+| portage_activities | id, domain_id, item_no, age_label, age_from_months, age_to_months, text_ar, text_en, notes, deleted_at | unique (domain_id, item_no) among non-deleted rows; ages 0–216 months |
+| assessments | id, center_id, child_id, started_by, status, child_age_months, max_age_months, stop_after_fails | one in_progress assessment per child (partial unique index) |
+| assessment_domains | assessment_id, domain_id, status, total_items, passed, failed, consecutive_fails, stopped_at_position | status pending, in_progress, stopped or completed |
+| assessment_items | id, assessment_id, domain_id, position, activity_id, item_no, text_ar, result, answered_at | result pass, fail or empty; a frozen copy of the activity |
+
+### 4.2.8 System Design
+
+FIG: Figure_4.25_architecture | System architecture
+
+FIG: Figure_4.26_server_layers | Layers of the server
+
+FIG: Figure_4.27_client_architecture | Client architecture (feature-first, Cubit and repositories)
+
+FIG: Figure_4.28_deployment | Deployment: current developer setup and planned production
+
+FIG: Figure_4.29_multi_center_isolation | Multi-center isolation of every request
+
+## 4.3 Requirements Traceability
+
+TABLE: Requirements and where they are implemented
+| Requirement | Server | Client |
+|---|---|---|
+| FR-01 to FR-04 | platform module, seed service | platform feature |
+| FR-05, FR-06 | staff module | staff feature |
+| FR-07 to FR-12 | children, profile and accounts modules | children and profile features |
+| FR-13, FR-14 | auth module (sessions), profile module | profile feature (devices, preferences) |
+| FR-15 to FR-20 | catalog module, catalog rules, CSV and XLSX readers | catalog feature (list, dialog, import review) |
+| FR-21 to FR-28 | assessments module, assessment rules | assessment feature (entry, overview, domain table, history) |
+| FR-29 | showcase service, guest login, auth guard | guest button, guest banner, edit actions hidden |
+| FR-30 | audit service, append-only trigger | not applicable |

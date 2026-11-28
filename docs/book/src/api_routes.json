@@ -1,0 +1,317 @@
+[
+[
+"GET",
+"/api/accounts/:id/photo",
+"signed in"
+],
+[
+"GET",
+"/api/assessments/:id",
+"owner, center admin, specialist"
+],
+[
+"POST",
+"/api/assessments/:id/cancel",
+"owner, center admin, specialist"
+],
+[
+"GET",
+"/api/assessments/:id/domains/:domainId/items",
+"owner, center admin, specialist"
+],
+[
+"GET",
+"/api/assessments/:id/errors",
+"owner, center admin, specialist"
+],
+[
+"POST",
+"/api/assessments/:id/finish",
+"owner, center admin, specialist"
+],
+[
+"PUT",
+"/api/assessments/:id/items/:itemId",
+"owner, center admin, specialist"
+],
+[
+"POST",
+"/api/auth/change-password",
+"signed in"
+],
+[
+"POST",
+"/api/auth/guest",
+"public"
+],
+[
+"POST",
+"/api/auth/login",
+"public"
+],
+[
+"POST",
+"/api/auth/logout",
+"signed in"
+],
+[
+"GET",
+"/api/auth/me",
+"signed in"
+],
+[
+"GET",
+"/api/auth/sessions",
+"signed in"
+],
+[
+"DELETE",
+"/api/auth/sessions/:id",
+"signed in"
+],
+[
+"POST",
+"/api/auth/sessions/revoke-others",
+"signed in"
+],
+[
+"GET",
+"/api/catalog/activities",
+"owner, center admin, specialist"
+],
+[
+"POST",
+"/api/catalog/activities",
+"owner"
+],
+[
+"DELETE",
+"/api/catalog/activities/:id",
+"owner"
+],
+[
+"PATCH",
+"/api/catalog/activities/:id",
+"owner"
+],
+[
+"GET",
+"/api/catalog/domains",
+"owner, center admin, specialist"
+],
+[
+"PATCH",
+"/api/catalog/domains/:id",
+"owner"
+],
+[
+"GET",
+"/api/catalog/export",
+"owner, center admin, specialist"
+],
+[
+"POST",
+"/api/catalog/import/commit",
+"owner"
+],
+[
+"POST",
+"/api/catalog/import/preview",
+"owner"
+],
+[
+"GET",
+"/api/catalog/template",
+"owner, center admin, specialist"
+],
+[
+"GET",
+"/api/children",
+"owner, center admin, specialist"
+],
+[
+"POST",
+"/api/children",
+"owner, center admin, specialist"
+],
+[
+"GET",
+"/api/children/:id",
+"owner, center admin, specialist"
+],
+[
+"GET",
+"/api/children/:id/assessments",
+"owner, center admin, specialist"
+],
+[
+"POST",
+"/api/children/:id/assessments",
+"owner, center admin, specialist"
+],
+[
+"PUT",
+"/api/children/:id/contacts",
+"owner, center admin, specialist"
+],
+[
+"POST",
+"/api/children/:id/photo",
+"owner, center admin, specialist"
+],
+[
+"PATCH",
+"/api/children/:id/profile",
+"owner, center admin, specialist"
+],
+[
+"POST",
+"/api/children/:id/reset-password",
+"owner, center admin, specialist"
+],
+[
+"GET",
+"/api/children/:id/sessions",
+"owner, center admin, specialist"
+],
+[
+"DELETE",
+"/api/children/:id/sessions/:sessionId",
+"owner, center admin, specialist"
+],
+[
+"POST",
+"/api/children/:id/sessions/revoke-all",
+"owner, center admin, specialist"
+],
+[
+"PATCH",
+"/api/children/:id/specialist",
+"owner, center admin, specialist"
+],
+[
+"GET",
+"/api/health",
+"public"
+],
+[
+"GET",
+"/api/platform/accounts",
+"owner"
+],
+[
+"PATCH",
+"/api/platform/accounts/:id/move",
+"owner"
+],
+[
+"POST",
+"/api/platform/accounts/:id/reset-password",
+"owner"
+],
+[
+"PATCH",
+"/api/platform/accounts/:id/status",
+"owner"
+],
+[
+"GET",
+"/api/platform/centers",
+"owner"
+],
+[
+"POST",
+"/api/platform/centers",
+"owner"
+],
+[
+"PATCH",
+"/api/platform/centers/:id",
+"owner"
+],
+[
+"POST",
+"/api/platform/centers/:id/backup-admin/reset",
+"owner"
+],
+[
+"GET",
+"/api/profile",
+"signed in"
+],
+[
+"PATCH",
+"/api/profile",
+"signed in"
+],
+[
+"PUT",
+"/api/profile/contacts",
+"signed in"
+],
+[
+"DELETE",
+"/api/profile/photo",
+"signed in"
+],
+[
+"POST",
+"/api/profile/photo",
+"signed in"
+],
+[
+"GET",
+"/api/staff",
+"owner, center admin, specialist (admins only)"
+],
+[
+"POST",
+"/api/staff",
+"owner, center admin, specialist (admins only)"
+],
+[
+"DELETE",
+"/api/staff/:id",
+"owner, center admin, specialist (admins only)"
+],
+[
+"GET",
+"/api/staff/:id",
+"owner, center admin, specialist (admins only)"
+],
+[
+"DELETE",
+"/api/staff/:id/admin",
+"owner, center admin, specialist (admins only)"
+],
+[
+"POST",
+"/api/staff/:id/admin",
+"owner, center admin, specialist (admins only)"
+],
+[
+"PUT",
+"/api/staff/:id/contacts",
+"owner, center admin, specialist (admins only)"
+],
+[
+"PATCH",
+"/api/staff/:id/profile",
+"owner, center admin, specialist (admins only)"
+],
+[
+"POST",
+"/api/staff/:id/reset-password",
+"owner, center admin, specialist (admins only)"
+],
+[
+"GET",
+"/api/staff/:id/sessions",
+"owner, center admin, specialist (admins only)"
+],
+[
+"POST",
+"/api/staff/:id/sessions/revoke-all",
+"owner, center admin, specialist (admins only)"
+]
+]
