@@ -84,6 +84,15 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /assessments/{id}/sessions:
+    post:
+      operationId: generate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
   /assessments/{id}/weekly-plans:
     post:
       operationId: create
@@ -227,6 +236,15 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /children/{id}/cycle:
+    get:
+      operationId: cycle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
   /children/{id}/photo:
     post:
       operationId: setPhoto
@@ -302,6 +320,14 @@ paths:
           in: path
           required: true
           schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /dashboard:
+    get:
+      operationId: dashboard
+      responses: { '200': { description: OK } }
+  /dashboard/layout:
+    put:
+      operationId: layout
       responses: { '200': { description: OK } }
   /health:
     get:
@@ -381,6 +407,19 @@ paths:
       responses: { '200': { description: OK } }
     post:
       operationId: setPhoto
+      responses: { '200': { description: OK } }
+  /sessions:
+    get:
+      operationId: sessions
+      responses: { '200': { description: OK } }
+  /sessions/{id}:
+    patch:
+      operationId: update
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
   /staff:
     get:

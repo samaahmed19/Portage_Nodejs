@@ -4,7 +4,9 @@ import { DbService, Queryable } from '../database/db.service';
 import { AuditService } from '../audit/audit.service';
 import { ProfileService, monthsBetween } from '../profile/profile.service';
 import { AppError, badRequest, notFound } from '../common/errors/app-error';
-import { AuthUser, ChildRef, canManageChild, canSeeChild } from '../common/auth/auth-user';
+import { AuthUser, ChildRef, canManageChild, canSeeChild, isCenterAdmin, isPlatform } from '../common/auth/auth-user';
+import { StartCheck, checkStart } from '../common/portage/cycle-rules';
+import { generateCycleSessions } from '../cycles/session-schedule';
 import { uuidv7 } from '../common/text/ids';
 import { Result, checkAnswer, evaluateDomain, includedByAge } from '../common/portage/assessment-rules';
 
@@ -214,7 +216,7 @@ export class AssessmentsService {
   // ------------------------------------------------------------ start
 
   /** The child's age today: from the birth date when known, else the age given at registration + time since. */
-  private async childAgeMonths(childId: string, db: Queryable): Promise<number> {
+  async childAgeMonths(childId: string, db: Queryable = this.db.pool): Promise<number> {
     const c = await this.db.one<{ birth_date: string | null; age_months_at_entry: number; created_at: Date }>(
       'SELECT birth_date::text AS birth_date, age_months_at_entry, created_at FROM children WHERE user_id = $1',
       [childId],
@@ -225,11 +227,37 @@ export class AssessmentsService {
     return c.birth_date ? monthsBetween(new Date(c.birth_date), now) : c.age_months_at_entry + monthsBetween(c.created_at, now);
   }
 
-  async start(actor: AuthUser, childId: string, ip?: string) {
+  /** When the child's last assessment was completed (the start of the current cycle), or null before the first one. */
+  async lastCompletedAt(childId: string, db: Queryable = this.db.pool): Promise<Date | null> {
+    const r = await this.db.one<{ completed_at: Date }>(
+      "SELECT completed_at FROM assessments WHERE child_id = $1 AND status = 'completed' ORDER BY completed_at DESC LIMIT 1",
+      [childId],
+      db,
+    );
+    return r?.completed_at ?? null;
+  }
+
+  /** Feature 5: may a new assessment start today (age 2-36 months, and the two-month cycle)? */
+  async startLock(actor: AuthUser, childId: string, override = false, db: Queryable = this.db.pool): Promise<StartCheck & { canOverride: boolean }> {
+    const canOverride = isPlatform(actor) || isCenterAdmin(actor);
+    const check = checkStart({
+      ageMonths: await this.childAgeMonths(childId, db),
+      maxMonths: this.env.portageMaxMonths,
+      lastCompletedAt: await this.lastCompletedAt(childId, db),
+      today: new Date(),
+      override,
+      canOverride,
+    });
+    return { ...check, canOverride };
+  }
+
+  async start(actor: AuthUser, childId: string, ip?: string, opts: { override?: boolean; reason?: string } = {}) {
     const ref = await this.profile.childRef(childId);
     if (!canManageChild(actor, ref)) throw notFound('Child');
     const id = uuidv7();
     await this.db.tx(async (tx) => {
+      // The child's row is the lock: two starts for the same child run one after the other.
+      await this.db.exec('SELECT 1 FROM children WHERE user_id = $1 FOR UPDATE', [childId], tx);
       const open = await this.db.one<{ id: string }>(
         "SELECT id FROM assessments WHERE child_id = $1 AND status = 'in_progress' FOR UPDATE",
         [childId],
@@ -238,9 +266,25 @@ export class AssessmentsService {
       if (open) {
         throw new AppError(409, 'ASSESSMENT_IN_PROGRESS', 'This child already has an open assessment', { assessmentId: open.id });
       }
+      const reason = opts.reason?.trim() ?? '';
+      const lock = await this.startLock(actor, childId, opts.override === true && reason.length > 0, tx);
+      if (!lock.ok) {
+        if (lock.code === 'ASSESSMENT_NOT_DUE') {
+          throw new AppError(409, 'ASSESSMENT_NOT_DUE', 'The next assessment is due later in the cycle', {
+            dueOn: lock.dueOn,
+            daysLeft: String(lock.daysLeft),
+            canOverride: String(lock.canOverride),
+          });
+        }
+        throw new AppError(409, lock.code, 'The assessment covers children from 2 months to 3 years', {
+          minMonths: String(lock.minMonths),
+          maxMonths: String(lock.maxMonths),
+        });
+      }
       await this.createSnapshot(id, ref, actor.id, tx);
+      if (lock.early) await this.db.exec('UPDATE assessments SET early_reason = $2 WHERE id = $1', [id, reason.slice(0, 500)], tx);
       await this.audit.log({ centerId: ref.centerId, actorId: actor.id, action: 'assessment.started', entity: 'assessment', entityId: id,
-        meta: { childId }, ip }, tx);
+        meta: { childId, ...(lock.early ? { early: true, reason: reason.slice(0, 500) } : {}) }, ip }, tx);
     });
     return this.get(actor, id);
   }
@@ -377,7 +421,10 @@ export class AssessmentsService {
         [id, actor.id],
         tx,
       );
-      await this.audit.log({ centerId: ref.centerId, actorId: actor.id, action: 'assessment.completed', entity: 'assessment', entityId: id, ip }, tx);
+      // Feature 5: finishing opens the next two-month cycle with its 8 weekly sessions.
+      const sessions = await generateCycleSessions(this.db, id, tx);
+      await this.audit.log({ centerId: ref.centerId, actorId: actor.id, action: 'assessment.completed', entity: 'assessment', entityId: id, ip,
+        meta: { sessions } }, tx);
     });
     return this.get(actor, id);
   }

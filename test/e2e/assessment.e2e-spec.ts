@@ -167,6 +167,45 @@ test('weekly plan follow-up: the guardian marks at home, the specialist confirms
   assert.equal(old.body.code, 'PLAN_ARCHIVED');
 });
 
+test('cycle: finishing opens 8 weekly sessions; the next assessment is locked until due; the dashboard counts', async () => {
+  const cyc = await api(app).get(`/api/children/${childId}/cycle`).set(bearer(sp));
+  assert.equal(cyc.status, 200, JSON.stringify(cyc.body));
+  assert.equal(cyc.body.current.sessions.length, 8);
+  assert.equal(cyc.body.current.week, 1);
+  assert.equal(cyc.body.current.sessions[7].isAssessmentDay, true);
+  assert.equal(cyc.body.lock.canStart, false);
+  assert.equal(cyc.body.lock.code, 'ASSESSMENT_NOT_DUE');
+
+  // The specialist cannot start early; an admin can, only with a reason.
+  const early = await api(app).post(`/api/children/${childId}/assessments`).set(bearer(sp)).send({ override: true, reason: 'x' });
+  assert.equal(early.status, 409);
+  assert.equal(early.body.code, 'ASSESSMENT_NOT_DUE');
+  assert.ok(early.body.fields.dueOn);
+
+  // Sessions: a future one cannot be marked done; moving it can move the following ones too.
+  const [s1, s2] = cyc.body.current.sessions;
+  assert.equal((await api(app).patch(`/api/sessions/${s1.id}`).set(bearer(sp)).send({ status: 'done' })).body.code, 'SESSION_IN_FUTURE');
+  const later = new Date(new Date(s1.scheduledAt).getTime() + 24 * 3600 * 1000).toISOString();
+  const moved = await api(app).patch(`/api/sessions/${s1.id}`).set(bearer(sp)).send({ scheduledAt: later, shiftFollowing: true, notes: 'moved' });
+  assert.equal(moved.status, 200, JSON.stringify(moved.body));
+  const afterMove = (await api(app).get(`/api/children/${childId}/cycle`).set(bearer(sp))).body.current.sessions;
+  assert.equal(new Date(afterMove[1].scheduledAt).getTime() - new Date(s2.scheduledAt).getTime(), 24 * 3600 * 1000);
+  const childView = (await api(app).get(`/api/children/${childId}/cycle`).set(bearer(await login(app, childUsername, DEFAULT_CHILD_PASSWORD)))).body;
+  assert.equal(childView.current.sessions[0].notes, null);
+  assert.equal(childView.lock, null);
+
+  const d = await api(app).get('/api/dashboard').set(bearer(sp));
+  assert.equal(d.status, 200, JSON.stringify(d.body));
+  assert.equal(d.body.kpis.children, 1);
+  assert.equal(d.body.kpis.inCycle, 1);
+  assert.equal(d.body.sessionsTrend.length, 8);
+  const saved = await api(app).put('/api/dashboard/layout').set(bearer(sp)).send({ order: ['week', 'kpis'], hidden: ['domains', 'unknown'] });
+  assert.deepEqual(saved.body.hidden, ['domains']);
+  assert.equal((await api(app).get('/api/dashboard').set(bearer(sp))).body.layout.order[0], 'week');
+  const range = await api(app).get('/api/sessions?from=2020-01-01&to=2021-01-01').set(bearer(sp));
+  assert.equal(range.status, 400);
+});
+
 test('guest explores read-only', async () => {
   const g = await api(app).post('/api/auth/guest').send({ deviceId: 'guest-device-1', platform: 'web' });
   assert.equal(g.status, 200, JSON.stringify(g.body));

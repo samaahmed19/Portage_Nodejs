@@ -1,4 +1,4 @@
-# Smart Portage API (phase 4: accounts, activities, assessment, errors report, weekly plan and its follow-up)
+# Smart Portage API (phase 5: accounts, activities, assessment, errors report, weekly plan, follow-up, cycles, sessions and dashboard)
 
 Base URL: `/api`. JSON in and out. Every route needs `Authorization: Bearer <token>` except `POST /auth/login`, `POST /auth/guest` and `GET /health`.
 
@@ -31,6 +31,10 @@ The app translates by `code`:
 | ANSWER_OUT_OF_ORDER | 409 | answer the next activity, or change an earlier one; clearing is only for the last answer |
 | DOMAIN_STOPPED | 409 | the domain stopped (N fails in a row); only change an earlier answer |
 | ASSESSMENT_NOT_READY | 409 | some domains are not stopped/completed yet; or a weekly plan was requested before finishing |
+| ASSESSMENT_NOT_DUE | 409 | the next assessment opens one week before its due day (8 weeks after the last one); `fields.dueOn`, `fields.daysLeft`, `fields.canOverride` |
+| CHILD_TOO_YOUNG / CHILD_TOO_OLD | 409 | the assessment covers 2 to 36 months; `fields.minMonths`, `fields.maxMonths` |
+| SESSION_IN_FUTURE | 409 | a session is marked done or missed on its day or later |
+| SESSIONS_EXIST | 409 | the cycle of this assessment already has its sessions |
 | PLAN_ARCHIVED | 409 | the guardian marked an activity of a plan that a newer plan replaced |
 | PLAN_ITEMS_INVALID | 400 | the selection is empty, has more than 20 activities, or contains an activity the child did not fail (`fields.itemIds` = `empty`, `too_many`, `not_failed`; `fields.ids`) |
 
@@ -131,6 +135,18 @@ Each plan item carries `homeStatus` (`done`, `not_done` or null), `homeMarkedAt`
 | PUT | /weekly-plans/:id/items/:itemId/check | owner, center admin, child's specialist | `{ result: mastered \| not_yet \| null }`. `mastered` sets `masteredAt` on the assessment item (it leaves the errors and shows a check on the assessment); clearing it or `not_yet` removes a mastery only when this plan set it. Allowed on archived plans too |
 
 Assessment items (`GET /assessments/:id/domains/:domainId/items`) carry `masteredAt`; each domain in `GET /assessments/:id` carries `mastered`, and `totals.mastered` sums them. The item's `result` stays `fail`, so the stop rule and the session's history do not change.
+
+### Cycles, sessions and dashboard (Feature 5)
+A child is assessed on entry and then every 8 weeks; between two assessments there is one session a week (8 sessions; the 8th is the day the next assessment is due). Finishing an assessment creates its 8 sessions (first one 7 days later, same time). `POST /children/:id/assessments` now takes an optional `{ override: true, reason }` (center admin or owner only) to start before the due window; it is audited and kept in `assessments.early_reason`.
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | /children/:id/cycle | owner, center admin, child's specialist, the child account | `{ ageMonths, minMonths, maxMonths, cycleWeeks, inProgressId, lock: { canStart, code?, dueOn?, daysLeft?, canOverride } \| null (child), current: { assessmentId, cycleNo, week, weeks, startedOn, dueOn, daysLeft, status: running\|due\|overdue, sessions[], done, missed, cancelled, attendance, next } \| null, history: [{ assessmentId, cycleNo, completedAt, early, passed, failed, mastered, domains[] }] }`. Session notes are hidden from the child account |
+| GET | /sessions?from=&to=&specialistId=&centerId= | owner, center admin, specialist | sessions between two days (at most 62 days; default today-1 to +14); a specialist sees their own children |
+| PATCH | /sessions/:id | owner, center admin, child's specialist | `{ status?: scheduled\|done\|missed\|cancelled, scheduledAt?, shiftFollowing?, notes?, durationMin? }`; `shiftFollowing` moves the later sessions still scheduled by the same amount |
+| POST | /assessments/:id/sessions | owner, center admin, child's specialist | `{ firstAt? }` creates the cycle's sessions for an assessment finished before Feature 5 (409 `SESSIONS_EXIST`) |
+| GET | /dashboard?specialistId=&centerId= | owner, center admin, specialist | `{ layout, kpis: { children, inCycle, firstAssessmentNeeded, inProgress, due, overdue, sessionsToday, sessionsWeek, toRecord, attendance, homeRate, toRetest, mastered30 }, today[], week[], due[], retest[], attention[], sessionsTrend[8], masteredTrend[8], domains[] }` |
+| PUT | /dashboard/layout | owner, center admin, specialist | `{ order: card[], hidden: card[] }` (cards: kpis, today, week, due, retest, attention, sessionsTrend, masteredTrend, domains); unknown keys are dropped |
 
 ### Health
 | GET | /health | public | `{ status, db, time }` |

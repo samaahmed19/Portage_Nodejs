@@ -4,6 +4,7 @@ import { DbService } from '../database/db.service';
 import { AccountsService } from '../accounts/accounts.service';
 import { AssessmentsService } from '../assessments/assessments.service';
 import { uuidv7 } from '../common/text/ids';
+import { generateCycleSessions } from '../cycles/session-schedule';
 
 const SHOWCASE_CODE = 'showcase';
 const GUEST_USERNAME = 'guest';
@@ -93,10 +94,37 @@ export class ShowcaseService {
             this.logger.warn(`Sample assessment skipped: ${e.message}`);
           });
         }
-        if (c.assessment === 'completed') await this.samplePlan(child.id, center!.id, guest.id);
+        if (c.assessment === 'completed') {
+          await this.samplePlan(child.id, center!.id, guest.id);
+          await this.sampleCycle(child.id);
+        }
       }
     }
     return guest.id;
+  }
+
+  /**
+   * Feature 5 sample: the finished sample assessment is moved three weeks back and its cycle gets its sessions,
+   * the first two done and the third missed, so guests see a running cycle, attendance and the dashboard.
+   */
+  private async sampleCycle(childId: string): Promise<void> {
+    const a = await this.db.one<{ id: string }>("SELECT id FROM assessments WHERE child_id = $1 AND status = 'completed' ORDER BY completed_at DESC LIMIT 1", [childId]);
+    if (!a || (await this.db.one('SELECT 1 FROM therapy_sessions WHERE assessment_id = $1', [a.id]))) return;
+    await this.db.tx(async (tx) => {
+      await this.db.exec(
+        "UPDATE assessments SET started_at = started_at - interval '22 days', completed_at = completed_at - interval '22 days' WHERE id = $1",
+        [a.id],
+        tx,
+      );
+      await generateCycleSessions(this.db, a.id, tx);
+      await this.db.exec(
+        `UPDATE therapy_sessions
+            SET status = CASE session_no WHEN 3 THEN 'missed' ELSE 'done' END, marked_at = scheduled_at
+          WHERE assessment_id = $1 AND session_no <= 3`,
+        [a.id],
+        tx,
+      );
+    });
   }
 
   /** A sample weekly plan for the finished sample assessment: two activities of the first domain, one of the next. */

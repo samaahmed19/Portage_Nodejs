@@ -1,10 +1,16 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
-import { IsIn, IsOptional } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { ClientIp, CurrentUser, Roles } from '../common/auth/decorators';
 import type { AuthUser } from '../common/auth/auth-user';
 import { AssessmentsService } from './assessments.service';
 
 const Uuid = new ParseUUIDPipe();
+
+/** Feature 5: a center admin may start the next assessment before it is due, with a reason (audited). */
+export class StartAssessmentDto {
+  @IsOptional() @IsBoolean() override?: boolean;
+  @IsOptional() @IsString() @MaxLength(500) reason?: string;
+}
 
 export class AnswerDto {
   /** "pass" = can do it, "fail" = cannot, null = undo the last answer. */
@@ -23,8 +29,8 @@ export class AssessmentsController {
 
   /** Starts a new assessment (409 ASSESSMENT_IN_PROGRESS with its id when one is open). */
   @Post('children/:id/assessments')
-  start(@CurrentUser() u: AuthUser, @Param('id', Uuid) childId: string, @ClientIp() ip?: string) {
-    return this.assessments.start(u, childId, ip);
+  start(@CurrentUser() u: AuthUser, @Param('id', Uuid) childId: string, @Body() dto: StartAssessmentDto, @ClientIp() ip?: string) {
+    return this.assessments.start(u, childId, ip, { override: dto?.override, reason: dto?.reason });
   }
 
   @Get('assessments/:id')

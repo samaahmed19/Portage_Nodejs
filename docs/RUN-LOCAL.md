@@ -1,4 +1,4 @@
-# Run Smart Portage locally (current phase: `phase-4-weekly-plan`)
+# Run Smart Portage locally (current phase: `phase-5-cycles`)
 
 Everything lives in the **Downloads** folder:
 `Downloads/Portage_Nodejs`, `Downloads/Portage_Flutter1` and the licensed activities file `Downloads/portage_activities.csv`.
@@ -24,7 +24,7 @@ cd /d %USERPROFILE%\Downloads
 if not exist Portage_Nodejs git clone https://github.com/samaahmed19/Portage_Nodejs.git
 cd Portage_Nodejs
 git fetch origin
-git checkout phase-4-weekly-plan
+git checkout phase-5-cycles
 git pull
 call npm install
 node scripts\setup-local.mjs
@@ -42,7 +42,7 @@ cd /d %USERPROFILE%\Downloads
 if not exist Portage_Flutter1 git clone https://github.com/samaahmed19/Portage_Flutter1.git
 cd Portage_Flutter1
 git fetch origin
-git checkout phase-4-weekly-plan
+git checkout phase-5-cycles
 git pull
 call flutter pub get
 call flutter gen-l10n
@@ -65,7 +65,7 @@ Terminal 1, the API:
 cd ~/Downloads
 [ -d Portage_Nodejs ] || git clone https://github.com/samaahmed19/Portage_Nodejs.git
 cd Portage_Nodejs
-git fetch origin && git checkout phase-4-weekly-plan && git pull
+git fetch origin && git checkout phase-5-cycles && git pull
 npm install
 node scripts/setup-local.mjs
 sudo docker compose -f docker-compose.dev.yml up -d
@@ -79,7 +79,7 @@ Terminal 2, the app:
 cd ~/Downloads
 [ -d Portage_Flutter1 ] || git clone https://github.com/samaahmed19/Portage_Flutter1.git
 cd Portage_Flutter1
-git fetch origin && git checkout phase-4-weekly-plan && git pull
+git fetch origin && git checkout phase-5-cycles && git pull
 flutter pub get
 flutter gen-l10n
 flutter analyze

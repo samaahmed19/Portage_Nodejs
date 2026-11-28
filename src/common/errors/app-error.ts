@@ -34,6 +34,11 @@ export type ErrorCode =
   | 'GUEST_DISABLED'
   | 'PLAN_ITEMS_INVALID'
   | 'PLAN_ARCHIVED'
+  | 'ASSESSMENT_NOT_DUE'
+  | 'CHILD_TOO_YOUNG'
+  | 'CHILD_TOO_OLD'
+  | 'SESSION_IN_FUTURE'
+  | 'SESSIONS_EXIST'
   | 'INTERNAL_ERROR';
 
 export interface ErrorBody {
