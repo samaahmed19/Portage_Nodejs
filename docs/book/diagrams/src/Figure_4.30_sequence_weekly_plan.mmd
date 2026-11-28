@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  actor S as Specialist
+  participant App as Errors report page
+  participant WS as WeeklyPlansService
+  participant R as plan-rules
+  participant DB as PostgreSQL
+  actor G as Guardian (child account)
+  S->>App: tick activities per domain, tap "send to the weekly plan"
+  App->>S: confirm, optional notes
+  App->>WS: POST /api/assessments/:id/weekly-plans {itemIds, notes}
+  WS->>DB: BEGIN, SELECT assessment FOR UPDATE
+  WS->>WS: access check, else 404
+  alt assessment not completed
+    WS-->>App: 409 ASSESSMENT_NOT_READY
+  end
+  WS->>DB: load the failed items
+  WS->>R: checkPlanSelection(selected, failed, 20)
+  alt empty / too many / not failed
+    WS-->>App: 400 PLAN_ITEMS_INVALID
+  else ok
+    WS->>DB: archive the child's active plan
+    WS->>DB: INSERT weekly_plans + weekly_plan_items (copies)
+    WS->>DB: INSERT audit_log weekly_plan.created, COMMIT
+    WS-->>App: 201 plan grouped by domain
+    App->>S: open the weekly plan page
+  end
+  G->>WS: GET /api/children/:id/weekly-plans
+  WS-->>G: active plan on the child's home

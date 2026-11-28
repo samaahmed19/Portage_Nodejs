@@ -9,6 +9,11 @@ flowchart LR
     direction TB
     B1[Analyse] --> B2[Design] --> B3[Build API + app] --> B4[Test and review]
   end
-  P2 --> P3["Increment 3:<br/>Errors report and<br/>home plan (next)"]
+  P2 --> P3
+  subgraph P3["Increment 3: Errors report and weekly plan"]
+    direction TB
+    C1[Analyse] --> C2[Design] --> C3[Build API + app] --> C4[Test and review]
+  end
+  P3 --> P4["Next:<br/>following the plan<br/>at home"]
   A4 -. "feedback from the team" .-> B1
-  B4 -. "feedback from the team" .-> P3
+  B4 -. "feedback from the team" .-> C1

@@ -11,11 +11,11 @@ Smart Portage is one Flutter code base for **Android, iOS, Web and Windows**. Ar
 
 | Item | Value |
 |---|---|
-| Dart files in `lib` (without generated l10n) | 72 |
-| Lines | 7,343 |
-| Feature modules | 8 |
-| Pages / dialogs | 21 / 2 |
-| Interface texts (AR + EN) | 352 |
+| Dart files in `lib` (without generated l10n) | 76 |
+| Lines | 8,061 |
+| Feature modules | 10 |
+| Pages / dialogs | 24 / 2 |
+| Interface texts (AR + EN) | 397 |
 """),
  ("arch", "Architecture", """
 Feature-first. Each feature has `data/` (repository + models) and `presentation/` (pages, widgets). `core/` holds what every feature shares.
@@ -46,8 +46,10 @@ Wide screens (≥ 840 px) show a navigation rail; phones show a bottom bar. The 
 | platform | Centers, Create center, Accounts |
 | profile | Profile, Edit profile (stepper), Contacts editor, Devices, Change password dialog |
 | catalog | Activities (domains, search, add/edit/delete, import/export), Activity dialog, Import review |
-| assessment | Entry (start or continue), Overview (domains), Domain table (can do / cannot do), History card |
-| home | Child home |
+| assessment | Entry (start or continue), Overview (domains), Domain table (can do / cannot do, next-domain prompt), Errors report (domain steps, tick activities), History card |
+| weekly_plan | Weekly plan page (shareable card), Weekly plans card (child page, child home) |
+| about | Development team (Powered by) |
+| home | Child home (this week at home) |
 """),
  ("widgets", "Shared widgets", """
 - `FormStepper` + `IndexedStack`: long forms in steps that keep their state.
@@ -73,7 +75,7 @@ FE_AR = [
 
 - 72 ملف Dart، و 7,343 سطر.
 - 8 أجزاء (features)، و 21 شاشة، و 2 dialog.
-- 352 نص في الواجهة، كل نص بالعربي والإنجليزي.
+- 397 نص في الواجهة، كل نص بالعربي والإنجليزي.
 """),
  ("arch", "التقسيمة", """
 كل جزء ليه فولدر `data` (الكلام مع السيرفر) وفولدر `presentation` (الشاشات).
@@ -128,8 +130,9 @@ MOD_EN = [
 | `AssessmentRepository` | `forChild`, `start`, `get`, `items`, `answer`, `finish`, `cancel`, `errors` |
 | Models | `Assessment` (status, totals, domains, readyToFinish), `DomainProgress` (status, counts, consecutiveFails, stopAfter), `AssessmentItem` (itemNo, ages, text, result, isNext, locked), `AnswerOutcome` (justStopped, justCompleted), `ErrorsGroup` |
 | `AssessmentEntryPage` | opens the running assessment or starts one; handles `ASSESSMENT_IN_PROGRESS`, `CATALOG_EMPTY`, `GUEST_READ_ONLY` |
-| `AssessmentOverviewPage` | header (age, dates, totals), one card per domain, finish / cancel, activities not achieved |
-| `DomainAssessmentPage` | ordered table, next highlighted, later locked, 48 px answer buttons, undo, in-a-row meter, stop dialog |
+| `AssessmentOverviewPage` | header (age, dates, totals), one card per domain, finish / cancel, open the errors report |
+| `DomainAssessmentPage` | ordered table, next highlighted, later locked, 48 px answer buttons, undo, in-a-row meter; on stop/complete offers the next open domain or finish + report |
+| `ErrorsReportPage` | domain steps (errors, chosen), failed activities with checkboxes, choose all / clear, next domain, send to the weekly plan (1–20, notes) |
 | `AssessmentHistoryCard` | on the child's page, newest first |
 """),
  ("catalog", "catalog", """
@@ -160,7 +163,9 @@ MOD_AR = [
  ("assessment", "التقييم", """
 - `AssessmentEntryPage`: بتفتح التقييم الشغال أو بتبدأ واحد جديد.
 - `AssessmentOverviewPage`: كارت لكل مجال، وزرار إنهاء أو إلغاء، وقايمة "ما قدرش يعمله".
-- `DomainAssessmentPage`: الجدول بالترتيب. النشاط الجاي متعلّم، واللي بعده مقفول. فيه زرارين "يقدر" و"ما يقدرش" وزرار تراجع، ولما المجال يقف بتظهر رسالة.
+- `DomainAssessmentPage`: الجدول بالترتيب. النشاط الجاي متعلّم، واللي بعده مقفول. فيه زرارين "يقدر" و"ما يقدرش" وزرار تراجع، ولما المجال يقف بيعرض المجال اللي بعده أو "خلّص وافتح التقرير".
+- `ErrorsReportPage`: المجالات خطوات فوق، وأنشطة المجال المختار بـ checkbox، و"ابعت للخطة الأسبوعية".
+- `WeeklyPlanPage` و`WeeklyPlansCard`: الخطة ككارت تتشارك، وكارت الخطط في صفحة الطفل وصفحته الرئيسية.
 """),
  ("catalog", "الأنشطة", """
 - `CatalogPage`: المجالات والبحث، والإضافة والتعديل والحذف للمالك بس.
@@ -181,11 +186,11 @@ Node.js 22 + **NestJS 11** + **PostgreSQL 16** through the `pg` driver with para
 
 | Item | Value |
 |---|---|
-| TypeScript files in `src` / lines | 59 / 5,095 |
-| Controllers / routes | 9 (8 files) / 63 |
-| Migrations / tables | 2 / 11 |
-| Stable error codes | 26 |
-| Unit tests | 24 (all pass) |
+| TypeScript files in `src` / lines | 64 / 5,391 |
+| Controllers / routes | 10 (9 files) / 66 |
+| Migrations / tables | 3 / 13 |
+| Stable error codes | 29 |
+| Unit tests | 30 (all pass) |
 """),
  ("layers", "Layers", """
 - `configure-app.ts`: `/api` prefix, helmet, CORS from `CLIENT_URL`, `ValidationPipe` (whitelist + transform), `AllExceptionsFilter`. Used by `main.ts` **and** the e2e tests.
@@ -204,6 +209,7 @@ Node.js 22 + **NestJS 11** + **PostgreSQL 16** through the `pg` driver with para
 | platform | centers, backup admin, all accounts, move, status |
 | catalog | domains, activities CRUD, import preview/commit, export, template |
 | assessments | start, view, items, answer, finish, cancel, errors |
+| weekly-plans | create a plan from the errors report, list a child's plans, read one plan |
 | audit | append-only log |
 | bootstrap | owner, catalog seed, showcase (guest), demo (dev only) |
 | health | `GET /api/health` |
@@ -232,7 +238,7 @@ Node.js 22 + **NestJS 11** + **PostgreSQL 16** through the `pg` driver with para
 ]
 BE_AR = [
  ("what", "نظرة عامة", """
-السيرفر مكتوب بـ NestJS على Node.js، والداتابيز PostgreSQL. فيه 63 route، و 11 جدول، و 26 كود خطأ ثابت.
+السيرفر مكتوب بـ NestJS على Node.js، والداتابيز PostgreSQL. فيه 66 route، و 13 جدول، و 29 كود خطأ ثابت.
 """),
  ("layers", "الطبقات", """
 - `configureApp`: الإعدادات العامة. هي نفسها في التشغيل الحقيقي وفي الاختبارات.
@@ -265,6 +271,9 @@ NOTES = {
  "PUT /api/assessments/:id/items/:itemId": "`{ result: pass|fail|null }` → `{ domain, justStopped, justCompleted, readyToFinish }`",
  "POST /api/assessments/:id/finish": "409 `ASSESSMENT_NOT_READY` until every domain is stopped/completed",
  "POST /api/catalog/import/preview": "multipart `file` (xlsx, csv, pdf; ≤ 10 MB) → rows with errors/warnings; saves nothing",
+ "POST /api/assessments/:id/weekly-plans": "`{ itemIds (1..20 failed items), weekStart?, notes? }` → 201 plan grouped by domain; archives the previous active plan; 409 ASSESSMENT_NOT_READY, 400 PLAN_ITEMS_INVALID",
+ "GET /api/children/:id/weekly-plans": "the child's plans, newest first; the child account reads its own",
+ "GET /api/weekly-plans/:id": "one plan grouped by domain",
  "POST /api/catalog/import/commit": "`{ mode: replace|merge, rows }` → `{ inserted, updated, removed }`",
  "GET /api/catalog/export": "`?format=xlsx|csv`",
  "GET /api/catalog/template": "`?format=xlsx|csv`",
@@ -287,9 +296,10 @@ Base `/api`. JSON. `Authorization: Bearer <token>` except public routes. Errors:
 | DUPLICATE_VALUE | 409 | unique value taken |
 | ASSESSMENT_IN_PROGRESS / LOCKED / NOT_READY, ANSWER_OUT_OF_ORDER, DOMAIN_STOPPED, CATALOG_EMPTY | 409 | assessment rules |
 | IMPORT_PARSE_FAILED, PDF_NOT_AVAILABLE | 400 | import |
+| PLAN_ITEMS_INVALID | 400 | weekly plan selection (empty, more than 20, or not failed) |
 | TOO_MANY_REQUESTS | 429 | rate limit |
 """),
- ("routes", "All 63 routes", "| Method | Path | Access | Notes |\n|---|---|---|---|\n" + rows),
+ ("routes", f"All {len(ROUTES)} routes", "| Method | Path | Access | Notes |\n|---|---|---|---|\n" + rows),
 ]
 API_AR = [
  ("conv", "القواعد", """
@@ -393,7 +403,7 @@ BOOK_AR = [
 - **المركز:** بيضيف الأخصائيين بتوعه.
 - **الأخصائي:** بيعمل حساب لكل طفل، وولي الأمر بيستخدم الحساب ده في البيت.
 - **التقييم:** الأخصائي بيقيّم الطفل على أنشطة دليل البورتاج، مجال مجال وبالترتيب، والسيرفر بيوقّف المجال بعد 10 "ما يقدرش" ورا بعض.
-- **النتيجة:** قايمة بالأنشطة اللي الطفل لسه ما قدرش يعملها، ودي هتبقى أساس خطة البيت في المرحلة الجاية.
+- **النتيجة:** قايمة بالأنشطة اللي الطفل لسه ما قدرش يعملها، وبتظهر في تقرير الأخطاء اللي الأخصائي بيختار منه أنشطة الخطة الأسبوعية للبيت.
 
 الكتاب 7 فصول، وفيه 29 شكل و25 جدول، وحوالي 80 صفحة.
 """),
@@ -404,7 +414,7 @@ BOOK_AR = [
 - **الخلفية:** متلازمة داون منتشرة في مصر، والتدخل المبكر مهم. وطريقة البورتاج اتعملت سنة 1969 للتعليم في البيت.
 - **المشكلة:** الشغل لسه ورق وExcel، والقاعدة بتتعد بالعين، ومفيش خصوصية ولا حساب للأهل.
 - **المميزات:** جدول بأهم الحاجات: الحسابات، والأمان، والكتالوج، والتقييم، والضيف، والواجهة العربي.
-- **الأهداف والحدود:** إيه اللي اتعمل وإيه اللي لسه، زي Part 2 وخطة البيت وقراءة PDF.
+- **الأهداف والحدود:** إيه اللي اتعمل وإيه اللي لسه، زي Part 2 ومتابعة الخطة في البيت وقراءة PDF.
 - **أصحاب المصلحة، والمشاكل وحلولها، والتقنيات المستخدمة.**
 """),
  ("ch2", "الفصل 2: الدراسات السابقة", """
@@ -435,13 +445,13 @@ BOOK_AR = [
   - DFD بالـ 3 مستويات.
   - ERD.
   - المعمارية، والطبقات، والنشر، وعزل المراكز.
-- **قاموس البيانات:** شرح الـ 11 جدول.
+- **قاموس البيانات:** شرح الـ 13 جدول.
 - **جدول التتبع:** كل متطلب متنفذ فين في الكود.
 """),
  ("ch5", "الفصل 5: التنفيذ", """
 - **حجم الكود:**
-  - السيرفر: 59 ملف، و5,095 سطر، و63 route.
-  - التطبيق: 72 ملف، و7,343 سطر، و8 features.
+  - السيرفر: 64 ملف، و5,391 سطر، و66 route.
+  - التطبيق: 76 ملف، و8,061 سطر، و10 features.
 - **السيرفر:** إزاي بيبدأ، وطريقة الكلام مع الداتابيز، والدخول والجلسات والـ guards، والحسابات، والكتالوج والاستيراد، ومحرك التقييم (evaluateDomain وcheckAnswer وrow lock)، والضيف، والأخطاء والـ audit.
 - **التطبيق:** التقسيمة، والجلسة والتنقل، والفورمز والمشاركة، والدبدوب، وشاشات الأنشطة والتقييم، والترجمة.
 - **الأمان:** جدول فيه كل تهديد وإزاي اتعالج.
@@ -458,10 +468,10 @@ BOOK_AR = [
 """),
  ("ch7", "الفصل 7: الخاتمة والمستقبل", """
 - اللي اتعمل: الحسابات، والجلسات، والعزل، والكتالوج، ومحرك التقييم، والضيف.
-- اللي جاي: خطة البيت (Feature 3)، وPart 2 والـ AI، وقراءة PDF، واختيار الملفات على الموبايل، وتأكيد التليفون، والاستضافة، وCI.
+- اللي جاي: متابعة الخطة في البيت، وPart 2 والـ AI، وقراءة PDF، واختيار الملفات على الموبايل، وتأكيد التليفون، والاستضافة، وCI.
 """),
  ("app", "الملاحق والمراجع", """
-- **ملحق A:** كل الـ 63 route وصلاحية كل واحد.
+- **ملحق A:** كل الـ 66 route وصلاحية كل واحد.
 - **ملحق B:** البيانات اللي بتتعمل أوتوماتيك، والإعدادات.
 - **ملحق C:** قاموس المصطلحات.
 - **المراجع:** 15 مرجع بصيغة IEEE، منها مشروع البورتاج، ودراسات متلازمة داون في مصر، وتوثيق التقنيات.

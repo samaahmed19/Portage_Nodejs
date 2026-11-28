@@ -2,9 +2,9 @@
 
 ## 1.1 Summary of the Project
 
-Smart Portage is a multi-center platform that helps rehabilitation clinics follow children with Down syndrome using the Portage method. A clinic (called a center in the system) registers its specialists, every specialist creates accounts for the children he or she follows, and the child's guardian uses the child's account at home. The specialist assesses each child against the activities of the Portage guide, domain by domain, and the system keeps every answer, applies the stopping rule of the method and produces the list of activities the child could not yet do. That list is the starting point of the home plan that the next increment of the project will build.
+Smart Portage is a multi-center platform that helps rehabilitation clinics follow children with Down syndrome using the Portage method. A clinic (called a center in the system) registers its specialists, every specialist creates accounts for the children he or she follows, and the child's guardian uses the child's account at home. The specialist assesses each child against the activities of the Portage guide, domain by domain, and the system keeps every answer and applies the stopping rule of the method. When a domain stops, the specialist moves on to the next domain; when all are done, the system opens an errors report of the activities the child could not do, and the specialist picks from it the activities of the child's weekly home plan, which the guardian sees on the child's account.
 
-The system has two parts that are developed and versioned together. The server is a Node.js application written in TypeScript with the NestJS framework and a PostgreSQL database. The client is one Flutter code base that runs on Android, iOS, the web and Windows, in Arabic (right to left, the default) and English. At the time of writing the server exposes 63 routes and the database has 11 tables; the client has 8 feature modules and 352 interface texts in both languages.
+The system has two parts that are developed and versioned together. The server is a Node.js application written in TypeScript with the NestJS framework and a PostgreSQL database. The client is one Flutter code base that runs on Android, iOS, the web and Windows, in Arabic (right to left, the default) and English. At the time of writing the server exposes 66 routes and the database has 13 tables; the client has 10 feature modules and 397 interface texts in both languages.
 
 ## 1.2 Background and Motivation
 
@@ -29,6 +29,7 @@ TABLE: Main features of Smart Portage
 | Security | Server-side sessions per device (at most five), remote sign-out, lock after five wrong passwords, same error for every failed sign-in, append-only audit log, 404 for other centers' data |
 | Activities catalog | Six Portage domains; import from Excel, CSV or PDF with a review screen; export; add, edit and delete one activity; include or exclude a domain |
 | Assessment | Frozen copy of the activities up to the child's age (Part 1: up to 36 months); answers in the order of the guide; a domain stops after ten "cannot do" in a row; finish and lock; list of activities not achieved |
+| Errors report and weekly plan | One section per domain with the activities the child could not do; the specialist ticks activities and sends them to the child's weekly home plan, which the guardian sees |
 | Guest mode | A read-only showcase center with sample children for visitors who want to explore before registering |
 | Interface | Arabic (right to left) and English, light and dark themes, password field with an animated bear, the same layout on phones, tablets and desktops |
 
@@ -43,10 +44,10 @@ TABLE: Main features of Smart Portage
 
 ## 1.6 Scope and Limitations
 
-The current version covers accounts and the Portage assessment Part 1 (from birth to 36 months). The following are outside this version and are stated as limits:
+The current version covers accounts, the Portage assessment Part 1 (from birth to 36 months), the errors report and the weekly home plan. The following are outside this version and are stated as limits:
 
 - Part 2 of the guide (above three years) and any AI-assisted suggestions are planned, not built.
-- The errors report and the home plan for the family (Feature 3) are the next increment; the current version only lists the activities not achieved.
+- The family cannot yet mark the plan's activities as practised during the week, and no notification is sent when a plan arrives.
 - Reading PDF files needs an extra server package (`pdfjs-dist`) that has not been approved yet; Excel and CSV work without it.
 - Picking files on Android, iOS and Windows needs the `file_selector` package (awaiting approval); importing works from the web version.
 - Phones and e-mails are not verified by a code (no SMS or e-mail provider yet), and there is no self-service "forgot password"; the specialist or an admin resets it.

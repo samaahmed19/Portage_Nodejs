@@ -25,7 +25,7 @@ def blocks():
                     i += 1
                 out.append({"t": "table", "text": cap, "rows": rows}); continue
             if l.strip() == "APPENDIX_API":
-                out.append({"t": "table", "text": "API routes (63)", "rows": None}); i += 1; continue
+                out.append({"t": "table", "text": f"API routes ({len(json.load(open(os.path.join(SRC, "api_routes.json"), encoding="utf-8")))})", "rows": None}); i += 1; continue
             if l.startswith("```"):
                 i += 1; code = []
                 while i < len(lines) and not lines[i].startswith("```"): code.append(lines[i]); i += 1

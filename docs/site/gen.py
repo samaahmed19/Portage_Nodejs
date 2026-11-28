@@ -105,7 +105,7 @@ def page(fname, title, en, ar=None, rtl_only=False):
 <title>{html.escape(title)}</title><style>{CSS}</style></head>
 <body><header><h1>{html.escape(title)}</h1>{tabs}<button class="theme" type="button">Light / Dark</button></header>
 {body}
-<p class="note" style="text-align:center">Smart Portage · generated from the code on branch phase-2-assessment · {ROUND}</p>
+<p class="note" style="text-align:center">Smart Portage · generated from the code on branch phase-3-errors-report · {ROUND}</p>
 <script>{JS}</script></body></html>"""
     with open(os.path.join(HERE, fname), "w", encoding="utf-8") as f:
         f.write(doc)
@@ -130,7 +130,7 @@ def viva_page():
 <title>Smart Portage · أسئلة المناقشة</title><style>{CSS}{extra_css}</style></head>
 <body><header><h1>Smart Portage · أسئلة المناقشة ({total} سؤال)</h1><button class="theme" type="button" id="openall">فتح / قفل الكل</button><button class="theme" type="button">فاتح / غامق</button></header>
 <div class="wrap" dir="rtl"><nav aria-label="الموضوعات">{nav}</nav><main><input id="q" type="search" placeholder="دوّر في الأسئلة والإجابات">{"".join(secs)}</main></div>
-<p class="note" style="text-align:center">الإجابات مبنية على كود برانش phase-2-assessment · {ROUND}. اللي مكتوب عليه "لسه ما اتشغلش" قوله بصراحة.</p>
+<p class="note" style="text-align:center">الإجابات مبنية على كود برانش phase-3-errors-report · {ROUND}. اللي مكتوب عليه "لسه ما اتشغلش" قوله بصراحة.</p>
 <script>{JS}{search_js}</script></body></html>"""
     # the theme toggle is the second .theme button
     doc = doc.replace("document.querySelector('.theme')", "document.querySelectorAll('.theme')[1]")

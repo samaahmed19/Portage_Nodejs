@@ -1,0 +1,13 @@
+flowchart TD
+  A([Domain stopped or completed]) --> B{Another domain<br/>still open?}
+  B -- "yes" --> C[Go to the next domain] --> A
+  B -- "no" --> D[Finish the assessment] --> E[Open the errors report]
+  E --> F[Choose a domain from the steps at the top]
+  F --> G[Tick the activities for this week]
+  G --> H{Another domain<br/>to review?}
+  H -- "yes" --> F
+  H -- "no" --> I{1 to 20<br/>activities ticked?}
+  I -- "no" --> G
+  I -- "yes" --> J[Confirm and add notes] --> K[Server saves the plan<br/>and archives the old one]
+  K --> L[Weekly plan page<br/>share or print]
+  K --> M([Guardian sees the plan<br/>on the child's home])

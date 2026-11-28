@@ -7,15 +7,15 @@ The project lives in two Git repositories that always carry branches with the sa
 TABLE: Size of the code base (generated files excluded)
 | Item | Count |
 |---|---|
-| Server TypeScript files in `src` / lines | 59 / 5,095 |
-| Server controllers / routes | 9 (in 8 files) / 63 |
-| Stable error codes | 26 |
-| SQL migrations / tables | 2 / 11 |
-| Server tests | 2 unit test files with 24 tests; 2 end-to-end specifications |
-| Client Dart files in `lib` / lines | 72 / 7,343 |
-| Client feature modules | 8 |
-| Client pages | 21 pages and 2 dialogs |
-| Interface texts (each in Arabic and English) | 352 |
+| Server TypeScript files in `src` / lines | 64 / 5,391 |
+| Server controllers / routes | 10 (in 9 files) / 66 |
+| Stable error codes | 29 |
+| SQL migrations / tables | 3 / 13 |
+| Server tests | 3 unit test files with 30 tests; 2 end-to-end specifications |
+| Client Dart files in `lib` / lines | 76 / 8,061 |
+| Client feature modules | 10 |
+| Client pages | 24 pages and 2 dialogs |
+| Interface texts (each in Arabic and English) | 397 |
 
 ## 5.2 Server Implementation
 
@@ -68,9 +68,13 @@ status = stopped | pending | completed | in_progress
 
 When guest mode is enabled, the start-up seed makes sure a showcase center exists with a guest specialist (with a random password nobody knows) and three sample children: one with a finished assessment, one in progress and one without an assessment. `POST /auth/guest` opens a 24-hour session for the guest account; the guard enforces read-only access on the server.
 
-### 5.2.8 Errors and Audit
+### 5.2.8 Weekly Plans
 
-`AllExceptionsFilter` turns every error into `{ statusCode, code, message, fields }`. The 26 codes are stable and translated by the client; the server's English message is never shown to users. Database errors are mapped as well (a duplicate value becomes 409 with the field name). The audit table is append-only: a trigger refuses updates and deletes.
+The weekly-plans module turns a selection from the errors report into the child's plan. In one transaction it locks the assessment, checks that it is finished and that the caller may manage the child, and passes the selected ids to a pure function, `checkPlanSelection`, which removes duplicates, refuses an empty selection, more than 20 activities or any activity the child did not fail, and orders the rest by domain and position. The previous active plan is archived, the new plan is inserted with a copy of each activity, and the action is audited. A partial unique index keeps one active plan per child, and composite foreign keys keep the plan inside the child's center. The child account may read its own plans; only staff create them.
+
+### 5.2.9 Errors and Audit
+
+`AllExceptionsFilter` turns every error into `{ statusCode, code, message, fields }`. The 29 codes are stable and translated by the client; the server's English message is never shown to users. Database errors are mapped as well (a duplicate value becomes 409 with the field name). The audit table is append-only: a trigger refuses updates and deletes.
 
 ## 5.3 Client Implementation
 
@@ -98,9 +102,13 @@ The catalog page groups activities by domain and age stage, with search and doma
 
 The entry page opens the running assessment or starts a new one. The overview shows the child's age, the totals and one card per domain with its status, progress and the "in a row" count (for example 3 of 10). The domain page lists the activities in order, grouped by age stage, with the next activity highlighted and later ones dimmed and locked; each row has "can do" and "cannot do" buttons (48 pixels, the minimum touch target) and an undo button on the last answer. A bar at the top shows the run of failures as ten segments. When a domain stops, a dialog explains why and returns to the overview. After finishing, the overview shows the activities the child could not do in a shareable card. The child's page lists the child's past assessments.
 
-### 5.3.7 Localisation and Theme
+### 5.3.7 Errors Report and Weekly Plan Screens
 
-All 352 interface texts live in one Python source file that generates the Arabic and English resource files and checks that every key exists in both languages, that no key is unused, and that every text with placeholders is called with the right number of arguments. Colours come from theme tokens; light and dark themes are available and the user's choice is saved on the account.
+When a domain stops, the domain page reloads the assessment and offers the next open domain; after the last one it offers to finish and opens the errors report. The report shows the assessed domains as steps at the top (name, number of errors, and a check mark with the count of chosen activities), the failed activities of the selected domain as tappable cards with a checkbox, "choose all / clear" per domain, and a bottom bar with the selection summary, "next domain" and "send to the weekly plan". Sending asks for confirmation and optional notes, then opens the new plan, which is a shareable card. The child's page lists the plans, and the child's home shows the active plan to the guardian. A "Powered by" link on the navigation rail, the sign-in screen and the profile page opens the development team page.
+
+### 5.3.8 Localisation and Theme
+
+All 397 interface texts live in one Python source file that generates the Arabic and English resource files and checks that every key exists in both languages, that no key is unused, and that every text with placeholders is called with the right number of arguments. Colours come from theme tokens; light and dark themes are available and the user's choice is saved on the account.
 
 ## 5.4 Security Measures
 
@@ -123,4 +131,4 @@ The system has been run on a developer machine: PostgreSQL 16 in a Docker contai
 
 ## 5.6 API Overview
 
-The API has 63 routes under `/api`, grouped in auth (8), profile and account photos (6), children (11), staff (11), platform (8), catalog (10), assessments (8) and health (1). Appendix A lists every route with its access rule. An OpenAPI description is generated from the controllers and kept in the repository.
+The API has 66 routes under `/api`, grouped in auth (8), profile and account photos (6), children (11), staff (11), platform (8), catalog (10), assessments (8), weekly plans (3) and health (1). Appendix A lists every route with its access rule. An OpenAPI description is generated from the controllers and kept in the repository.

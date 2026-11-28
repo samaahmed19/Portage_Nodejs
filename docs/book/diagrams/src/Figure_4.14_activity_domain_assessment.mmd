@@ -1,6 +1,6 @@
 flowchart TD
   S([Open a domain]) --> N{Next unanswered<br/>activity?}
-  N -- "no" --> DONE[Domain completed] --> E([Back to the domains])
+  N -- "no" --> DONE[Domain completed] --> X
   N -- "yes" --> Q[Specialist observes the child<br/>on the activity]
   Q --> A{Can the child<br/>do it?}
   A -- "can do" --> P[Save pass<br/>run of failures = 0]
@@ -8,5 +8,8 @@ flowchart TD
   P --> N
   F --> R{Run of failures<br/>= 10?}
   R -- "no" --> N
-  R -- "yes" --> STOP[Domain stopped<br/>later activities not asked] --> D[Show the stop dialog] --> E
+  R -- "yes" --> STOP[Domain stopped<br/>later activities not asked] --> X
   N -. "change an earlier answer" .-> RE[Re-evaluate the whole domain<br/>it can reopen] --> N
+  X{Another domain<br/>still open?}
+  X -- "yes" --> NX([Offer: go to the next domain])
+  X -- "no" --> FIN([Offer: finish and open<br/>the errors report])

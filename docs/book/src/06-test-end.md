@@ -39,6 +39,16 @@ TABLE: Test cases: accounts and identifiers (unit)
 | T-22 | Contacts of each kind | Normalised by kind | FR-10 | Run |
 | T-23 | UUID version 7 | Valid and time-ordered | NFR-07 | Run |
 
+TABLE: Test cases: weekly plan selection (unit)
+| ID | Scenario | Expected result | Requirement | Status |
+|---|---|---|---|---|
+| T-46 | Two activities from one domain and one from another | Accepted, ordered by domain then position | FR-33 | Run |
+| T-47 | Duplicate and upper-case ids | Counted once | FR-33 | Run |
+| T-48 | Empty selection | Refused | FR-33 | Run |
+| T-49 | An activity the child did not fail | Refused, with its id | FR-33 | Run |
+| T-50 | More than 20 activities | Refused | FR-33 | Run |
+| T-51 | Activities from three domains | Accepted (the week is flexible) | FR-33 | Run |
+
 TABLE: Test cases: API end-to-end
 | ID | Scenario | Expected result | Requirement | Status |
 |---|---|---|---|---|
@@ -57,6 +67,7 @@ TABLE: Test cases: API end-to-end
 | T-36 | Staff tries to import activities | Refused; staff can read | FR-16, FR-20 | Written |
 | T-37 | 14-month-old child; ten failures in a row in motor | Only first-year motor activities; domain stops | FR-21, FR-24 | Written |
 | T-38 | Guest reads and tries to change | Reads allowed, changes refused | FR-29 | Written |
+| T-52 | Plan from the errors report; child reads it; child cannot create; a second plan archives the first | 201, readable by the child, 403, active then archived | FR-33 to FR-35 | Written |
 
 TABLE: Test cases: system (manual)
 | ID | Scenario | Expected result | Requirement | Status |
@@ -68,15 +79,16 @@ TABLE: Test cases: system (manual)
 | T-43 | Sign in, create a child, assess one domain to the stop | Stop dialog, back to the domains | FR-07, FR-24 | Planned |
 | T-44 | Import the activity file from the application | Review screen, save, counts | FR-16 | Planned |
 | T-45 | Layout at 360, 768, 1280 and 1920 pixels, light and dark | No overflow, readable contrast | NFR-06, NFR-11 | Planned |
+| T-53 | Assess until every domain stops, finish, tick activities in the report, send, open the plan as the guardian | Next-domain prompts, report opens, plan on the child's home | FR-31 to FR-35 | Planned |
 
 ## 6.3 Results
 
-The 24 unit tests run and pass. The server was built and started on a team member's Ubuntu machine and answered the health check with the database connected; the first real run found two port clashes with another project's containers (5432 and 8080), which led to the current ports (5433 and 8090) and to a clearer start-up error. The Flutter analyser reported three findings in the second increment (two unused imports and one text called with an argument it did not take); they were fixed, and the localisation check now detects the last kind automatically. The end-to-end specifications are written and will be run once the packages are installed on a machine with a test database.
+The 30 unit tests run and pass (6 of them for the weekly plan selection). The server was built and started on a team member's Ubuntu machine and answered the health check with the database connected; the first real run found two port clashes with another project's containers (5432 and 8080), which led to the current ports (5433 and 8090) and to a clearer start-up error. The Flutter analyser reported three findings in the second increment (two unused imports and one text called with an argument it did not take); they were fixed, and the localisation check now detects the last kind automatically. The end-to-end specifications are written and will be run once the packages are installed on a machine with a test database.
 
 ## 6.4 Known Limitations
 
 - End-to-end tests have not been executed yet; their results will be added in the next revision of this book.
-- The full user journey (T-43 to T-45) has not been performed on a device yet.
+- The full user journey (T-43 to T-45 and T-53) has not been performed on a device yet.
 - PDF import needs an extra package; file picking outside the web needs another package; both await approval.
 - The default child password is the same for every child until the guardian changes it; the application warns until it is changed.
 - Phones and e-mails are not verified by a code, and there is no self-service password recovery.
@@ -85,7 +97,7 @@ The 24 unit tests run and pass. The server was built and started on a team membe
 
 ## 7.1 Project Summary
 
-Smart Portage turns the Portage checklist into a multi-center, bilingual platform. Centers manage their own specialists and children, guardians use the child's account from a phone, and specialists assess children against the Portage activities while the server enforces the order of the guide and the rule of ten failures in a row.
+Smart Portage turns the Portage checklist into a multi-center, bilingual platform. Centers manage their own specialists and children, guardians use the child's account from a phone, and specialists assess children against the Portage activities while the server enforces the order of the guide and the rule of ten failures in a row. The errors report turns the result into a weekly home plan for the family.
 
 ## 7.2 Key Achievements
 
@@ -94,6 +106,7 @@ Smart Portage turns the Portage checklist into a multi-center, bilingual platfor
 - Isolation between centers enforced twice: by composite foreign keys in the database and by 404 answers in the API.
 - An activities catalog that the platform owner imports, reviews, corrects and exports in Excel or CSV without any external package.
 - An assessment engine with a frozen snapshot, in-order answers, corrections, undo, automatic stopping and locking.
+- An errors report that leads, domain by domain, to a weekly home plan the guardian sees on the child's account.
 - A guest mode that lets visitors explore real screens with sample data and no risk.
 
 ## 7.3 Technical Contributions
@@ -109,7 +122,7 @@ The stopping rule is implemented as two pure functions that are independent of t
 
 ## 7.5 Future Work
 
-- **Feature 3: errors report and home plan.** Turn the activities not achieved into a plan for the family, with progress tracking at home.
+- **Following the plan at home:** let the guardian mark activities as practised during the week and let the specialist see the progress.
 - **Part 2 of the guide** (above three years), with AI-assisted suggestions as described in the project brief.
 - PDF import and native file picking after the two packages are approved.
 - Phone and e-mail verification and self-service password recovery.

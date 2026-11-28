@@ -215,7 +215,7 @@ function renderSource(text, state) {
       continue;
     }
     if (line.trim() === 'APPENDIX_API') {
-      out.push(...table('API routes (63)', apiRows(), state.chap, state.counters));
+      out.push(...table(`API routes (${apiRows().length - 1})`, apiRows(), state.chap, state.counters));
       i++; continue;
     }
     if (line.startsWith('```')) {

@@ -4,7 +4,7 @@
 
 ### 4.1.1 Software Process Model
 
-The project follows an incremental model. Phase 0 studied the team's earlier projects and fixed the working rules; each later increment delivers one complete feature (server, client, tests and documents) on its own branch in both repositories, and the team reviews it before the next increment starts. Feedback from one review becomes input to the analysis of the next increment. Increment 1 delivered accounts; increment 2 delivered the Portage assessment, the activities catalog and guest mode; increment 3 (errors report and home plan) is next.
+The project follows an incremental model. Phase 0 studied the team's earlier projects and fixed the working rules; each later increment delivers one complete feature (server, client, tests and documents) on its own branch in both repositories, and the team reviews it before the next increment starts. Feedback from one review becomes input to the analysis of the next increment. Increment 1 delivered accounts; increment 2 delivered the Portage assessment, the activities catalog and guest mode; increment 3 delivered the errors report and the weekly home plan; following the plan at home is next.
 
 FIG: Figure_4.01_incremental_process_model | Incremental process model of the project
 
@@ -43,6 +43,11 @@ TABLE: Functional requirements
 | FR-28 | The child's page lists the child's assessments, newest first. |
 | FR-29 | A visitor explores the application as a guest in a showcase center with sample children; every change is refused. |
 | FR-30 | Every sign-in, failed sign-in and account change is written to an audit log that cannot be edited. |
+| FR-31 | When a domain stops or is completed, the specialist is offered the next open domain directly; after the last domain, the system offers to finish the assessment and opens the errors report. |
+| FR-32 | The errors report has one section per assessed domain, selected from steps at the top, listing the activities the child could not do. |
+| FR-33 | The specialist ticks activities in any domains (1 to 20) and sends them to the child's weekly plan, with optional notes for the family. |
+| FR-34 | A weekly plan is made from a finished assessment, keeps a copy of each activity, and archives the child's previous active plan. |
+| FR-35 | The child's page lists the weekly plans; the guardian sees the active plan on the child's home; a plan can be copied, captured, downloaded, sent and printed. |
 
 ### 4.1.3 Non-Functional Requirements
 
@@ -83,6 +88,7 @@ TABLE: Permissions by role
 | See and edit a child | Yes | Yes (own center) | Own children | Own profile | Sample data, read-only |
 | Reset a child's password | Yes | Yes | Own children | No | No |
 | Run assessments | Yes | Yes | Own children | No | Read-only |
+| Make weekly plans | Yes | Yes | Own children | Reads own plans | Reads sample plans |
 | Manage the activities catalog | Yes | Read | Read | No | Read |
 | Own profile, password, devices | Yes | Yes | Yes | Yes | No |
 
@@ -113,6 +119,9 @@ TABLE: User stories by epic
 | US-18 | As a visitor, I want to explore the application without an account so that I can decide whether my center should use it. | FR-29 |
 | US-19 | As the platform owner, I want every sign-in and change recorded so that I can investigate a complaint. | FR-30 |
 | US-20 | As any user, I want the application in Arabic by default and in English on request. | FR-14 |
+| US-21 | As a specialist, I want to go straight to the next domain when one stops so that the assessment flows without going back. | FR-31 |
+| US-22 | As a specialist, I want to tick activities from the errors report of each domain and send them to the weekly plan so that the family knows what to practise. | FR-32, FR-33, FR-34 |
+| US-23 | As a guardian, I want to see this week's plan on the child's home so that I practise the right activities. | FR-35 |
 
 ## 4.2 System Models
 
@@ -196,6 +205,8 @@ TABLE: Data dictionary (main tables)
 | assessments | id, center_id, child_id, started_by, status, child_age_months, max_age_months, stop_after_fails | one in_progress assessment per child (partial unique index) |
 | assessment_domains | assessment_id, domain_id, status, total_items, passed, failed, consecutive_fails, stopped_at_position | status pending, in_progress, stopped or completed |
 | assessment_items | id, assessment_id, domain_id, position, activity_id, item_no, text_ar, result, answered_at | result pass, fail or empty; a frozen copy of the activity |
+| weekly_plans | id, center_id, child_id, assessment_id, created_by, week_start, notes, status, archived_at | one active plan per child (partial unique index); composite foreign keys to the child and the assessment |
+| weekly_plan_items | id, plan_id, assessment_item_id, domain_id, position, item_no, age_label, text_ar | a copy of a failed assessment item; unique per plan |
 
 ### 4.2.8 System Design
 
@@ -208,6 +219,14 @@ FIG: Figure_4.27_client_architecture | Client architecture (feature-first, Cubit
 FIG: Figure_4.28_deployment | Deployment: current developer setup and planned production
 
 FIG: Figure_4.29_multi_center_isolation | Multi-center isolation of every request
+
+### 4.2.9 Errors Report and Weekly Plan
+
+When a domain stops, the specialist continues with the next domain; after the last one the assessment is finished and the errors report opens. The report shows one section per domain; the specialist ticks the activities for this week and sends them to the weekly plan, which the guardian then sees at home.
+
+FIG: Figure_4.30_sequence_weekly_plan | Sequence diagram: from the errors report to the weekly plan
+
+FIG: Figure_4.31_activity_errors_report | Activity diagram: assessment to errors report to weekly plan
 
 ## 4.3 Requirements Traceability
 
@@ -222,3 +241,4 @@ TABLE: Requirements and where they are implemented
 | FR-21 to FR-28 | assessments module, assessment rules | assessment feature (entry, overview, domain table, history) |
 | FR-29 | showcase service, guest login, auth guard | guest button, guest banner, edit actions hidden |
 | FR-30 | audit service, append-only trigger | not applicable |
+| FR-31 to FR-35 | weekly-plans module, plan rules, assessments (errors) | domain page flow, errors report, weekly plan feature, child home |

@@ -94,7 +94,7 @@ The gap is a Portage-specific, Arabic-first platform that a small center can ado
 TABLE: SWOT analysis
 | Strengths | Weaknesses |
 |---|---|
-| Built around the Portage guide; rule enforced on the server; Arabic first; one code base for all devices | No home plan yet (next increment); not yet tested with real users; hosting not chosen |
+| Built around the Portage guide; rule enforced on the server; errors report linked to a weekly home plan; Arabic first; one code base for all devices | No follow-up of the home plan yet; not yet tested with real users; hosting not chosen |
 | **Opportunities** | **Threats** |
 | Many small centers without software; NGOs with several branches; later AI support for Part 2 | Licensing of the Portage material; privacy regulations for health data; families with limited internet access |
 

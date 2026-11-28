@@ -5,6 +5,10 @@ erDiagram
   ASSESSMENTS ||--|{ ASSESSMENT_ITEMS : "snapshot"
   PORTAGE_DOMAINS ||--o{ ASSESSMENT_DOMAINS : ""
   PORTAGE_ACTIVITIES |o--o{ ASSESSMENT_ITEMS : "copied from"
+  ASSESSMENTS ||--o{ WEEKLY_PLANS : "source"
+  USERS ||--o{ WEEKLY_PLANS : "child, one active"
+  WEEKLY_PLANS ||--|{ WEEKLY_PLAN_ITEMS : "contains"
+  ASSESSMENT_ITEMS ||--o{ WEEKLY_PLAN_ITEMS : "failed item copied"
   PORTAGE_DOMAINS {
     text id PK
     text name_ar
@@ -50,4 +54,23 @@ erDiagram
     int item_no
     text text_ar
     text result
+  }
+  WEEKLY_PLANS {
+    uuid id PK
+    uuid center_id FK
+    uuid child_id FK
+    uuid assessment_id FK
+    uuid created_by FK
+    date week_start
+    text notes
+    text status
+  }
+  WEEKLY_PLAN_ITEMS {
+    uuid id PK
+    uuid plan_id FK
+    uuid assessment_item_id FK
+    text domain_id
+    int position
+    int item_no
+    text text_ar
   }
