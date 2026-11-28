@@ -86,6 +86,15 @@ flutter analyze
 flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json
 ```
 
+## Web app on Vercel + API on this machine
+The Vercel build (`flutter build web --release --dart-define-from-file=env/dev.json`) calls `http://localhost:5000/api`,
+so it works from Chrome or Edge **on the machine that runs the API** (allow "local network access" if asked).
+The API must allow the Vercel origin (CORS):
+```
+CLIENT_URL=http://localhost:8090,https://portagereleaseone.vercel.app
+```
+Phones and other devices need an HTTPS tunnel to the API and a new build with that address.
+
 ## Local accounts page
 `node scripts/credentials-page.mjs` writes `seed-private/credentials.html` (git-ignored): the platform owner from this machine's `.env`,
 the demo accounts (`SEED_DEMO=true`), the child default password, and the guest. Local only; never share or commit it.
