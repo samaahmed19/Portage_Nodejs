@@ -17,6 +17,9 @@ const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const PNG = path.join(ROOT, 'diagrams', 'png');
 const ASSETS = process.env.BOOK_ASSETS || '/home/claude/book-src/assets';
+// BOOK_PART=ch23 builds the separate file of Chapters Two and Three (same sources, same formatting).
+const PART = process.env.BOOK_PART === 'ch23' ? 'ch23' : 'book';
+const OUT_NAME = PART === 'ch23' ? 'Smart_Portage_Ch2_Ch3' : 'Smart_Portage_Book';
 const pages = process.argv[2] && fs.existsSync(process.argv[2]) ? JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) : {};
 
 const FONT = 'Times New Roman';
@@ -96,6 +99,19 @@ function table(caption, rows, chap, counters) {
   const lens = Array.from({ length: cols }, (_, c) => Math.min(60, Math.max(6, ...rows.map((r) => (r[c] || '').length))));
   const sum = lens.reduce((a, b) => a + b, 0);
   const widths = lens.map((l) => Math.floor((l / sum) * CONTENT_W));
+  // No body cell may break inside a word (e.g. "T-54", "Written"): each column is at least as wide as its
+  // longest word; the width this takes is given back by the columns that have room above their own minimum.
+  const word = (t) => Math.max(0, ...String(t || '').replace(/[*`]/g, '').split(/\s+/).map((w) => w.length));
+  const mins = Array.from({ length: cols }, (_, c) => Math.min(2400, Math.max(...rows.map((r) => word(r[c]))) * 100 + 220));
+  for (let pass = 0; pass < 3; pass++) {
+    let need = 0;
+    widths.forEach((w, c) => { if (w < mins[c]) { need += mins[c] - w; widths[c] = mins[c]; } });
+    if (!need) break;
+    const room = widths.map((w, c) => Math.max(0, w - mins[c]));
+    const total = room.reduce((a, b) => a + b, 0);
+    if (!total) break;
+    widths.forEach((w, c) => { widths[c] = Math.floor(w - (room[c] / total) * need); });
+  }
   widths[cols - 1] += CONTENT_W - widths.reduce((a, b) => a + b, 0);
   const small = cols >= 5 ? 18 : 20;
   const border = { style: BorderStyle.SINGLE, size: 4, color: '8EA0BF' };
@@ -272,7 +288,7 @@ function coverPage() {
     c(cover.faculty, 24, { after: 200 }),
     c('Graduation Project', 32, { after: 160 }),
     c(cover.title, 44, { after: 60 }),
-    c(cover.subtitle, 24, { bold: false, italics: true, after: 240 }),
+    c(PART === 'ch23' ? 'Chapter Two: Literature Review · Chapter Three: Market Research' : cover.subtitle, 24, { bold: false, italics: true, after: 240 }),
     c('Prepared by', 26, { after: 100 }),
     team,
     c('Supervised by', 26, { before: 260 }),
@@ -287,6 +303,15 @@ function frontMatter() {
   const fm = JSON.parse(fs.readFileSync(path.join(SRC, 'front.json'), 'utf8'));
   const out = [];
   const sectionTitle = (t) => new Paragraph({ pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 240 }, children: [new TextRun({ text: t, font: FONT, size: 36, bold: true })] });
+  if (PART === 'ch23') {
+    out.push(...dividerWithSpacer('Table of Contents', 'Table of Contents', 'fm:toc'));
+    out.push(sectionTitle('Table of Contents'));
+    out.push({ __placeholder: 'TOC' });
+    out.push(...dividerWithSpacer('List of Tables', 'List of Tables', 'fm:lot'));
+    out.push(sectionTitle('List of Tables'));
+    out.push({ __placeholder: 'LOT' });
+    return out;
+  }
   // Acknowledgment
   out.push(...dividerWithSpacer('Acknowledgment', 'Acknowledgment', 'fm:ack'));
   out.push(sectionTitle('Acknowledgment'));
@@ -318,7 +343,17 @@ function frontMatter() {
 const state = { chap: 0, counters: { fig: 0, tab: 0 } };
 const front = frontMatter();
 const body = [];
-for (const f of fs.readdirSync(SRC).filter((f) => f.endsWith('.md')).sort()) body.push(...renderSource(fs.readFileSync(path.join(SRC, f), 'utf8'), state));
+if (PART === 'ch23') {
+  // Chapters Two and Three, then only the references they cite (numbers kept as in the book).
+  const ch23 = fs.readFileSync(path.join(SRC, '02-lit-market.md'), 'utf8');
+  const cited = new Set([...ch23.matchAll(/\[(\d+)\]/g)].map((m) => m[1]));
+  const last = fs.readFileSync(path.join(SRC, '06-test-end.md'), 'utf8');
+  const refs = last.slice(last.indexOf('# References'), last.indexOf('# Appendix A')).split('\n')
+    .filter((l) => !/^\[\d+\]/.test(l) || cited.has(/^\[(\d+)\]/.exec(l)[1])).join('\n');
+  body.push(...renderSource(ch23, state), ...renderSource(refs, state));
+} else {
+  for (const f of fs.readdirSync(SRC).filter((f) => f.endsWith('.md')).sort()) body.push(...renderSource(fs.readFileSync(path.join(SRC, f), 'utf8'), state));
+}
 
 // front matter entries go first in the TOC (they were pushed first)
 const fill = (arr) => arr.flatMap((x) => {
@@ -345,7 +380,7 @@ const footer = () => new Footer({ children: [new Paragraph({ alignment: Alignmen
 const header = () => new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: '8EA0BF', space: 2 } }, children: [new TextRun({ text: 'Graduation Project 2026 / 2027 | Smart Portage', font: FONT, size: 18, italics: true, color: '555555' })] })] });
 
 const doc = new Document({
-  creator: 'Smart Portage team', title: 'Smart Portage - Graduation Project Book',
+  creator: 'Smart Portage team', title: PART === 'ch23' ? 'Smart Portage - Chapters Two and Three' : 'Smart Portage - Graduation Project Book',
   styles: {
     default: { document: { run: { font: FONT, size: BODY } } },
     paragraphStyles: [
@@ -368,8 +403,8 @@ const locate = [
   ...figs.map((f) => ({ key: f.key, find: f.text, mode: 'line' })),
   ...tabs.map((f) => ({ key: f.key, find: f.text, mode: 'line' })),
 ];
-fs.writeFileSync(path.join(__dirname, 'out', 'locate.json'), JSON.stringify(locate, null, 1));
+fs.writeFileSync(path.join(__dirname, 'out', PART === 'ch23' ? 'locate_ch23.json' : 'locate.json'), JSON.stringify(locate, null, 1));
 Packer.toBuffer(doc).then((buf) => {
-  fs.writeFileSync(path.join(__dirname, 'out', 'Smart_Portage_Book.docx'), buf);
+  fs.writeFileSync(path.join(__dirname, 'out', `${OUT_NAME}.docx`), buf);
   console.log(`docx written: ${toc.length} headings, ${figs.length} figures, ${tabs.length} tables`);
 });

@@ -13,7 +13,9 @@ flowchart LR
     U10([Import Excel / CSV / PDF with review])
     U11([Export the catalog or the template])
     U12([Include or exclude a domain])
+    U13([Dashboard of every center])
+    U14([Read the activity log])
   end
-  O --- U1 & U2 & U3 & U4 & U5 & U6 & U7 & U8 & U9 & U12
+  O --- U1 & U2 & U3 & U4 & U5 & U6 & U7 & U8 & U9 & U12 & U13 & U14
   U9 -. "include" .-> U10
   U9 -. "include" .-> U11

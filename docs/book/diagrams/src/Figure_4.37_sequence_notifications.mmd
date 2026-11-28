@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  participant Svc as Plans / sessions service
+  participant NS as NotificationsService
+  participant DB as PostgreSQL
+  participant Bell as Bell (app)
+  actor U as Recipient
+  Svc->>NS: notify(kind, recipient, thing, data) inside the event's transaction
+  NS->>DB: INSERT ... ON CONFLICT (user, kind, thing) WHERE unread<br/>DO UPDATE count = count + 1
+  Note over DB: committed with the event, or not at all
+  loop every minute while the app is open
+    Bell->>DB: GET /api/notifications?unread=true
+    DB-->>Bell: unread count
+  end
+  U->>Bell: open
+  Bell->>DB: GET /api/notifications
+  U->>Bell: tap a notification
+  Bell->>DB: POST /api/notifications/read {ids}
+  Bell-->>U: opens the plan or the child

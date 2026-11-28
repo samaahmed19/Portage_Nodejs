@@ -1,0 +1,40 @@
+erDiagram
+  USERS ||--o{ THERAPY_SESSIONS : "child (center_id, child_id)"
+  USERS ||--o{ THERAPY_SESSIONS : "specialist"
+  ASSESSMENTS ||--o{ THERAPY_SESSIONS : "opens the cycle"
+  USERS ||--o{ NOTIFICATIONS : "recipient (center_id, user_id)"
+  ASSESSMENTS {
+    uuid id PK
+    uuid child_id FK
+    text status
+    timestamptz completed_at
+    text early_reason
+  }
+  THERAPY_SESSIONS {
+    uuid id PK
+    uuid center_id FK
+    uuid child_id FK
+    uuid assessment_id FK
+    uuid specialist_id FK
+    int session_no
+    timestamptz scheduled_at
+    int duration_min
+    text status
+    text notes
+  }
+  NOTIFICATIONS {
+    uuid id PK
+    uuid center_id FK
+    uuid user_id FK
+    text kind
+    uuid entity_id
+    jsonb data
+    int count
+    timestamptz read_at
+  }
+  USERS {
+    uuid id PK
+    uuid center_id
+    text role
+    jsonb dashboard_layout
+  }

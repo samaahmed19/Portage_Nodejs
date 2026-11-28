@@ -4,7 +4,7 @@
 
 ### 4.1.1 Software Process Model
 
-The project follows an incremental model. Phase 0 studied the team's earlier projects and fixed the working rules; each later increment delivers one complete feature (server, client, tests and documents) on its own branch in both repositories, and the team reviews it before the next increment starts. Feedback from one review becomes input to the analysis of the next increment. Increment 1 delivered accounts; increment 2 delivered the Portage assessment, the activities catalog and guest mode; increment 3 delivered the errors report and the weekly home plan; following the plan at home is next.
+The project follows an incremental model. Phase 0 studied the team's earlier projects and fixed the working rules; each later increment delivers one complete feature (server, client, tests and documents) on its own branch in both repositories, and the team reviews it before the next increment starts. Feedback from one review becomes input to the analysis of the next increment. Increment 1 delivered accounts; increment 2 delivered the Portage assessment, the activities catalog and guest mode; increment 3 delivered the errors report and the weekly home plan; increment 4 the follow-up of the plan (marks at home, re-test, mastery); increment 5 the two-month cycle with its weekly sessions, the start locks and the dashboard; increment 6 brought features proven in the team's other systems (notifications, activity log, search, keyboard and drafts, section tips, the password bear). Reminders, push and Part 2 of the guide are next.
 
 FIG: Figure_4.01_incremental_process_model | Incremental process model of the project
 
@@ -48,6 +48,21 @@ TABLE: Functional requirements
 | FR-33 | The specialist ticks activities in any domains (1 to 20) and sends them to the child's weekly plan, with optional notes for the family. |
 | FR-34 | A weekly plan is made from a finished assessment, keeps a copy of each activity, and archives the child's previous active plan. |
 | FR-35 | The child's page lists the weekly plans; the guardian sees the active plan on the child's home; a plan can be copied, captured, downloaded, sent and printed. |
+| FR-36 | The specialist and the guardian see the same plan with the same activities and its progress (marked at home, mastered, to re-test). |
+| FR-37 | The guardian marks each activity of the active plan as done or not done at home during the week, and can change or clear the mark; an older plan cannot be marked. |
+| FR-38 | In the next session the specialist re-tests each activity as mastered or not yet; activities marked done at home are highlighted. |
+| FR-39 | A mastered activity leaves the errors: it is shown with a check on the assessment and in the errors report and cannot be chosen for a new plan; the original answer of the session is kept. |
+| FR-40 | The assessment covers children from 2 to 36 months; younger or older children cannot be assessed. |
+| FR-41 | Finishing an assessment opens a two-month cycle of eight weekly sessions; the eighth session is the day the next assessment is due. |
+| FR-42 | The next assessment opens one week before its due day; a center admin may start it earlier with a reason that is recorded. |
+| FR-43 | Staff record each session as attended, missed or cancelled (not before its day), move it (optionally with the following sessions) and add notes that the guardian does not see. |
+| FR-44 | The child's page shows the cycle (week n of 8, next assessment, attendance), the sessions and the progress across assessments; the guardian sees the week, the next session and the next assessment. |
+| FR-45 | A sessions page shows one week at a time with filters (to record, scheduled, attended, missed). |
+| FR-46 | A dashboard shows the numbers and lists of the day for a specialist's children, a center (with a specialist filter) or every center; each account orders and hides its cards. |
+| FR-47 | The guardian is notified of a new plan, a confirmed mastery and a moved or cancelled session; the specialist of marks at home; a bell shows the unread count. |
+| FR-48 | Center admins and the platform owner read the activity log with filters; staff read the history of a child they manage. |
+| FR-49 | Staff search children by name, username or phone (Arabic spelling variants match), and admins search specialists. |
+| FR-50 | Enter moves to the next field of a dialog and confirms it; Esc goes back; create forms keep an unsaved draft; each section shows a one-line tip that can be hidden. |
 
 ### 4.1.3 Non-Functional Requirements
 
@@ -66,6 +81,8 @@ TABLE: Non-functional requirements
 | NFR-10 | Licensing | The licensed activity file never enters the public repository; it is read from a git-ignored folder. |
 | NFR-11 | Accessibility | Touch targets are at least 48 pixels; colours come from theme tokens with dark-mode contrast. |
 | NFR-12 | Honesty of status | Every increment documents what was built, what was checked only for syntax, what was run and what was postponed. |
+| NFR-13 | Consistency | A notification is written in the same transaction as its event, so it exists only if the event happened; repeated events are merged while unread. |
+| NFR-14 | Integrity | Plan marks, re-tests and session changes take row locks; a mastery is undone only by the plan that set it. |
 
 ### 4.1.4 System Users
 
@@ -89,6 +106,13 @@ TABLE: Permissions by role
 | Reset a child's password | Yes | Yes | Own children | No | No |
 | Run assessments | Yes | Yes | Own children | No | Read-only |
 | Make weekly plans | Yes | Yes | Own children | Reads own plans | Reads sample plans |
+| Mark plan activities at home | No | No | No | Own active plan | No |
+| Re-test plan activities (mastered / not yet) | Yes | Yes | Own children | No | No |
+| Record and move sessions | Yes | Yes | Own children | Sees the next session | Reads sample sessions |
+| Start an assessment before it is due | Yes | Yes, with a reason | No | No | No |
+| Dashboard | All centers | Center | Own children | No | Sample center |
+| Activity log | All centers | Center | Own children's history | No | No |
+| Notifications | Own | Own | Own | Own | Own (read) |
 | Manage the activities catalog | Yes | Read | Read | No | Read |
 | Own profile, password, devices | Yes | Yes | Yes | Yes | No |
 
@@ -122,6 +146,15 @@ TABLE: User stories by epic
 | US-21 | As a specialist, I want to go straight to the next domain when one stops so that the assessment flows without going back. | FR-31 |
 | US-22 | As a specialist, I want to tick activities from the errors report of each domain and send them to the weekly plan so that the family knows what to practise. | FR-32, FR-33, FR-34 |
 | US-23 | As a guardian, I want to see this week's plan on the child's home so that I practise the right activities. | FR-35 |
+| US-24 | As a guardian, I want to tick what my child did at home this week so that the specialist knows before the session. | FR-36, FR-37 |
+| US-25 | As a specialist, I want to confirm in the session which activities the child mastered so that they leave the errors and show a check on the assessment. | FR-38, FR-39 |
+| US-26 | As a specialist, I want the eight weekly sessions created when I finish an assessment so that I do not schedule them by hand. | FR-41 |
+| US-27 | As a center admin, I want the next assessment locked until it is due, with an exception I can explain, so that the cycle of the method is respected. | FR-40, FR-42 |
+| US-28 | As a specialist, I want to record attendance and move a session with the following ones so that the cycle stays one session a week. | FR-43, FR-45 |
+| US-29 | As a center admin, I want a dashboard of today's sessions, assessments due and children who need attention so that I can plan the day. | FR-46 |
+| US-30 | As a guardian, I want to be told when a new plan arrives or a session moves so that I do not miss it. | FR-47 |
+| US-31 | As a center admin, I want to read who did what and when so that I can answer a family's question. | FR-48 |
+| US-32 | As a specialist, I want one search box for children so that I find a child by name or phone quickly. | FR-49 |
 
 ## 4.2 System Models
 
@@ -206,7 +239,11 @@ TABLE: Data dictionary (main tables)
 | assessment_domains | assessment_id, domain_id, status, total_items, passed, failed, consecutive_fails, stopped_at_position | status pending, in_progress, stopped or completed |
 | assessment_items | id, assessment_id, domain_id, position, activity_id, item_no, text_ar, result, answered_at | result pass, fail or empty; a frozen copy of the activity |
 | weekly_plans | id, center_id, child_id, assessment_id, created_by, week_start, notes, status, archived_at | one active plan per child (partial unique index); composite foreign keys to the child and the assessment |
-| weekly_plan_items | id, plan_id, assessment_item_id, domain_id, position, item_no, age_label, text_ar | a copy of a failed assessment item; unique per plan |
+| weekly_plan_items | id, plan_id, assessment_item_id, domain_id, position, item_no, age_label, text_ar, home_status, home_marked_at, check_result, checked_at | a copy of a failed assessment item; unique per plan; home_status done or not_done; check_result mastered or not_yet |
+| assessment_items (phase 4 columns) | mastered_at, mastered_by, mastered_plan_id | set when a re-test confirms mastery; only on an item whose result is fail |
+| therapy_sessions | id, center_id, child_id, assessment_id, specialist_id, session_no, scheduled_at, duration_min, status, notes, marked_at | eight per cycle, unique (assessment_id, session_no); status scheduled, done, missed or cancelled; composite foreign keys to the child, the specialist and the assessment |
+| notifications | id, center_id, user_id, kind, entity, entity_id, child_id, data, count, read_at | one unread row per (recipient, kind, thing): repeated events add to count; composite foreign key to the recipient |
+| users (phase 5 column) | dashboard_layout | the account's card order and hidden cards |
 
 ### 4.2.8 System Design
 
@@ -228,6 +265,30 @@ FIG: Figure_4.30_sequence_weekly_plan | Sequence diagram: from the errors report
 
 FIG: Figure_4.31_activity_errors_report | Activity diagram: assessment to errors report to weekly plan
 
+### 4.2.10 Following the Weekly Plan
+
+During the week the guardian marks each activity of the active plan as done or not done at home. In the next session the specialist re-tests the activities, starting with the ones marked done, and records mastered or not yet. A mastered activity leaves the errors and is shown with a check on the assessment; the original answer of the session is kept.
+
+FIG: Figure_4.32_sequence_plan_follow_up | Sequence diagram: marking at home and confirming mastery
+
+FIG: Figure_4.33_state_plan_activity | State diagram: one activity of a weekly plan
+
+### 4.2.11 The Assessment Cycle and Weekly Sessions
+
+The agreed scenario covers children from 2 months to 3 years. A child is assessed on entry and then every two months; between two assessments there is one session a week, so a cycle is eight weeks and eight sessions, and the eighth session is the day the next assessment is due. The server refuses an assessment outside the ages or before its window opens, except for a center admin who gives a reason.
+
+FIG: Figure_4.34_activity_cycle | Activity diagram: the two-month cycle
+
+FIG: Figure_4.35_state_session | State diagram: a weekly session
+
+FIG: Figure_4.36_erd_cycle_notifications | ERD: sessions, notifications and the dashboard layout
+
+### 4.2.12 Notifications and the Activity Log
+
+A notification is written by the service that performs the event, inside the same transaction, and merged with an unread one about the same thing. The application checks the unread count every minute while it is open. The activity log reads the append-only audit table.
+
+FIG: Figure_4.37_sequence_notifications | Sequence diagram: a notification from the event to the reader
+
 ## 4.3 Requirements Traceability
 
 TABLE: Requirements and where they are implemented
@@ -242,3 +303,6 @@ TABLE: Requirements and where they are implemented
 | FR-29 | showcase service, guest login, auth guard | guest button, guest banner, edit actions hidden |
 | FR-30 | audit service, append-only trigger | not applicable |
 | FR-31 to FR-35 | weekly-plans module, plan rules, assessments (errors) | domain page flow, errors report, weekly plan feature, child home |
+| FR-36 to FR-39 | weekly-plans module (home, check), plan rules (progress, mastery change), assessments (mastered) | weekly plan follow-up, plan badges, errors report, domain page |
+| FR-40 to FR-46 | cycles module, cycle rules, session schedule, assessments (start lock) | cycles feature (cycle card, sessions page, dashboard), assessment entry |
+| FR-47 to FR-50 | notifications and activity-log modules | notifications, activity log and search features; keyboard scope, drafts, section tips |

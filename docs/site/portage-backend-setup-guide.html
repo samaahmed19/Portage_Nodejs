@@ -26,7 +26,7 @@ code{background:var(--code);padding:1px 5px;border-radius:5px;font-family:ui-mon
 @media print{header,nav,.copy{display:none}.wrap{display:block}section{break-inside:avoid}}
 </style></head>
 <body><header><h1>Smart Portage · Setup and run guide</h1><div class="tabs" role="tablist"><button type="button" data-lang="en">English</button><button type="button" data-lang="ar">عربي مبسّط</button></div><button class="theme" type="button">Light / Dark</button></header>
-<div class="lang" data-lang="en" dir="ltr"><div class="wrap"><nav aria-label="Index"><a href="#en-ports">Ports and folders</a><a href="#en-win">Windows (cmd)</a><a href="#en-ubuntu">Ubuntu (bash)</a><a href="#en-trouble">Common problems</a></nav><main><section id="en-ports" data-round="r2-2026-11-28"><h2>Ports and folders</h2><div class="tbl"><table><thead><tr><th>What</th><th>Value</th></tr></thead><tbody><tr><td>API</td><td><code dir="ltr">http://localhost:5000/api</code></td></tr><tr><td>App (web)</td><td><code dir="ltr">http://localhost:8090</code></td></tr><tr><td>PostgreSQL (Docker <code dir="ltr">portage-dev-db</code>)</td><td>host port <strong>5433</strong></td></tr><tr><td>Folder</td><td><code dir="ltr">~/Downloads</code> (Ubuntu) · <code dir="ltr">%USERPROFILE%\Downloads</code> (Windows)</td></tr><tr><td>Activities file</td><td><code dir="ltr">Downloads/portage_activities.csv</code> → copied to <code dir="ltr">seed-private/</code></td></tr></tbody></table></div></section><section id="en-win" data-round="r2-2026-11-28"><h2>Windows (cmd)</h2><p>One time only, if a tool is missing (then close and reopen cmd):</p>
+<div class="lang" data-lang="en" dir="ltr"><div class="wrap"><nav aria-label="Index"><a href="#en-ports">Ports and folders</a><a href="#en-win">Windows (cmd)</a><a href="#en-ubuntu">Ubuntu (bash)</a><a href="#en-trouble">Common problems</a></nav><main><section id="en-ports" data-round="r3-2026-11-28"><h2>Ports and folders</h2><div class="tbl"><table><thead><tr><th>What</th><th>Value</th></tr></thead><tbody><tr><td>API</td><td><code dir="ltr">http://localhost:5000/api</code></td></tr><tr><td>App (web)</td><td><code dir="ltr">http://localhost:8090</code></td></tr><tr><td>PostgreSQL (Docker <code dir="ltr">portage-dev-db</code>)</td><td>host port <strong>5433</strong></td></tr><tr><td>Folder</td><td><code dir="ltr">~/Downloads</code> (Ubuntu) · <code dir="ltr">%USERPROFILE%\Downloads</code> (Windows)</td></tr><tr><td>Activities file</td><td><code dir="ltr">Downloads/portage_activities.csv</code> → copied to <code dir="ltr">seed-private/</code></td></tr></tbody></table></div></section><section id="en-win" data-round="r3-2026-11-28"><h2>Windows (cmd)</h2><p>One time only, if a tool is missing (then close and reopen cmd):</p>
 <div class="code"><button class="copy" type="button">Copy</button><pre dir="ltr"><code>winget install -e --id Git.Git
 winget install -e --id OpenJS.NodeJS.LTS
 winget install -e --id Docker.DockerDesktop</code></pre></div>
@@ -36,7 +36,7 @@ winget install -e --id Docker.DockerDesktop</code></pre></div>
 if not exist Portage_Nodejs git clone https://github.com/samaahmed19/Portage_Nodejs.git
 cd Portage_Nodejs
 git fetch origin
-git checkout phase-3-errors-report
+git checkout phase-6-from-references
 git pull
 call npm install
 node scripts\setup-local.mjs
@@ -51,12 +51,12 @@ node --env-file=.env dist/main.js</code></pre></div>
 if not exist Portage_Flutter1 git clone https://github.com/samaahmed19/Portage_Flutter1.git
 cd Portage_Flutter1
 git fetch origin
-git checkout phase-3-errors-report
+git checkout phase-6-from-references
 git pull
 call flutter pub get
 call flutter gen-l10n
 call flutter analyze
-call flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json</code></pre></div></section><section id="en-ubuntu" data-round="r2-2026-11-28"><h2>Ubuntu (bash)</h2><p>One time only:</p>
+call flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json</code></pre></div></section><section id="en-ubuntu" data-round="r3-2026-11-28"><h2>Ubuntu (bash)</h2><p>One time only:</p>
 <div class="code"><button class="copy" type="button">Copy</button><pre dir="ltr"><code>sudo apt update &amp;&amp; sudo apt install -y git curl docker.io docker-compose-v2
 sudo systemctl enable --now docker
 sudo snap install node --classic --channel=22
@@ -65,7 +65,7 @@ sudo snap install flutter --classic</code></pre></div>
 <div class="code"><button class="copy" type="button">Copy</button><pre dir="ltr"><code>cd ~/Downloads
 [ -d Portage_Nodejs ] || git clone https://github.com/samaahmed19/Portage_Nodejs.git
 cd Portage_Nodejs
-git fetch origin &amp;&amp; git checkout phase-3-errors-report &amp;&amp; git pull
+git fetch origin &amp;&amp; git checkout phase-6-from-references &amp;&amp; git pull
 npm install
 node scripts/setup-local.mjs
 sudo docker compose -f docker-compose.dev.yml up -d
@@ -76,11 +76,11 @@ node --env-file=.env dist/main.js</code></pre></div>
 <div class="code"><button class="copy" type="button">Copy</button><pre dir="ltr"><code>cd ~/Downloads
 [ -d Portage_Flutter1 ] || git clone https://github.com/samaahmed19/Portage_Flutter1.git
 cd Portage_Flutter1
-git fetch origin &amp;&amp; git checkout phase-3-errors-report &amp;&amp; git pull
+git fetch origin &amp;&amp; git checkout phase-6-from-references &amp;&amp; git pull
 flutter pub get
 flutter gen-l10n
 flutter analyze
-flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json</code></pre></div></section><section id="en-trouble" data-round="r2-2026-11-28"><h2>Common problems</h2><div class="tbl"><table><thead><tr><th>Message</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td><code dir="ltr">password authentication failed for user &quot;portage&quot;</code></td><td>another project&#x27;s Postgres answers on the port, or an old volume</td><td>Portage uses host port 5433; run <code dir="ltr">node scripts/setup-local.mjs</code> (moves <code dir="ltr">.env</code> to 5433) and <code dir="ltr">docker compose up -d</code></td></tr><tr><td><code dir="ltr">Address already in use</code> on 8080</td><td>another container uses 8080</td><td>the app runs on <strong>8090</strong></td></tr><tr><td>&quot;Cannot reach the server&quot; in the app</td><td>API stopped, app built without <code dir="ltr">env/dev.json</code>, or page opened from another origin</td><td>start the API; run/build with <code dir="ltr">--dart-define-from-file=env/dev.json</code>; open exactly <code dir="ltr">http://localhost:8090</code></td></tr><tr><td><code dir="ltr">.env: not found</code></td><td><code dir="ltr">.env</code> not created</td><td><code dir="ltr">node scripts/setup-local.mjs</code></td></tr><tr><td>Activities list empty</td><td>file not in <code dir="ltr">seed-private/</code></td><td>put <code dir="ltr">portage_activities.csv</code> in Downloads, run setup again, restart; or import from the app</td></tr><tr><td><code dir="ltr">This application is not configured to build on the web</code></td><td>missing <code dir="ltr">web/</code> folder (old checkout)</td><td><code dir="ltr">git pull</code> (the folder is in the repo now)</td></tr></tbody></table></div></section></main></div></div><div class="lang" data-lang="ar" dir="rtl"><div class="wrap"><nav aria-label="Index"><a href="#ar-ports">البورتات والفولدرات</a><a href="#ar-win">ويندوز</a><a href="#ar-ubuntu">أوبونتو</a><a href="#ar-trouble">مشاكل بتتكرر</a></nav><main><section id="ar-ports" data-round="r2-2026-11-28"><h2>البورتات والفولدرات</h2><ul><li>السيرفر على 5000، والتطبيق على 8090، والداتابيز على 5433.</li><li>المشروع وملف الأنشطة دايمًا في فولدر Downloads.</li></ul></section><section id="ar-win" data-round="r2-2026-11-28"><h2>ويندوز</h2><p>One time only, if a tool is missing (then close and reopen cmd):</p>
+flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json</code></pre></div></section><section id="en-trouble" data-round="r3-2026-11-28"><h2>Common problems</h2><div class="tbl"><table><thead><tr><th>Message</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td><code dir="ltr">password authentication failed for user &quot;portage&quot;</code></td><td>another project&#x27;s Postgres answers on the port, or an old volume</td><td>Portage uses host port 5433; run <code dir="ltr">node scripts/setup-local.mjs</code> (moves <code dir="ltr">.env</code> to 5433) and <code dir="ltr">docker compose up -d</code></td></tr><tr><td><code dir="ltr">Address already in use</code> on 8080</td><td>another container uses 8080</td><td>the app runs on <strong>8090</strong></td></tr><tr><td>&quot;Cannot reach the server&quot; in the app</td><td>API stopped, app built without <code dir="ltr">env/dev.json</code>, or page opened from another origin</td><td>start the API; run/build with <code dir="ltr">--dart-define-from-file=env/dev.json</code>; open exactly <code dir="ltr">http://localhost:8090</code></td></tr><tr><td><code dir="ltr">.env: not found</code></td><td><code dir="ltr">.env</code> not created</td><td><code dir="ltr">node scripts/setup-local.mjs</code></td></tr><tr><td>Activities list empty</td><td>file not in <code dir="ltr">seed-private/</code></td><td>put <code dir="ltr">portage_activities.csv</code> in Downloads, run setup again, restart; or import from the app</td></tr><tr><td><code dir="ltr">This application is not configured to build on the web</code></td><td>missing <code dir="ltr">web/</code> folder (old checkout)</td><td><code dir="ltr">git pull</code> (the folder is in the repo now)</td></tr></tbody></table></div></section></main></div></div><div class="lang" data-lang="ar" dir="rtl"><div class="wrap"><nav aria-label="Index"><a href="#ar-ports">البورتات والفولدرات</a><a href="#ar-win">ويندوز</a><a href="#ar-ubuntu">أوبونتو</a><a href="#ar-trouble">مشاكل بتتكرر</a></nav><main><section id="ar-ports" data-round="r3-2026-11-28"><h2>البورتات والفولدرات</h2><ul><li>السيرفر على 5000، والتطبيق على 8090، والداتابيز على 5433.</li><li>المشروع وملف الأنشطة دايمًا في فولدر Downloads.</li></ul></section><section id="ar-win" data-round="r3-2026-11-28"><h2>ويندوز</h2><p>One time only, if a tool is missing (then close and reopen cmd):</p>
 <div class="code"><button class="copy" type="button">Copy</button><pre dir="ltr"><code>winget install -e --id Git.Git
 winget install -e --id OpenJS.NodeJS.LTS
 winget install -e --id Docker.DockerDesktop</code></pre></div>
@@ -90,7 +90,7 @@ winget install -e --id Docker.DockerDesktop</code></pre></div>
 if not exist Portage_Nodejs git clone https://github.com/samaahmed19/Portage_Nodejs.git
 cd Portage_Nodejs
 git fetch origin
-git checkout phase-3-errors-report
+git checkout phase-6-from-references
 git pull
 call npm install
 node scripts\setup-local.mjs
@@ -105,12 +105,12 @@ node --env-file=.env dist/main.js</code></pre></div>
 if not exist Portage_Flutter1 git clone https://github.com/samaahmed19/Portage_Flutter1.git
 cd Portage_Flutter1
 git fetch origin
-git checkout phase-3-errors-report
+git checkout phase-6-from-references
 git pull
 call flutter pub get
 call flutter gen-l10n
 call flutter analyze
-call flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json</code></pre></div></section><section id="ar-ubuntu" data-round="r2-2026-11-28"><h2>أوبونتو</h2><p>One time only:</p>
+call flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json</code></pre></div></section><section id="ar-ubuntu" data-round="r3-2026-11-28"><h2>أوبونتو</h2><p>One time only:</p>
 <div class="code"><button class="copy" type="button">Copy</button><pre dir="ltr"><code>sudo apt update &amp;&amp; sudo apt install -y git curl docker.io docker-compose-v2
 sudo systemctl enable --now docker
 sudo snap install node --classic --channel=22
@@ -119,7 +119,7 @@ sudo snap install flutter --classic</code></pre></div>
 <div class="code"><button class="copy" type="button">Copy</button><pre dir="ltr"><code>cd ~/Downloads
 [ -d Portage_Nodejs ] || git clone https://github.com/samaahmed19/Portage_Nodejs.git
 cd Portage_Nodejs
-git fetch origin &amp;&amp; git checkout phase-3-errors-report &amp;&amp; git pull
+git fetch origin &amp;&amp; git checkout phase-6-from-references &amp;&amp; git pull
 npm install
 node scripts/setup-local.mjs
 sudo docker compose -f docker-compose.dev.yml up -d
@@ -130,12 +130,12 @@ node --env-file=.env dist/main.js</code></pre></div>
 <div class="code"><button class="copy" type="button">Copy</button><pre dir="ltr"><code>cd ~/Downloads
 [ -d Portage_Flutter1 ] || git clone https://github.com/samaahmed19/Portage_Flutter1.git
 cd Portage_Flutter1
-git fetch origin &amp;&amp; git checkout phase-3-errors-report &amp;&amp; git pull
+git fetch origin &amp;&amp; git checkout phase-6-from-references &amp;&amp; git pull
 flutter pub get
 flutter gen-l10n
 flutter analyze
-flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json</code></pre></div></section><section id="ar-trouble" data-round="r2-2026-11-28"><h2>مشاكل بتتكرر</h2><ul><li><strong>&quot;password authentication failed&quot;:</strong> فيه داتابيز مشروع تاني ماسك نفس البورت. شغّل <code dir="ltr">node scripts/setup-local.mjs</code>.</li><li><strong>&quot;Address already in use&quot;:</strong> البورت مشغول. التطبيق بقى على 8090.</li><li><strong>&quot;مش قادرين نوصل للسيرفر&quot;:</strong> اتأكد إن السيرفر شغال، وإنك شغّلت التطبيق بملف <code dir="ltr">env/dev.json</code>، وإنك فاتح <code dir="ltr">http://localhost:8090</code> بالظبط.</li></ul></section></main></div></div>
-<p class="note" style="text-align:center">Smart Portage · generated from the code on branch phase-3-errors-report · r2-2026-11-28</p>
+flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json</code></pre></div></section><section id="ar-trouble" data-round="r3-2026-11-28"><h2>مشاكل بتتكرر</h2><ul><li><strong>&quot;password authentication failed&quot;:</strong> فيه داتابيز مشروع تاني ماسك نفس البورت. شغّل <code dir="ltr">node scripts/setup-local.mjs</code>.</li><li><strong>&quot;Address already in use&quot;:</strong> البورت مشغول. التطبيق بقى على 8090.</li><li><strong>&quot;مش قادرين نوصل للسيرفر&quot;:</strong> اتأكد إن السيرفر شغال، وإنك شغّلت التطبيق بملف <code dir="ltr">env/dev.json</code>، وإنك فاتح <code dir="ltr">http://localhost:8090</code> بالظبط.</li></ul></section></main></div></div>
+<p class="note" style="text-align:center">Smart Portage · generated from the code on branch phase-6-from-references · r3-2026-11-28</p>
 <script>
 const root=document.documentElement;
 try{const t=localStorage.getItem('portage-doc-theme');if(t)root.dataset.theme=t}catch(e){}

@@ -5,7 +5,7 @@ no horizontal scroll on phones. Sections carry data-round so later rounds can be
 import html, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROUND = "r2-2026-11-28"
+ROUND = "r3-2026-11-28"
 
 def inline(t):
     t = html.escape(t)
@@ -105,7 +105,7 @@ def page(fname, title, en, ar=None, rtl_only=False):
 <title>{html.escape(title)}</title><style>{CSS}</style></head>
 <body><header><h1>{html.escape(title)}</h1>{tabs}<button class="theme" type="button">Light / Dark</button></header>
 {body}
-<p class="note" style="text-align:center">Smart Portage · generated from the code on branch phase-3-errors-report · {ROUND}</p>
+<p class="note" style="text-align:center">Smart Portage · generated from the code on branch phase-6-from-references · {ROUND}</p>
 <script>{JS}</script></body></html>"""
     with open(os.path.join(HERE, fname), "w", encoding="utf-8") as f:
         f.write(doc)

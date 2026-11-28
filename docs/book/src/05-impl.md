@@ -2,20 +2,20 @@
 
 ## 5.1 Project Structure and Size
 
-The project lives in two Git repositories that always carry branches with the same name, one branch per increment (`phase-0-reference`, `phase-1-auth`, `phase-2-assessment`). Nobody pushes to the main branch directly; each increment is reviewed and merged by the team. Every increment ships a change log (`docs/CHANGES-N.md`) that states what was built, which files changed, the database migration, how to try it, the status of each item and the known limits.
+The project lives in two Git repositories that always carry branches with the same name, one branch per increment (`phase-0-reference`, `phase-1-auth`, `phase-2-assessment`, `phase-3-errors-report`, `phase-4-weekly-plan`, `phase-5-cycles`, `phase-6-from-references`). Nobody pushes to the main branch directly; each increment is reviewed and merged by the team. Every increment ships a change log (`docs/CHANGES-N.md`) that states what was built, which files changed, the database migration, how to try it, the status of each item and the known limits.
 
 TABLE: Size of the code base (generated files excluded)
 | Item | Count |
 |---|---|
-| Server TypeScript files in `src` / lines | 64 / 5,391 |
-| Server controllers / routes | 10 (in 9 files) / 66 |
-| Stable error codes | 29 |
-| SQL migrations / tables | 3 / 13 |
-| Server tests | 3 unit test files with 30 tests; 2 end-to-end specifications |
-| Client Dart files in `lib` / lines | 76 / 8,061 |
-| Client feature modules | 10 |
-| Client pages | 24 pages and 2 dialogs |
-| Interface texts (each in Arabic and English) | 397 |
+| Server TypeScript files in `src` / lines | 76 / 6,725 |
+| Server controllers / routes | 13 (in 12 files) / 78 |
+| Stable error codes | 35 |
+| SQL migrations / tables | 6 / 15 |
+| Server tests | 4 unit test files with 38 tests; 2 end-to-end specifications |
+| Client Dart files in `lib` / lines | 92 / 11,108 |
+| Client feature modules | 14 |
+| Client pages | 29 pages, 2 dialogs and 2 bottom sheets |
+| Interface texts (each in Arabic and English) | 600 |
 
 ## 5.2 Server Implementation
 
@@ -72,9 +72,25 @@ When guest mode is enabled, the start-up seed makes sure a showcase center exist
 
 The weekly-plans module turns a selection from the errors report into the child's plan. In one transaction it locks the assessment, checks that it is finished and that the caller may manage the child, and passes the selected ids to a pure function, `checkPlanSelection`, which removes duplicates, refuses an empty selection, more than 20 activities or any activity the child did not fail, and orders the rest by domain and position. The previous active plan is archived, the new plan is inserted with a copy of each activity, and the action is audited. A partial unique index keeps one active plan per child, and composite foreign keys keep the plan inside the child's center. The child account may read its own plans; only staff create them.
 
-### 5.2.9 Errors and Audit
+### 5.2.9 Following the Weekly Plan
 
-`AllExceptionsFilter` turns every error into `{ statusCode, code, message, fields }`. The 29 codes are stable and translated by the client; the server's English message is never shown to users. Database errors are mapped as well (a duplicate value becomes 409 with the field name). The audit table is append-only: a trigger refuses updates and deletes.
+Two calls follow a plan. The guardian's call (`PUT .../home`) is accepted only from the child account that owns the plan and only on the active plan; it stores done, not done or nothing, with the time. The specialist's call (`PUT .../check`) stores mastered, not yet or nothing. Both lock the plan row and the item rows first. A pure function, `masteryChange`, decides what a re-test does to the assessment item behind the activity: "mastered" sets `mastered_at` when the item has no mastery yet; clearing the re-test or "not yet" removes a mastery only when this plan set it, so a mastery confirmed through another plan is never undone by mistake. The assessment item keeps its original result (`fail`), so the stop rule and the record of the session stay true; the errors report and the plan selection leave mastered items out of the choices. Every plan answer carries its progress (done, not done, not marked, mastered, not yet, to re-test), computed by another pure function, `planProgress`.
+
+### 5.2.10 The Assessment Cycle and Weekly Sessions
+
+The cycle rules are pure functions in `cycle-rules.ts`: the dates of the eight sessions, the due day of the next assessment, the state of the cycle on a given day (week n of 8, days left, running, due in the last week or overdue) and the start check. Starting an assessment now locks the child's row, then refuses a child younger than two months or older than the Part 1 limit, and refuses a new assessment until one week before the due day; a center admin or the platform owner may pass `override` with a reason, which is stored on the assessment and in the audit log. Finishing an assessment creates the eight sessions in the same transaction: the first one week later at the same time, and the eighth on the due day. A session can be marked attended or missed only from its day on, moved (with `shiftFollowing` the later scheduled sessions of the cycle move by the same amount), cancelled or annotated; notes are hidden from the child account. For assessments finished before this increment, one call creates the missing sessions.
+
+### 5.2.11 Dashboard
+
+One request returns everything the dashboard shows for the caller's scope: a specialist's own children, a center (optionally one specialist) or every center for the platform owner. It counts children, cycles, assessments due and overdue, sessions today, in the next seven days and to record, the attendance of the last eight weeks, the share of plan activities done at home, the activities to re-test and those mastered in the last thirty days; it lists today's and the week's sessions, the children due, the plans to re-test and the children who need attention (two missed sessions in four weeks, or never assessed); and it returns eight weeks of sessions and masteries and, for each domain, the share of activities the children can do in their latest assessments. Each account's card order and hidden cards are stored as JSON on the account, cleaned against the list of known cards.
+
+### 5.2.12 Notifications and Activity Log
+
+A global `NotificationsService` is called by the plan and session services inside their transactions. It inserts with `ON CONFLICT ... DO UPDATE` against a partial unique index on (recipient, kind, thing) for unread rows, so repeated events add to a counter instead of piling up, and a notification exists only if its event was committed. The text is not stored: the kind and a few values (a name, a number, a date) are turned into words by the application. The activity log reads the append-only audit table: center admins read their center (without the platform owner's and the hidden backup admin's own entries), the platform owner every center, with filters by area, person and dates and pages of fifty; staff read the history of a child they manage (the account, its assessments, plans and sessions).
+
+### 5.2.13 Errors and Audit
+
+`AllExceptionsFilter` turns every error into `{ statusCode, code, message, fields }`. The 35 codes are stable and translated by the client; the server's English message is never shown to users. Database errors are mapped as well (a duplicate value becomes 409 with the field name). The audit table is append-only: a trigger refuses updates and deletes.
 
 ## 5.3 Client Implementation
 
@@ -92,7 +108,7 @@ Long forms use a stepper with an indexed stack so that each step keeps its state
 
 ### 5.3.4 Password Field and Mascot
 
-The password field is paired with an animated bear, ported from the team's earlier project: it follows the text as the user types, covers its eyes while the password is hidden and peeks when it is shown. The sign-in screen shows a large bear under the brand; the change-password dialog shows a small one.
+The password field is paired with the animated bear of the team's CS Gawda system, ported unchanged: a smiling bear that covers its eyes with its paws while the password is hidden and lifts one paw to peek when it is shown. It listens to the field's own focus node, so no extra focus widget is placed around the field. The sign-in screen shows a large bear under the brand; the change-password dialog shows a small one.
 
 ### 5.3.5 Activities Screens
 
@@ -106,9 +122,21 @@ The entry page opens the running assessment or starts a new one. The overview sh
 
 When a domain stops, the domain page reloads the assessment and offers the next open domain; after the last one it offers to finish and opens the errors report. The report shows the assessed domains as steps at the top (name, number of errors, and a check mark with the count of chosen activities), the failed activities of the selected domain as tappable cards with a checkbox, "choose all / clear" per domain, and a bottom bar with the selection summary, "next domain" and "send to the weekly plan". Sending asks for confirmation and optional notes, then opens the new plan, which is a shareable card. The child's page lists the plans, and the child's home shows the active plan to the guardian. A "Powered by" link on the navigation rail, the sign-in screen and the profile page opens the development team page.
 
-### 5.3.8 Localisation and Theme
+### 5.3.8 Weekly Plan Follow-Up Screens
 
-All 397 interface texts live in one Python source file that generates the Arabic and English resource files and checks that every key exists in both languages, that no key is unused, and that every text with placeholders is called with the right number of arguments. Colours come from theme tokens; light and dark themes are available and the user's choice is saved on the account.
+The plan page is the same for both roles and adapts to who opens it. A progress card shows the week at home (done, not done, not marked) and the re-test (mastered, still practising, to re-test). Under each activity the guardian has two 48-pixel choices, "did it" and "did not" (tapping the chosen one again clears it); the specialist sees the guardian's mark as a badge and records "mastered" or "not yet", and the activities marked done and not yet re-tested are outlined. A mastered activity shows a check on the plan, in the domain table of the assessment and in the errors report, where it can no longer be chosen.
+
+### 5.3.9 Cycle, Sessions and Dashboard Screens
+
+The child's page has a cycle card: the child's age, a bar of eight weekly segments, the start of the cycle, the next assessment (days left or days late), the attendance, the reason a new assessment cannot start yet, the next sessions and the progress across assessments as bars, with what the child can do now in each domain. The guardian's home shows the week, the next session and the next assessment. A session sheet records attended, missed, cancelled or scheduled, moves the session with a date and time picker (with "move the following sessions too") and keeps notes; on the day itself quick buttons record attended or missed. The Sessions tab shows one week (Saturday to Friday) with filters and counts, as columns on wide screens and a list on phones. The Dashboard tab follows the team's ERP reports: a strip of KPI tiles, then cards in a grid of one, two or three columns; "Arrange" opens a sheet where the cards are dragged into order and switched on or off, as in the layout screen of CS Gawda. The assessment entry page explains a lock (due day, or the age range) and lets a center admin start early with a reason.
+
+### 5.3.10 Notifications, Activity Log, Search and Shortcuts
+
+A bell in the top bar shows the unread count, refreshed every minute while the application is open (a counter keeps one timer when the bell is rebuilt for another screen width); its page lists the notifications in words and opens the plan or the child. Center admins open the activity log from the top bar (from the Profile page on phones), with filter chips and "load more"; every action code has a label in both languages. The child's page has a "History" action. A search page finds children through the server's Arabic-insensitive search and, for admins, specialists. From CS Gawda the client also takes a keyboard scope placed above the navigator (Enter moves to the next field of a dialog and confirms it in the last one; Esc leaves a field, then closes the page) and draft controllers that keep what was typed in the create forms when they are left without saving. From the ERP it takes a one-line tip at the top of each section, which can be hidden and brought back from the Profile page.
+
+### 5.3.11 Localisation and Theme
+
+All 600 interface texts live in one Python source file that generates the Arabic and English resource files and checks that every key exists in both languages, that no key is unused, and that every text with placeholders is called with the right number of arguments. Colours come from theme tokens; light and dark themes are available and the user's choice is saved on the account.
 
 ## 5.4 Security Measures
 
@@ -124,6 +152,10 @@ TABLE: Security measures
 | Malicious files | Type checked from bytes, size limits, row limits, no file executed; spreadsheet formula injection neutralised on export |
 | Secrets in the repository | Configuration only in environment variables; the licensed activity file in a git-ignored folder |
 | Tampering with history | Append-only audit log enforced by a database trigger |
+| A guardian changing another plan | Home marks accepted only from the child account that owns the plan, and only on the active plan |
+| Lost or doubled updates | Row locks on plan items, assessment items and sessions; notifications written in the event's transaction |
+| Bypassing the cycle | The start lock is checked on the server; an early start needs an admin and a reason, and is audited |
+| Over-sharing with families | Session notes and the activity log are never sent to the child account |
 
 ## 5.5 Deployment
 
@@ -131,4 +163,4 @@ The system has been run on a developer machine: PostgreSQL 16 in a Docker contai
 
 ## 5.6 API Overview
 
-The API has 66 routes under `/api`, grouped in auth (8), profile and account photos (6), children (11), staff (11), platform (8), catalog (10), assessments (8), weekly plans (3) and health (1). Appendix A lists every route with its access rule. An OpenAPI description is generated from the controllers and kept in the repository.
+The API has 78 routes under `/api`, grouped in auth (8), profile and account photos (6), children (11), staff (11), platform (8), catalog (10), assessments (8), weekly plans (5), cycles, sessions and dashboard (6), notifications (2), activity log (2) and health (1). Appendix A lists every route with its access rule. An OpenAPI description is generated from the controllers and kept in the repository.

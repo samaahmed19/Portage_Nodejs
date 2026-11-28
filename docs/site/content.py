@@ -11,11 +11,11 @@ Smart Portage is one Flutter code base for **Android, iOS, Web and Windows**. Ar
 
 | Item | Value |
 |---|---|
-| Dart files in `lib` (without generated l10n) | 76 |
-| Lines | 8,061 |
-| Feature modules | 10 |
-| Pages / dialogs | 24 / 2 |
-| Interface texts (AR + EN) | 397 |
+| Dart files in `lib` (without generated l10n) | 92 |
+| Lines | 11,108 |
+| Feature modules | 14 |
+| Pages / dialogs / bottom sheets | 29 / 2 / 2 |
+| Interface texts (AR + EN) | 600 |
 """),
  ("arch", "Architecture", """
 Feature-first. Each feature has `data/` (repository + models) and `presentation/` (pages, widgets). `core/` holds what every feature shares.
@@ -47,9 +47,13 @@ Wide screens (≥ 840 px) show a navigation rail; phones show a bottom bar. The 
 | profile | Profile, Edit profile (stepper), Contacts editor, Devices, Change password dialog |
 | catalog | Activities (domains, search, add/edit/delete, import/export), Activity dialog, Import review |
 | assessment | Entry (start or continue), Overview (domains), Domain table (can do / cannot do, next-domain prompt), Errors report (domain steps, tick activities), History card |
-| weekly_plan | Weekly plan page (shareable card), Weekly plans card (child page, child home) |
+| weekly_plan | Weekly plan page (follow-up: guardian did it / did not, specialist mastered / not yet, progress card), Weekly plans card (child page, child home) |
+| cycles | Dashboard (KPI strip, card grid, Arrange sheet), Sessions (week view, filters), Child cycle card, Session sheet |
+| notifications | Bell (unread badge), Notifications page |
+| activity_log | Center activity log, Child history |
+| search | Search (children, specialists) |
 | about | Development team (Powered by) |
-| home | Child home (this week at home) |
+| home | Child home (cycle week, next session, this week at home) |
 """),
  ("widgets", "Shared widgets", """
 - `FormStepper` + `IndexedStack`: long forms in steps that keep their state.
@@ -75,7 +79,7 @@ FE_AR = [
 
 - 72 ملف Dart، و 7,343 سطر.
 - 8 أجزاء (features)، و 21 شاشة، و 2 dialog.
-- 397 نص في الواجهة، كل نص بالعربي والإنجليزي.
+- 600 نص في الواجهة، كل نص بالعربي والإنجليزي.
 """),
  ("arch", "التقسيمة", """
 كل جزء ليه فولدر `data` (الكلام مع السيرفر) وفولدر `presentation` (الشاشات).
@@ -165,7 +169,9 @@ MOD_AR = [
 - `AssessmentOverviewPage`: كارت لكل مجال، وزرار إنهاء أو إلغاء، وقايمة "ما قدرش يعمله".
 - `DomainAssessmentPage`: الجدول بالترتيب. النشاط الجاي متعلّم، واللي بعده مقفول. فيه زرارين "يقدر" و"ما يقدرش" وزرار تراجع، ولما المجال يقف بيعرض المجال اللي بعده أو "خلّص وافتح التقرير".
 - `ErrorsReportPage`: المجالات خطوات فوق، وأنشطة المجال المختار بـ checkbox، و"ابعت للخطة الأسبوعية".
-- `WeeklyPlanPage` و`WeeklyPlansCard`: الخطة ككارت تتشارك، وكارت الخطط في صفحة الطفل وصفحته الرئيسية.
+- `WeeklyPlanPage` و`WeeklyPlansCard`: الخطة ككارت تتشارك، وولي الأمر بيعلّم عمله / ما عملهوش، والأخصائي بيأكّد أتقنه / لسه.
+- `DashboardPage` و`SchedulePage` و`ChildCycleCard`: لوحة المتابعة، والجلسات أسبوع أسبوع، وكارت الدورة في صفحة الطفل.
+- `NotificationsPage` و`ActivityLogPage` و`SearchPage`: الإشعارات، والسجل، والبحث.
 """),
  ("catalog", "الأنشطة", """
 - `CatalogPage`: المجالات والبحث، والإضافة والتعديل والحذف للمالك بس.
@@ -186,11 +192,11 @@ Node.js 22 + **NestJS 11** + **PostgreSQL 16** through the `pg` driver with para
 
 | Item | Value |
 |---|---|
-| TypeScript files in `src` / lines | 64 / 5,391 |
-| Controllers / routes | 10 (9 files) / 66 |
-| Migrations / tables | 3 / 13 |
-| Stable error codes | 29 |
-| Unit tests | 30 (all pass) |
+| TypeScript files in `src` / lines | 76 / 6,725 |
+| Controllers / routes | 13 (12 files) / 78 |
+| Migrations / tables | 6 / 15 |
+| Stable error codes | 35 |
+| Unit tests | 38 (all pass) |
 """),
  ("layers", "Layers", """
 - `configure-app.ts`: `/api` prefix, helmet, CORS from `CLIENT_URL`, `ValidationPipe` (whitelist + transform), `AllExceptionsFilter`. Used by `main.ts` **and** the e2e tests.
@@ -209,7 +215,10 @@ Node.js 22 + **NestJS 11** + **PostgreSQL 16** through the `pg` driver with para
 | platform | centers, backup admin, all accounts, move, status |
 | catalog | domains, activities CRUD, import preview/commit, export, template |
 | assessments | start, view, items, answer, finish, cancel, errors |
-| weekly-plans | create a plan from the errors report, list a child's plans, read one plan |
+| weekly-plans | create a plan from the errors report, list / read plans, guardian home marks, specialist re-test and mastery |
+| cycles | child cycle, start locks, weekly sessions (record / move / notes), dashboard and its layout |
+| notifications | in-app notifications written in the event's transaction, merged while unread |
+| activity-log | center activity log (admins, owner) and a child's history |
 | audit | append-only log |
 | bootstrap | owner, catalog seed, showcase (guest), demo (dev only) |
 | health | `GET /api/health` |
@@ -238,7 +247,7 @@ Node.js 22 + **NestJS 11** + **PostgreSQL 16** through the `pg` driver with para
 ]
 BE_AR = [
  ("what", "نظرة عامة", """
-السيرفر مكتوب بـ NestJS على Node.js، والداتابيز PostgreSQL. فيه 66 route، و 13 جدول، و 29 كود خطأ ثابت.
+السيرفر مكتوب بـ NestJS على Node.js، والداتابيز PostgreSQL. فيه 78 route، و 15 جدول، و 35 كود خطأ ثابت.
 """),
  ("layers", "الطبقات", """
 - `configureApp`: الإعدادات العامة. هي نفسها في التشغيل الحقيقي وفي الاختبارات.
@@ -297,6 +306,9 @@ Base `/api`. JSON. `Authorization: Bearer <token>` except public routes. Errors:
 | ASSESSMENT_IN_PROGRESS / LOCKED / NOT_READY, ANSWER_OUT_OF_ORDER, DOMAIN_STOPPED, CATALOG_EMPTY | 409 | assessment rules |
 | IMPORT_PARSE_FAILED, PDF_NOT_AVAILABLE | 400 | import |
 | PLAN_ITEMS_INVALID | 400 | weekly plan selection (empty, more than 20, or not failed) |
+| PLAN_ARCHIVED | 409 | home mark on a plan replaced by a newer one |
+| ASSESSMENT_NOT_DUE / CHILD_TOO_YOUNG / CHILD_TOO_OLD | 409 | start locks (cycle, ages 2-36 months) |
+| SESSION_IN_FUTURE / SESSIONS_EXIST | 409 | sessions |
 | TOO_MANY_REQUESTS | 429 | rate limit |
 """),
  ("routes", f"All {len(ROUTES)} routes", "| Method | Path | Access | Notes |\n|---|---|---|---|\n" + rows),
@@ -403,9 +415,10 @@ BOOK_AR = [
 - **المركز:** بيضيف الأخصائيين بتوعه.
 - **الأخصائي:** بيعمل حساب لكل طفل، وولي الأمر بيستخدم الحساب ده في البيت.
 - **التقييم:** الأخصائي بيقيّم الطفل على أنشطة دليل البورتاج، مجال مجال وبالترتيب، والسيرفر بيوقّف المجال بعد 10 "ما يقدرش" ورا بعض.
-- **النتيجة:** قايمة بالأنشطة اللي الطفل لسه ما قدرش يعملها، وبتظهر في تقرير الأخطاء اللي الأخصائي بيختار منه أنشطة الخطة الأسبوعية للبيت.
+- **الخطة:** من تقرير الأخطاء الأخصائي بيختار أنشطة الخطة الأسبوعية، وولي الأمر بيعلّم عمل إيه في البيت، والأخصائي بيأكّد اللي اتقنه.
+- **الدورة:** تقييم كل شهرين للأطفال من شهرين لـ 3 سنين، و8 جلسات أسبوعية بتتعمل لوحدها، ولوحة متابعة وإشعارات وسجل.
 
-الكتاب 7 فصول، وفيه 29 شكل و25 جدول، وحوالي 80 صفحة.
+الكتاب 7 فصول، وفيه 37 شكل و27 جدول، وحوالي 95 صفحة. وفيه ملف لوحده للفصلين 2 و3.
 """),
  ("ch1", "الفصل 1: المقدمة", """
 الفصل ده بيجاوب على: إحنا بنعمل إيه، وليه؟
@@ -413,8 +426,8 @@ BOOK_AR = [
 - **الملخص:** منصة متعددة المراكز، وتطبيق Flutter بيكلّم سيرفر NestJS وPostgreSQL.
 - **الخلفية:** متلازمة داون منتشرة في مصر، والتدخل المبكر مهم. وطريقة البورتاج اتعملت سنة 1969 للتعليم في البيت.
 - **المشكلة:** الشغل لسه ورق وExcel، والقاعدة بتتعد بالعين، ومفيش خصوصية ولا حساب للأهل.
-- **المميزات:** جدول بأهم الحاجات: الحسابات، والأمان، والكتالوج، والتقييم، والضيف، والواجهة العربي.
-- **الأهداف والحدود:** إيه اللي اتعمل وإيه اللي لسه، زي Part 2 ومتابعة الخطة في البيت وقراءة PDF.
+- **المميزات:** الحسابات، والأمان، والكتالوج، والتقييم، وتقرير الأخطاء والخطة ومتابعتها، والدورة والجلسات، ولوحة المتابعة، والإشعارات والسجل، والضيف، والواجهة العربي.
+- **الأهداف والحدود:** إيه اللي اتعمل وإيه اللي لسه، زي Part 2 والتذكير والـ push وقراءة PDF.
 - **أصحاب المصلحة، والمشاكل وحلولها، والتقنيات المستخدمة.**
 """),
  ("ch2", "الفصل 2: الدراسات السابقة", """
@@ -433,45 +446,45 @@ BOOK_AR = [
  ("ch4", "الفصل 4: التحليل والتصميم", """
 ده أكبر فصل، وفيه كل الرسومات.
 
-- **نموذج العمل:** incremental، يعني كل مرحلة feature كاملة وبعدين مراجعة.
-- **المتطلبات:** 30 متطلب وظيفي (FR) و12 غير وظيفي (NFR).
-- **المستخدمين والصلاحيات:** جدول بيوضّح مين يقدر يعمل إيه.
-- **قصص المستخدم:** 20 قصة، وكل واحدة مربوطة بالمتطلب بتاعها.
-- **الرسومات (29):**
+- **نموذج العمل:** incremental، يعني كل مرحلة feature كاملة وبعدين مراجعة (6 مراحل لحد دلوقتي).
+- **المتطلبات:** 50 متطلب وظيفي (FR) و14 غير وظيفي (NFR).
+- **المستخدمين والصلاحيات:** جدول بيوضّح مين يقدر يعمل إيه، ومنها علامة البيت والتأكيد والجلسات والبدء بدري ولوحة المتابعة والسجل.
+- **قصص المستخدم:** 32 قصة، وكل واحدة مربوطة بالمتطلب بتاعها.
+- **الرسومات (37):**
   - use case لكل دور.
   - class للبيانات والخدمات والتطبيق.
-  - sequence للدخول، وإنشاء الطفل، والإجابة، والاستيراد، والضيف.
-  - activity وstate للتقييم والحساب.
+  - sequence للدخول، وإنشاء الطفل، والإجابة، والاستيراد، والضيف، والخطة، والمتابعة، والإشعار.
+  - activity وstate للتقييم والحساب والخطة ونشاط الخطة والدورة والجلسة.
   - DFD بالـ 3 مستويات.
-  - ERD.
+  - ERD (الحسابات، والتقييم والخطط، والجلسات والإشعارات).
   - المعمارية، والطبقات، والنشر، وعزل المراكز.
-- **قاموس البيانات:** شرح الـ 13 جدول.
+- **قاموس البيانات:** شرح الـ 15 جدول.
 - **جدول التتبع:** كل متطلب متنفذ فين في الكود.
 """),
  ("ch5", "الفصل 5: التنفيذ", """
 - **حجم الكود:**
-  - السيرفر: 64 ملف، و5,391 سطر، و66 route.
-  - التطبيق: 76 ملف، و8,061 سطر، و10 features.
-- **السيرفر:** إزاي بيبدأ، وطريقة الكلام مع الداتابيز، والدخول والجلسات والـ guards، والحسابات، والكتالوج والاستيراد، ومحرك التقييم (evaluateDomain وcheckAnswer وrow lock)، والضيف، والأخطاء والـ audit.
-- **التطبيق:** التقسيمة، والجلسة والتنقل، والفورمز والمشاركة، والدبدوب، وشاشات الأنشطة والتقييم، والترجمة.
+  - السيرفر: 76 ملف، و6,725 سطر، و78 route.
+  - التطبيق: 92 ملف، و11,108 سطر، و14 feature.
+- **السيرفر:** إزاي بيبدأ، والداتابيز، والدخول والجلسات والـ guards، والحسابات، والكتالوج، ومحرك التقييم، والضيف، والخطة ومتابعتها (masteryChange)، والدورة والجلسات وأقفال البدء، ولوحة المتابعة، والإشعارات والسجل، والأخطاء.
+- **التطبيق:** التقسيمة، والجلسة والتنقل، والفورمز والمشاركة، ودبدوب الجودة، وشاشات الأنشطة والتقييم والتقرير والمتابعة والدورة ولوحة المتابعة والإشعارات والسجل والبحث، والترجمة.
 - **الأمان:** جدول فيه كل تهديد وإزاي اتعالج.
 - **النشر:** اللي اتعمل على جهاز التطوير، والبورتات (5000 و8090 و5433).
 """),
  ("ch6", "الفصل 6: الاختبار", """
-- **45 حالة اختبار (T-01 لحد T-45):**
-  - 23 unit اتشغلوا ونجحوا.
-  - 15 e2e متكتبين ولسه ما اتشغلوش.
-  - 4 يدوي اتعملوا.
-  - 3 لسه مخطط ليهم.
-- **النتايج:** التشغيل الحقيقي كشف إن فيه تعارض في البورتات مع مشروع تاني، واتصلّح.
-- **الحدود المعروفة:** مكتوبة في الفصل بصراحة.
+- **67 حالة اختبار (T-01 لحد T-67):**
+  - 37 unit اتشغلوا ونجحوا (38 test في الكود).
+  - 19 e2e متكتبين ولسه ما اتشغلوش.
+  - 5 يدوي اتعملوا (منهم الـ migrations وتجميع الإشعارات على PostgreSQL).
+  - 6 لسه مخطط ليهم.
+- **النتايج:** التشغيل الحقيقي كشف تعارض البورتات واتصلّح، وكل الـ migrations اتطبقت.
+- **الحدود المعروفة:** مكتوبة في الفصل بصراحة (منها إن كود المراحل 4 لـ 6 في التطبيق لسه ما اتعملهوش flutter analyze).
 """),
  ("ch7", "الفصل 7: الخاتمة والمستقبل", """
-- اللي اتعمل: الحسابات، والجلسات، والعزل، والكتالوج، ومحرك التقييم، والضيف.
-- اللي جاي: متابعة الخطة في البيت، وPart 2 والـ AI، وقراءة PDF، واختيار الملفات على الموبايل، وتأكيد التليفون، والاستضافة، وCI.
+- اللي اتعمل: الحسابات، والجلسات، والعزل، والكتالوج، ومحرك التقييم، والضيف، وتقرير الأخطاء والخطة ومتابعتها، والدورة والجلسات والأقفال، ولوحة المتابعة، والإشعارات والسجل والبحث.
+- اللي جاي: التذكير والـ push، وإعدادات الدورة لكل مركز، وPart 2 والـ AI، وقراءة PDF، واختيار الملفات على الموبايل، وتأكيد التليفون، والاستضافة، وCI.
 """),
  ("app", "الملاحق والمراجع", """
-- **ملحق A:** كل الـ 66 route وصلاحية كل واحد.
+- **ملحق A:** كل الـ 78 route وصلاحية كل واحد.
 - **ملحق B:** البيانات اللي بتتعمل أوتوماتيك، والإعدادات.
 - **ملحق C:** قاموس المصطلحات.
 - **المراجع:** 15 مرجع بصيغة IEEE، منها مشروع البورتاج، ودراسات متلازمة داون في مصر، وتوثيق التقنيات.

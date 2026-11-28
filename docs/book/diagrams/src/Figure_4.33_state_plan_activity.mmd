@@ -1,0 +1,19 @@
+stateDiagram-v2
+  InPlan: In the plan (not marked)
+  DoneAtHome: Done at home
+  NotDoneAtHome: Not done at home
+  Mastered: Mastered (leaves the errors,<br/>check on the assessment)
+  NotYet: Not yet (stays an error)
+  [*] --> InPlan: specialist sends the plan
+  InPlan --> DoneAtHome: guardian - did it
+  InPlan --> NotDoneAtHome: guardian - did not
+  DoneAtHome --> NotDoneAtHome: changes the mark
+  NotDoneAtHome --> DoneAtHome: changes the mark
+  DoneAtHome --> InPlan: clears the mark
+  DoneAtHome --> Mastered: specialist re-test
+  DoneAtHome --> NotYet: specialist re-test
+  NotDoneAtHome --> NotYet: specialist re-test
+  InPlan --> Mastered: specialist re-test
+  NotYet --> Mastered: confirmed later
+  Mastered --> NotYet: corrected
+  Mastered --> [*]

@@ -1,0 +1,14 @@
+flowchart TD
+  A([Child enters the system]) --> B{Age 2 to 36 months?}
+  B -- "no" --> X([Locked: CHILD_TOO_YOUNG / CHILD_TOO_OLD])
+  B -- "yes" --> C[Assessment]
+  C --> D[Finish: errors report and weekly plan]
+  D --> E[8 weekly sessions are created<br/>first one week later, same time]
+  E --> F[Week n: session; guardian practises at home;<br/>specialist records attended / missed]
+  F --> G{Week 8 reached?}
+  G -- "no" --> F
+  G -- "yes" --> H[Session 8 = assessment day]
+  H --> C
+  F -. "start the next assessment early" .-> I{Center admin<br/>with a reason?}
+  I -- "yes" --> C
+  I -- "no" --> J([Locked: ASSESSMENT_NOT_DUE<br/>opens one week before the due day])

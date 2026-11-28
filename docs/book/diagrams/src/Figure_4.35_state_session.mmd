@@ -1,0 +1,16 @@
+stateDiagram-v2
+  [*] --> Scheduled: assessment finished
+  Scheduled --> Scheduled: moved (and the following sessions)
+  Scheduled --> Attended: on its day or later
+  Scheduled --> Missed: on its day or later
+  Scheduled --> Cancelled
+  Attended --> Scheduled: corrected
+  Missed --> Scheduled: corrected
+  Cancelled --> Scheduled: restored
+  Attended --> [*]
+  Missed --> [*]
+  Cancelled --> [*]
+  note right of Scheduled
+    "To record" while past its time
+    and still scheduled
+  end note

@@ -2,9 +2,9 @@
 
 ## 1.1 Summary of the Project
 
-Smart Portage is a multi-center platform that helps rehabilitation clinics follow children with Down syndrome using the Portage method. A clinic (called a center in the system) registers its specialists, every specialist creates accounts for the children he or she follows, and the child's guardian uses the child's account at home. The specialist assesses each child against the activities of the Portage guide, domain by domain, and the system keeps every answer and applies the stopping rule of the method. When a domain stops, the specialist moves on to the next domain; when all are done, the system opens an errors report of the activities the child could not do, and the specialist picks from it the activities of the child's weekly home plan, which the guardian sees on the child's account.
+Smart Portage is a multi-center platform that helps rehabilitation clinics follow children with Down syndrome using the Portage method. A clinic (called a center in the system) registers its specialists, every specialist creates accounts for the children he or she follows, and the child's guardian uses the child's account at home. The specialist assesses each child against the activities of the Portage guide, domain by domain, and the system keeps every answer and applies the stopping rule of the method. When a domain stops, the specialist moves on to the next domain; when all are done, the system opens an errors report of the activities the child could not do, and the specialist picks from it the activities of the child's weekly home plan, which the guardian sees on the child's account. During the week the guardian marks what the child did at home, and in the next session the specialist confirms the activities the child has mastered. The child is reassessed every two months, with one session a week in between; the system creates the sessions, locks an assessment that is not yet due, and gives every specialist and center a dashboard of the day.
 
-The system has two parts that are developed and versioned together. The server is a Node.js application written in TypeScript with the NestJS framework and a PostgreSQL database. The client is one Flutter code base that runs on Android, iOS, the web and Windows, in Arabic (right to left, the default) and English. At the time of writing the server exposes 66 routes and the database has 13 tables; the client has 10 feature modules and 397 interface texts in both languages.
+The system has two parts that are developed and versioned together. The server is a Node.js application written in TypeScript with the NestJS framework and a PostgreSQL database. The client is one Flutter code base that runs on Android, iOS, the web and Windows, in Arabic (right to left, the default) and English. At the time of writing the server exposes 78 routes and the database has 15 tables; the client has 14 feature modules and 600 interface texts in both languages.
 
 ## 1.2 Background and Motivation
 
@@ -30,8 +30,12 @@ TABLE: Main features of Smart Portage
 | Activities catalog | Six Portage domains; import from Excel, CSV or PDF with a review screen; export; add, edit and delete one activity; include or exclude a domain |
 | Assessment | Frozen copy of the activities up to the child's age (Part 1: up to 36 months); answers in the order of the guide; a domain stops after ten "cannot do" in a row; finish and lock; list of activities not achieved |
 | Errors report and weekly plan | One section per domain with the activities the child could not do; the specialist ticks activities and sends them to the child's weekly home plan, which the guardian sees |
+| Plan follow-up | The guardian marks each activity done or not done at home; the specialist re-tests it in the session; a mastered activity leaves the errors and shows a check on the assessment |
+| Cycle and sessions | Assessment on entry and every two months for children from 2 to 36 months; eight weekly sessions created automatically; attendance, moving and notes; the next assessment locked until it is due |
+| Dashboard | Numbers and lists of the day (sessions, assessments due, plans to re-test, children who need attention, trends) for a specialist, a center or every center; each account arranges its own cards |
+| Notifications and log | A bell for new plans, marks at home, confirmed mastery and moved sessions; an activity log for admins and a history for each child; one search box |
 | Guest mode | A read-only showcase center with sample children for visitors who want to explore before registering |
-| Interface | Arabic (right to left) and English, light and dark themes, password field with an animated bear, the same layout on phones, tablets and desktops |
+| Interface | Arabic (right to left) and English, light and dark themes, the team's animated password bear, Enter and Esc shortcuts, form drafts, section tips, the same layout on phones, tablets and desktops |
 
 ## 1.5 Project Objectives
 
@@ -44,10 +48,11 @@ TABLE: Main features of Smart Portage
 
 ## 1.6 Scope and Limitations
 
-The current version covers accounts, the Portage assessment Part 1 (from birth to 36 months), the errors report and the weekly home plan. The following are outside this version and are stated as limits:
+The current version covers accounts, the Portage assessment Part 1 for children from 2 to 36 months, the errors report, the weekly home plan and its follow-up, the two-month cycle with weekly sessions, the dashboard, notifications and the activity log. The following are outside this version and are stated as limits:
 
 - Part 2 of the guide (above three years) and any AI-assisted suggestions are planned, not built.
-- The family cannot yet mark the plan's activities as practised during the week, and no notification is sent when a plan arrives.
+- Notifications are checked every minute while the application is open; nothing arrives while it is closed (no push service), and there are no session reminders yet.
+- The cycle length (eight weeks) and one session a week are fixed for every center.
 - Reading PDF files needs an extra server package (`pdfjs-dist`) that has not been approved yet; Excel and CSV work without it.
 - Picking files on Android, iOS and Windows needs the `file_selector` package (awaiting approval); importing works from the web version.
 - Phones and e-mails are not verified by a code (no SMS or e-mail provider yet), and there is no self-service "forgot password"; the specialist or an admin resets it.

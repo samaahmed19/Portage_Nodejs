@@ -6,6 +6,11 @@
  ],
  [
   "GET",
+  "/api/activity-log",
+  "owner, center admin"
+ ],
+ [
+  "GET",
   "/api/assessments/:id",
   "owner, center admin, specialist"
  ],
@@ -32,6 +37,11 @@
  [
   "PUT",
   "/api/assessments/:id/items/:itemId",
+  "owner, center admin, specialist"
+ ],
+ [
+  "POST",
+  "/api/assessments/:id/sessions",
   "owner, center admin, specialist"
  ],
  [
@@ -160,6 +170,16 @@
   "owner, center admin, specialist"
  ],
  [
+  "GET",
+  "/api/children/:id/cycle",
+  "owner, center admin, specialist, the child"
+ ],
+ [
+  "GET",
+  "/api/children/:id/history",
+  "owner, center admin, specialist"
+ ],
+ [
   "POST",
   "/api/children/:id/photo",
   "owner, center admin, specialist"
@@ -201,8 +221,28 @@
  ],
  [
   "GET",
+  "/api/dashboard",
+  "owner, center admin, specialist"
+ ],
+ [
+  "PUT",
+  "/api/dashboard/layout",
+  "owner, center admin, specialist"
+ ],
+ [
+  "GET",
   "/api/health",
   "public"
+ ],
+ [
+  "GET",
+  "/api/notifications",
+  "signed in"
+ ],
+ [
+  "POST",
+  "/api/notifications/read",
+  "signed in"
  ],
  [
   "GET",
@@ -271,6 +311,16 @@
  ],
  [
   "GET",
+  "/api/sessions",
+  "owner, center admin, specialist"
+ ],
+ [
+  "PATCH",
+  "/api/sessions/:id",
+  "owner, center admin, specialist"
+ ],
+ [
+  "GET",
   "/api/staff",
   "owner, center admin, specialist (admins only)"
  ],
@@ -328,5 +378,15 @@
   "GET",
   "/api/weekly-plans/:id",
   "owner, center admin, specialist, the child"
+ ],
+ [
+  "PUT",
+  "/api/weekly-plans/:id/items/:itemId/check",
+  "owner, center admin, specialist"
+ ],
+ [
+  "PUT",
+  "/api/weekly-plans/:id/items/:itemId/home",
+  "the child account (own active plan)"
  ]
 ]

@@ -54,6 +54,8 @@ erDiagram
     int item_no
     text text_ar
     text result
+    timestamptz mastered_at
+    uuid mastered_plan_id
   }
   WEEKLY_PLANS {
     uuid id PK
@@ -73,4 +75,6 @@ erDiagram
     int position
     int item_no
     text text_ar
+    text home_status
+    text check_result
   }

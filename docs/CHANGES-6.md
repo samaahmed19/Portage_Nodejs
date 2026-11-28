@@ -1,7 +1,7 @@
 # CHANGES-6: features taken from the team's other systems (CS Gawda, SalesERP)
 
 Branch `phase-6-from-references` in both repos, built on top of `phase-5-cycles`.
-The book, study file, viva, site, slides and PROJECT-TRUTH are still **not** updated (team instruction).
+Docs round (requested after this phase): PROJECT-TRUTH, the book (chapters 1-7, 7 new figures, 9 updated), a separate file for Chapters Two and Three, the study file, the viva bank (358 questions), the HTML pages and the defense deck are updated for phases 4, 5 and 6.
 
 ## What was taken, from where, and what changed on the way
 | Feature | Source | In Portage |

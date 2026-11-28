@@ -75,6 +75,29 @@ classDiagram
     int itemNo
     text textAr
     text result
+    timestamptz masteredAt
+  }
+  class WeeklyPlan {
+    date weekStart
+    text status
+    text notes
+  }
+  class WeeklyPlanItem {
+    int itemNo
+    text homeStatus
+    text checkResult
+  }
+  class TherapySession {
+    int sessionNo
+    timestamptz scheduledAt
+    text status
+    text notes
+  }
+  class Notification {
+    text kind
+    jsonb data
+    int count
+    timestamptz readAt
   }
   Center "1" --> "*" User : has
   User "1" --> "0..1" Child : child profile
@@ -87,3 +110,8 @@ classDiagram
   Assessment "1" *-- "*" AssessmentDomain
   Assessment "1" *-- "*" AssessmentItem
   AssessmentItem "*" ..> "0..1" PortageActivity : snapshot of
+  Assessment "1" --> "*" WeeklyPlan : errors report
+  WeeklyPlan "1" *-- "*" WeeklyPlanItem
+  WeeklyPlanItem "*" ..> "1" AssessmentItem : failed item (mastered later)
+  Assessment "1" --> "0..8" TherapySession : cycle
+  User "1" --> "*" Notification : recipient

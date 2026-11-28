@@ -49,6 +49,18 @@ TABLE: Test cases: weekly plan selection (unit)
 | T-50 | More than 20 activities | Refused | FR-33 | Run |
 | T-51 | Activities from three domains | Accepted (the week is flexible) | FR-33 | Run |
 
+TABLE: Test cases: plan follow-up and cycle rules (unit)
+| ID | Scenario | Expected result | Requirement | Status |
+|---|---|---|---|---|
+| T-54 | Plan progress over done, not done, unmarked, mastered and not-yet items | Counts of each and one activity to re-test | FR-36, FR-38 | Run |
+| T-55 | Home status and re-test values, including invalid ones | Only done / not done / null and mastered / not yet / null accepted | FR-37, FR-38 | Run |
+| T-56 | Mastery change for set, clear and corrections across plans | Set once; cleared only by the plan that set it | FR-39 | Run |
+| T-57 | Eight weekly sessions from the first one; due day of the next assessment | The eighth session falls on the due day (8 weeks) | FR-41 | Run |
+| T-58 | Cycle state on several days | Week number, days left, running, due in the last week, overdue after | FR-41, FR-44 | Run |
+| T-59 | Start check by age (1, 2, 36 and 37 months) | Too young, allowed, allowed, too old | FR-40 | Run |
+| T-60 | Start check in the cycle, with and without an admin override | Refused before the window; allowed in the last week and after; early start only for an admin | FR-42 | Run |
+| T-61 | Attendance rate, session status values and dashboard layout cleaning | Rate or none; only the four statuses; unknown cards dropped, missing ones appended | FR-43, FR-46 | Run |
+
 TABLE: Test cases: API end-to-end
 | ID | Scenario | Expected result | Requirement | Status |
 |---|---|---|---|---|
@@ -68,6 +80,9 @@ TABLE: Test cases: API end-to-end
 | T-37 | 14-month-old child; ten failures in a row in motor | Only first-year motor activities; domain stops | FR-21, FR-24 | Written |
 | T-38 | Guest reads and tries to change | Reads allowed, changes refused | FR-29 | Written |
 | T-52 | Plan from the errors report; child reads it; child cannot create; a second plan archives the first | 201, readable by the child, 403, active then archived | FR-33 to FR-35 | Written |
+| T-62 | Guardian marks at home; staff cannot mark; specialist confirms mastery; the activity leaves the errors; a mastered activity cannot be planned again; marking an archived plan | 200 with progress, 403, mastered count up, 400 PLAN_ITEMS_INVALID, 409 PLAN_ARCHIVED | FR-36 to FR-39 | Written |
+| T-63 | Finish opens 8 sessions; early start refused for a specialist; a future session cannot be marked; moving with the following sessions; the child does not see notes; dashboard and layout | 8 sessions, 409 ASSESSMENT_NOT_DUE, 409 SESSION_IN_FUTURE, all moved by one day, notes null, counts and saved order | FR-40 to FR-46 | Written |
+| T-64 | The guardian is notified of the plan, the specialist of marks at home; reading clears the count; only admins read the center log; staff read a child's history | Notifications present and merged, unread 0 after reading, 403 for a specialist, 200 for the admin, history has the finished assessment | FR-47, FR-48 | Written |
 
 TABLE: Test cases: system (manual)
 | ID | Scenario | Expected result | Requirement | Status |
@@ -80,15 +95,20 @@ TABLE: Test cases: system (manual)
 | T-44 | Import the activity file from the application | Review screen, save, counts | FR-16 | Planned |
 | T-45 | Layout at 360, 768, 1280 and 1920 pixels, light and dark | No overflow, readable contrast | NFR-06, NFR-11 | Planned |
 | T-53 | Assess until every domain stops, finish, tick activities in the report, send, open the plan as the guardian | Next-domain prompts, report opens, plan on the child's home | FR-31 to FR-35 | Planned |
+| T-65 | Guardian marks the week; specialist re-tests; the assessment shows the check; a session is moved and the guardian receives the notification | Same plan on both accounts; check on the assessment; bell count on the child account | FR-36 to FR-47 | Planned |
+| T-66 | Dashboard and Sessions pages at 360, 768, 1280 and 1920 pixels; arrange the dashboard and sign in on another device | No overflow; the same card order on both devices | FR-45, FR-46, NFR-06 | Planned |
+| T-67 | Migrations 0004 to 0006 on PostgreSQL 16 and the new SQL prepared against the schema; two home marks merge into one notification | Applied; prepared; one row with count 2, a new row after reading | NFR-07, NFR-13 | Manual |
 
 ## 6.3 Results
 
-The 30 unit tests run and pass (6 of them for the weekly plan selection). The server was built and started on a team member's Ubuntu machine and answered the health check with the database connected; the first real run found two port clashes with another project's containers (5432 and 8080), which led to the current ports (5433 and 8090) and to a clearer start-up error. The Flutter analyser reported three findings in the second increment (two unused imports and one text called with an argument it did not take); they were fixed, and the localisation check now detects the last kind automatically. The end-to-end specifications are written and will be run once the packages are installed on a machine with a test database.
+The 38 unit tests run and pass (6 for the weekly plan selection, 3 for the plan follow-up and 5 for the cycle rules). Every migration up to 0006 was applied to PostgreSQL 16 in the development environment, the new queries of increments 5 and 6 were prepared against the migrated schema, and the merging of notifications was checked on real rows (T-67). The server was built and started on a team member's Ubuntu machine and answered the health check with the database connected; the first real run found two port clashes with another project's containers (5432 and 8080), which led to the current ports (5433 and 8090) and to a clearer start-up error. The Flutter analyser reported three findings in the second increment (two unused imports and one text called with an argument it did not take); they were fixed, and the localisation check now detects the last kind automatically. The end-to-end specifications are written and will be run once the packages are installed on a machine with a test database.
 
 ## 6.4 Known Limitations
 
 - End-to-end tests have not been executed yet; their results will be added in the next revision of this book.
-- The full user journey (T-43 to T-45 and T-53) has not been performed on a device yet.
+- The full user journeys (T-43 to T-45, T-53, T-65 and T-66) have not been performed on a device yet, and the client code of increments 4 to 6 has not been analysed by the Flutter tools yet.
+- Notifications arrive while the application is open (checked every minute); there is no push service and no session reminder yet.
+- Days (today, weeks of the dashboard) are counted in UTC on the server; Egypt is two hours ahead.
 - PDF import needs an extra package; file picking outside the web needs another package; both await approval.
 - The default child password is the same for every child until the guardian changes it; the application warns until it is changed.
 - Phones and e-mails are not verified by a code, and there is no self-service password recovery.
@@ -97,7 +117,7 @@ The 30 unit tests run and pass (6 of them for the weekly plan selection). The se
 
 ## 7.1 Project Summary
 
-Smart Portage turns the Portage checklist into a multi-center, bilingual platform. Centers manage their own specialists and children, guardians use the child's account from a phone, and specialists assess children against the Portage activities while the server enforces the order of the guide and the rule of ten failures in a row. The errors report turns the result into a weekly home plan for the family.
+Smart Portage turns the Portage checklist into a multi-center, bilingual platform. Centers manage their own specialists and children, guardians use the child's account from a phone, and specialists assess children against the Portage activities while the server enforces the order of the guide and the rule of ten failures in a row. The errors report turns the result into a weekly home plan that the family follows and the specialist confirms, inside a two-month cycle of weekly sessions, with a dashboard, notifications and an activity log around it.
 
 ## 7.2 Key Achievements
 
@@ -107,22 +127,27 @@ Smart Portage turns the Portage checklist into a multi-center, bilingual platfor
 - An activities catalog that the platform owner imports, reviews, corrects and exports in Excel or CSV without any external package.
 - An assessment engine with a frozen snapshot, in-order answers, corrections, undo, automatic stopping and locking.
 - An errors report that leads, domain by domain, to a weekly home plan the guardian sees on the child's account.
+- A follow-up loop: marks at home, re-test in the session, and mastery shown on the assessment without changing its record.
+- The two-month cycle with eight sessions created automatically, attendance, and an assessment lock with an audited exception.
+- A dashboard for a specialist, a center or the platform, arranged by each account; notifications, an activity log and search.
 - A guest mode that lets visitors explore real screens with sample data and no risk.
 
 ## 7.3 Technical Contributions
 
-The stopping rule is implemented as two pure functions that are independent of the database and fully unit-tested, which makes the core of the method verifiable. The XLSX reader and writer are built on Node's own compression library. The localisation pipeline generates both languages from one source and fails the build on missing, unused or wrongly called texts.
+The stopping rule is implemented as two pure functions that are independent of the database and fully unit-tested, which makes the core of the method verifiable. The XLSX reader and writer are built on Node's own compression library. The localisation pipeline generates both languages from one source and fails the build on missing, unused or wrongly called texts. The follow-up and the cycle are also pure, tested functions (mastery change, plan progress, cycle state, start check), and notifications are merged by the database itself with a partial unique index.
 
 ## 7.4 Challenges
 
 - Turning age stages written in words, in Arabic, into month ranges, and inheriting a stage written once over the rows below it.
 - Keeping the order of answers correct when two devices answer at the same time (solved with a row lock).
 - Running the system next to other projects on the same machine (port clashes found in the first real run).
-- Respecting the rule of no new packages without approval, which led to native CSV and XLSX handling.
+- Respecting the rule of no new packages without approval, which led to native CSV and XLSX handling, and kept WhatsApp buttons, sounds and push out of increment 6.
+- Recording mastery without rewriting the assessment, so that the stop rule and the session's record stay true.
 
 ## 7.5 Future Work
 
-- **Following the plan at home:** let the guardian mark activities as practised during the week and let the specialist see the progress.
+- **Reminders and push:** session reminders and notifications while the application is closed (needs a push service, after approval).
+- **Per-center cycle settings:** cycle length and sessions per week chosen by each center, and day boundaries in the center's time zone.
 - **Part 2 of the guide** (above three years), with AI-assisted suggestions as described in the project brief.
 - PDF import and native file picking after the two packages are approved.
 - Phone and e-mail verification and self-service password recovery.
@@ -163,7 +188,7 @@ TABLE: Seeded data
 | Six Portage domains | Migration 0002 | Infant stimulation excluded from the assessment by default |
 | Platform owner | First start, from configuration | Hidden account |
 | Activities catalog | First start, if empty and the file exists | From the git-ignored folder; 570 rows in the center's file |
-| Showcase center and guest | Start, when guest mode is on | Three sample children with random passwords |
+| Showcase center and guest | Start, when guest mode is on | Three sample children with random passwords; the finished sample child has a weekly plan (one activity mastered, one waiting for the re-test, one not done) and a cycle moved three weeks back (sessions 1 and 2 attended, 3 missed) |
 | Demo center | Development only, when demo seeding is on | Refused in production |
 
 TABLE: Settings (environment variables)
@@ -192,7 +217,12 @@ TABLE: Glossary
 | Center (tenant) | A clinic using the platform; its data is isolated from other centers |
 | Snapshot | The copy of the activities taken when an assessment starts |
 | Stop rule | A domain ends after ten "cannot do" answers in a row |
-| Session | A signed-in device, stored on the server and revocable |
+| Session (device) | A signed-in device, stored on the server and revocable |
+| Session (therapy) | One weekly meeting of the child with the specialist; eight in a cycle |
+| Cycle | The eight weeks between two assessments |
+| Mastered | A failed activity that the specialist later confirmed the child can do; it leaves the errors |
+| Re-test | The specialist checking a plan activity again in the next session |
+| Notification | An in-app message about a plan, a mark at home, a mastery or a session change |
 | Guest | A read-only visitor account in the showcase center |
 | Migration | A numbered SQL file that changes the database schema |
 | Cubit | A small state object of the bloc library used by each screen |

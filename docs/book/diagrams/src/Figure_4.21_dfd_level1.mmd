@@ -8,11 +8,15 @@ flowchart TB
   P3((3.0<br/>Children and<br/>profiles))
   P4((4.0<br/>Activities<br/>catalog))
   P5((5.0<br/>Assessments))
+  P6((6.0<br/>Weekly plans<br/>and follow-up))
+  P7((7.0<br/>Cycle, sessions<br/>and dashboard))
   D1[(D1 users, centers, sessions)]
   D3[(D3 children, contacts)]
   D4[(D4 domains, activities)]
   D5[(D5 assessments)]
   D6[(D6 audit log)]
+  D7[(D7 plans, plan items)]
+  D8[(D8 sessions, notifications)]
   O -- "activities file" --> P4
   O -- "center data" --> P2
   A -- "staff data" --> P2
@@ -27,4 +31,14 @@ flowchart TB
   D4 -- "snapshot" --> P5
   D3 -- "child age" --> P5
   P5 <--> D5
-  P1 & P2 & P3 --> D6
+  D5 -- "failed items" --> P6
+  S -- "chosen activities, re-test" --> P6
+  G -- "home marks" --> P6
+  P6 <--> D7
+  P6 -- "mastered" --> D5
+  D5 -- "finished assessment" --> P7
+  S -- "attendance, moves" --> P7
+  P7 <--> D8
+  P7 -- "dashboard, next session" --> S
+  P7 -- "next session" --> G
+  P1 & P2 & P3 & P6 & P7 --> D6

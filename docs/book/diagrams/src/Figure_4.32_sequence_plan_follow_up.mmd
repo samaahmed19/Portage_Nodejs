@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  actor G as Guardian (child account)
+  actor S as Specialist
+  participant App as Weekly plan page
+  participant WS as WeeklyPlansService
+  participant R as plan-rules
+  participant DB as PostgreSQL
+  G->>App: "Did it" on an activity
+  App->>WS: PUT /api/weekly-plans/:id/items/:itemId/home {status: done}
+  WS->>DB: BEGIN, lock plan and item FOR UPDATE
+  alt not this child's plan
+    WS-->>App: 404
+  else plan archived
+    WS-->>App: 409 PLAN_ARCHIVED
+  else ok
+    WS->>DB: UPDATE weekly_plan_items SET home_status
+    WS->>DB: audit + notify the specialist (merged while unread), COMMIT
+    WS-->>App: 200 plan with progress
+  end
+  Note over S: next session
+  S->>App: "Mastered" on an activity
+  App->>WS: PUT /api/weekly-plans/:id/items/:itemId/check {result: mastered}
+  WS->>DB: BEGIN, lock plan, item and assessment item
+  WS->>R: masteryChange(result, item, plan)
+  R-->>WS: set / clear / keep
+  WS->>DB: UPDATE check_result, set mastered_at on the assessment item
+  WS->>DB: audit + notify the guardian, COMMIT
+  WS-->>App: 200 plan (activity shown with a check)

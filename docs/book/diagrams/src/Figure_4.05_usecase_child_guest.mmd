@@ -2,16 +2,16 @@ flowchart LR
   G(["Guardian<br/>(child account)"])
   V(["Guest visitor"])
   subgraph S["Smart Portage"]
-    U1([Sign in with username])
-    U2([Sign in with phone or e-mail<br/>after the profile is complete])
-    U3([Complete the child's profile])
-    U4([Add phones, e-mails and social links])
-    U5([Upload a photo])
-    U6([Change the default password])
-    U7([See and sign out devices])
+    U1([Sign in with username,<br/>phone or e-mail])
+    U3([Complete the child's profile,<br/>contacts and photo])
+    U6([Change the password, see devices])
+    U10([See this week's plan])
+    U11([Mark each activity:<br/>did it / did not])
+    U12([See the cycle and the next session])
+    U13([Notifications: new plan, mastery,<br/>session moved])
     U8([Explore as a guest])
-    U9([Browse sample children and assessments<br/>read-only])
+    U9([Browse sample children, plans,<br/>cycles and the dashboard read-only])
   end
-  G --- U1 & U2 & U3 & U4 & U5 & U6 & U7
+  G --- U1 & U3 & U6 & U10 & U11 & U12 & U13
   V --- U8
   U8 -. "include" .-> U9

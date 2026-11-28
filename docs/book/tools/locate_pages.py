@@ -22,8 +22,10 @@ def content(t):
     lines = [l for l in lines if not re.fullmatch(r"\s*([ivxlc]+|\d+)\s*", l)]
     return norm(" ".join(lines))
 
-cover_pages = next(i for i, t in enumerate(pages) if content(t) == "Acknowledgment")  # first divider
-body_start = next(i for i, t in enumerate(pages) if content(t) == norm('Chapter One "Introduction"'))
+# The book starts its front matter at "Acknowledgment" and its body at Chapter One; the separate file of
+# Chapters Two and Three starts at "Table of Contents" and Chapter Two.
+cover_pages = next(i for i, t in enumerate(pages) if content(t) in ("Acknowledgment", "Table of Contents"))  # first divider
+body_start = next(i for i, t in enumerate(pages) if content(t) in (norm('Chapter One "Introduction"'), norm('Chapter Two "Literature Review"')))
 
 def roman(k):
     vals = [(1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"), (50, "l"), (40, "xl"), (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")]
