@@ -165,5 +165,16 @@ Notifications are written in the same transaction as the event and merged while 
 | GET | /activity-log?actorId=&action=&from=&to=&before=&centerId= | center admins (their center), platform owner | 50 newest per page, `{ items: [{ id, at, action, entity, entityId, actorId, actorName, actorRole, meta, ip }], next }`; `action` is a prefix (`assessment.`); the hidden backup admin and the platform owner are left out of a center's view |
 | GET | /children/:id/history?before= | owner, center admin, child's specialist | everything recorded about the child (account, assessments, plans, sessions), sign-ins excluded |
 
+### Development team (phase 7, from CS Gawda's developers page)
+Platform-wide and public (the sign-in page links to it). Card colours are theme token names (`teal`, `sea`, `sun`, `sage`, `sand`), never raw colours. Link types: whatsapp, phone, email, linkedin, github, facebook, website.
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | /dev-team | public | `{ version, updatedAt, members: [{ id, group: supervisor\|co_supervisor\|student\|other, nameAr, nameEn, roleAr, roleEn, bioAr, bioEn, studentId, dept, color, links: [{ type, value, label }], photoVersion }] }` in display order |
+| PUT | /dev-team | platform owner | `{ members }` replaces the list (max 40, 8 links each, ids `[a-z0-9-]`); a missing name is copied from the other language; photos of removed members are deleted; audited `dev_team.updated` |
+| GET | /dev-team/members/:memberId/photo?v= | public | the photo (JPG / PNG / WebP), cached a day |
+| POST | /dev-team/members/:memberId/photo | platform owner | multipart `photo`, 2 MB max (413 `FILE_TOO_LARGE`, 400 `UNSUPPORTED_FILE`) |
+| DELETE | /dev-team/members/:memberId/photo | platform owner | removes the photo |
+
 ### Health
 | GET | /health | public | `{ status, db, time }` |

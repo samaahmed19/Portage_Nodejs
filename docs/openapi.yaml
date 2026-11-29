@@ -342,6 +342,40 @@ paths:
     put:
       operationId: layout
       responses: { '200': { description: OK } }
+  /dev-team:
+    get:
+      operationId: view
+      description: Public. The development team (order, groups, names, roles, bios, colour names, contact links, photoVersion).
+      security: []
+      responses: { '200': { description: OK } }
+    put:
+      operationId: save
+      description: Platform owner. Replaces the whole list (max 40 members, 8 links each); photos of removed members are deleted.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [members], properties: { members: { type: array, maxItems: 40, items: { type: object } } } } } }
+      responses: { '200': { description: OK }, '400': { description: VALIDATION_FAILED }, '403': { description: FORBIDDEN } }
+  /dev-team/members/{memberId}/photo:
+    parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[a-z0-9-]{1,40}$' }
+    get:
+      operationId: photo
+      description: Public image (JPG / PNG / WebP), cached for a day; add ?v=photoVersion.
+      security: []
+      responses: { '200': { description: Image }, '404': { description: NOT_FOUND } }
+    post:
+      operationId: setPhoto
+      description: Platform owner. multipart field "photo", 2 MB max.
+      requestBody:
+        required: true
+        content: { multipart/form-data: { schema: { type: object, properties: { photo: { type: string, format: binary } } } } }
+      responses: { '201': { description: Created }, '404': { description: NOT_FOUND }, '413': { description: FILE_TOO_LARGE } }
+    delete:
+      operationId: removePhoto
+      responses: { '200': { description: OK }, '404': { description: NOT_FOUND } }
   /health:
     get:
       operationId: health

@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "outDir": "./dist-unit", "emitDecoratorMetadata": false, "experimentalDecorators": false, "types": ["node"] },
-  "include": ["src/common/text/**/*.ts", "src/common/portage/**/*.ts", "test/unit/**/*.ts"]
+  "include": ["src/common/text/**/*.ts", "src/common/portage/**/*.ts", "src/dev-team/dev-team.rules.ts", "test/unit/**/*.ts"]
 }
