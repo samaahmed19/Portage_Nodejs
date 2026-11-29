@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-unit
+uploads
+backups
+seed-private
+docs
+test
+.env
+.env.*
+deploy/oracle/web
+deploy/oracle/seed-private
+.git

@@ -42,3 +42,7 @@ dist-unit/
 
 # Licensed content (Portage activities) and local seeds: never committed
 seed-private/
+
+# Oracle deploy: the Flutter web build and the server env live only on the server
+deploy/oracle/web/
+deploy/oracle/seed-private/

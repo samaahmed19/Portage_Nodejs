@@ -1,0 +1,62 @@
+# Smart Portage on a server that already runs Ordira (its Caddy owns ports 80/443).
+# Nothing here publishes a port: Ordira's Caddy reaches portage-api and portage-web over Ordira's
+# Docker network (ORDIRA_NETWORK), and Portage's database stays on its own private network.
+# Service names start with "portage-" so they never clash with Ordira's "api", "web", "postgres".
+name: portage
+
+services:
+  portage-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: portage
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: portage
+    volumes:
+      - portage_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portage -d portage"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  portage-api:
+    build:
+      context: ../..
+      dockerfile: deploy/oracle/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      DATABASE_URL: postgres://portage:${POSTGRES_PASSWORD}@portage-db:5432/portage
+      UPLOADS_DIR: /app/uploads
+      TRUST_PROXY: "1"
+      CATALOG_SEED_FILE: /app/seed-private/portage_activities.csv
+      SEED_DEMO: "false"
+    volumes:
+      - portage_uploads:/app/uploads
+      - ./seed-private:/app/seed-private:ro
+    depends_on:
+      portage-db:
+        condition: service_healthy
+    networks: [internal, edge]
+
+  portage-web:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./web:/srv:ro
+      - ./web.Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [edge]
+
+networks:
+  internal: {}
+  edge:
+    external: true
+    name: ${ORDIRA_NETWORK:-ordira_default}
+
+volumes:
+  portage_pg:
+  portage_uploads:

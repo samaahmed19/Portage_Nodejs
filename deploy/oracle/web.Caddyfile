@@ -1,0 +1,11 @@
+# Serves the Flutter web build (deploy/oracle/web) inside the portage-web container.
+# HTTPS is done by Ordira's Caddy in front; this only answers on :80 inside Docker.
+:80 {
+	root * /srv
+	encode zstd gzip
+	# New builds must show up at once: never cache the entry files (the service worker keeps old builds otherwise).
+	@entry path / /index.html /flutter_service_worker.js /flutter_bootstrap.js /main.dart.js /version.json /manifest.json
+	header @entry Cache-Control "no-cache"
+	try_files {path} /index.html
+	file_server
+}
