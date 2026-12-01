@@ -86,27 +86,28 @@ The app translates by `code`:
 | GET / POST | /platform/centers | POST: `{ name, code, phone?, address?, adminName, adminUsername?, adminPassword? }` → center + main admin + hidden backup admin (password shown once) |
 | PATCH | /platform/centers/:id | `{ name?, status?: active|suspended, phone?, address? }` |
 | POST | /platform/centers/:id/backup-admin/reset | new backup admin password (shown once) |
+| GET | /platform/overview | phase 8: `{ totals: { centers, centersActive, admins, specialists, children, disabledAccounts, neverSignedIn, active30d }, centers: [{ id, name, code, status, staffCount, childrenCount, active30d, lastSignInAt }] }`. Counts only, no child names |
 | GET | /platform/accounts?centerId=&role=&q= | every account, hidden ones included |
-| PATCH | /platform/accounts/:id/move | `{ centerId, specialistId? }` (child needs a specialist of the target center) |
 | PATCH | /platform/accounts/:id/status | `{ status: active|disabled }` |
-| POST | /platform/accounts/:id/reset-password | `{ newPassword? }` |
+| POST | /platform/accounts/:id/reset-password | `{ newPassword? }` (generated passwords: 10 lower-case letters and digits) |
+
+Phase 8: accounts no longer move between centers (`PATCH /platform/accounts/:id/move` was removed). The platform owner has no access to children's profiles, assessments, plans or sessions: those routes answer 403 for the owner.
 
 ### Activities catalog (Portage book; global, not per center)
 Reading: platform owner, center admins, specialists (and the guest). Writing: platform owner only.
 | Method | Path | Notes |
 |---|---|---|
-| GET | /catalog/domains | 6 domains with counts; `inAssessment` (infant is off by default) |
-| PATCH | /catalog/domains/:id | `{ inAssessment }` |
+| GET | /catalog/domains | 6 domains with counts; `inAssessment` (infant stays off until the supervisor decides; no route changes it any more) |
 | GET | /catalog/activities?domainId=&q= | ordered by domain + number; `q` ignores Arabic letter variants |
-| POST | /catalog/activities | `{ domainId, itemNo?, ageLabel?, ageFromMonths, ageToMonths, textAr, textEn?, notes? }` (no number = last + 1; an existing number shifts the rest down) |
-| PATCH | /catalog/activities/:id | same fields, all optional |
-| DELETE | /catalog/activities/:id | soft delete (204); running assessments keep their snapshot |
 | POST | /catalog/import/preview | multipart `file` (CSV, XLSX, PDF; ≤ 10 MB) → `{ format, rows[{line, domainId, itemNo, ..., errors[], warnings[]}], headerErrors, summary }`. Saves nothing |
-| POST | /catalog/import/commit | `{ mode: replace|merge, rows }` (the reviewed rows) → `{ inserted, updated, removed }` |
-| GET | /catalog/export?format=xlsx|csv | the whole list in the import format |
-| GET | /catalog/template?format=xlsx|csv | empty file with the headers + one example row |
+| POST | /catalog/import/commit | `{ mode: replace|merge, rows }` (the reviewed rows) → `{ inserted, updated, removed }`; the new book is kept as a version |
+| GET | /catalog/versions | phase 8: kept books, newest first: `[{ id, kind, label, activities, isDefault, isCurrent, createdAt, createdByName }]`; the first one (`portage.csv`) is the default |
+| POST | /catalog/versions/default/restore | puts the default book back (409 `NO_DEFAULT_BOOK` if none was kept) |
+| POST | /catalog/versions/:id/restore | puts that version back; the replaced book is kept too |
 
-### Assessment (child's specialist, center admins, platform owner)
+Phase 8: activities are not added, edited or deleted one by one, and there is no export or empty template (the routes were removed). Assessments keep their frozen copy of each item, so a restore never changes them.
+
+### Assessment (child's specialist, center admins)
 | Method | Path | Notes |
 |---|---|---|
 | GET | /children/:id/assessments | newest first (cancelled ones hidden) |
@@ -117,12 +118,16 @@ Reading: platform owner, center admins, specialists (and the guest). Writing: pl
 | POST | /assessments/:id/finish | locks it (all domains stopped/completed) |
 | POST | /assessments/:id/cancel | 204 |
 | GET | /assessments/:id/errors | the "cannot do" activities grouped by domain (input for Feature 3) |
+| POST | /assessments/:id/domains/:domainId/skip-stage | phase 8: passes the open items of the age stage holding the next item, marked `skipped: true`; the order stays. → `{ skipped, justCompleted }` |
+| GET | /children/:id/progress | phase 8: `{ latestAssessmentId, latestAssessmentAt, domains: [{ domainId, nameAr, nameEn, passed, failed, acquired[], needsPractice[], home }] }` |
+
+Phase 8 reassessment: a new assessment copies the passes of the last finished one (`carried: true`, not asked again) and gives every item `prevResult` (`pass`, `fail` or `acquired`). Failed and acquired items are asked again in book order, so the two assessments can be compared item by item. Older assessments are never changed.
 
 ### Errors report and weekly plan (Feature 3)
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| GET | /assessments/:id/errors | owner, center admin, child's specialist | the "cannot do" activities grouped by domain: `{ total, mastered, domains: [{ domainId, nameAr, nameEn, items: [{ id, position, itemNo, ageLabel, textAr, textEn, mastered, masteredAt }] }] }`. `total` counts the activities still not mastered; a mastered one cannot go into a new plan |
-| POST | /assessments/:id/weekly-plans | owner, center admin, child's specialist | `{ itemIds: uuid[1..20], weekStart?: YYYY-MM-DD, notes? }` → the plan. The assessment must be finished. Archives the child's previous active plan |
+| GET | /assessments/:id/errors | center admin, child's specialist | the "cannot do" activities grouped by domain: `{ total, mastered, domains: [{ domainId, nameAr, nameEn, items: [{ id, position, itemNo, ageLabel, textAr, textEn, mastered, masteredAt, prevResult, explanation, suggested }] }] }` (`suggested` = in the last plan and still not acquired). `total` counts the activities still not mastered; a mastered one cannot go into a new plan |
+| POST | /assessments/:id/weekly-plans | center admin, child's specialist | `{ itemIds: uuid[1..20], weekStart?: YYYY-MM-DD, notes?, explanations?: { [itemId]: text } }` → the plan. Each item keeps an `explanation` for the family (the specialist's text, else the book's note). The assessment must be finished. Archives the child's previous active plan |
 | GET | /children/:id/weekly-plans | + the child account itself | newest first, with items grouped by domain |
 | GET | /weekly-plans/:id | + the child account itself | one plan |
 
@@ -132,7 +137,7 @@ Each plan item carries `homeStatus` (`done`, `not_done` or null), `homeMarkedAt`
 | Method | Path | Access | Notes |
 |---|---|---|---|
 | PUT | /weekly-plans/:id/items/:itemId/home | the child account (guardian) of that plan | `{ status: done \| not_done \| null }`. Active plan only, else 409 `PLAN_ARCHIVED` |
-| PUT | /weekly-plans/:id/items/:itemId/check | owner, center admin, child's specialist | `{ result: mastered \| not_yet \| null }`. `mastered` sets `masteredAt` on the assessment item (it leaves the errors and shows a check on the assessment); clearing it or `not_yet` removes a mastery only when this plan set it. Allowed on archived plans too |
+| PUT | /weekly-plans/:id/items/:itemId/check | center admin, child's specialist | `{ result: mastered \| not_yet \| null }`. `mastered` records the skill as acquired in `skill_acquisitions` (phase 8; the assessment record itself is never changed); clearing it or `not_yet` removes an acquisition only when this plan set it. The guardian's home mark never counts as acquisition. Allowed on archived plans too |
 
 Assessment items (`GET /assessments/:id/domains/:domainId/items`) carry `masteredAt`; each domain in `GET /assessments/:id` carries `mastered`, and `totals.mastered` sums them. The item's `result` stays `fail`, so the stop rule and the session's history do not change.
 
@@ -141,11 +146,11 @@ A child is assessed on entry and then every 8 weeks; between two assessments the
 
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| GET | /children/:id/cycle | owner, center admin, child's specialist, the child account | `{ ageMonths, minMonths, maxMonths, cycleWeeks, inProgressId, lock: { canStart, code?, dueOn?, daysLeft?, canOverride } \| null (child), current: { assessmentId, cycleNo, week, weeks, startedOn, dueOn, daysLeft, status: running\|due\|overdue, sessions[], done, missed, cancelled, attendance, next } \| null, history: [{ assessmentId, cycleNo, completedAt, early, passed, failed, mastered, domains[] }] }`. Session notes are hidden from the child account |
+| GET | /children/:id/cycle | center admin, child's specialist, the child account | `{ ageMonths, minMonths, maxMonths, cycleWeeks, inProgressId, lock: { canStart, code?, dueOn?, daysLeft?, canOverride } \| null (child), current: { assessmentId, cycleNo, week, weeks, startedOn, dueOn, daysLeft, status: running\|due\|overdue, sessions[], done, missed, cancelled, attendance, next } \| null, history: [{ assessmentId, cycleNo, completedAt, early, passed, failed, mastered, domains[] }] }`. Session notes are hidden from the child account |
 | GET | /sessions?from=&to=&specialistId=&centerId= | owner, center admin, specialist | sessions between two days (at most 62 days; default today-1 to +14); a specialist sees their own children |
-| PATCH | /sessions/:id | owner, center admin, child's specialist | `{ status?: scheduled\|done\|missed\|cancelled, scheduledAt?, shiftFollowing?, notes?, durationMin? }`; `shiftFollowing` moves the later sessions still scheduled by the same amount |
-| POST | /assessments/:id/sessions | owner, center admin, child's specialist | `{ firstAt? }` creates the cycle's sessions for an assessment finished before Feature 5 (409 `SESSIONS_EXIST`) |
-| GET | /dashboard?specialistId=&centerId= | owner, center admin, specialist | `{ layout, kpis: { children, inCycle, firstAssessmentNeeded, inProgress, due, overdue, sessionsToday, sessionsWeek, toRecord, attendance, homeRate, toRetest, mastered30 }, today[], week[], due[], retest[], attention[], sessionsTrend[8], masteredTrend[8], domains[] }` |
+| PATCH | /sessions/:id | center admin, child's specialist | `{ status?: scheduled\|done\|missed\|cancelled, scheduledAt?, shiftFollowing?, notes?, durationMin? }`; `shiftFollowing` moves the later sessions still scheduled by the same amount |
+| POST | /assessments/:id/sessions | center admin, child's specialist | `{ firstAt? }` creates the cycle's sessions for an assessment finished before Feature 5 (409 `SESSIONS_EXIST`) |
+| GET | /dashboard | center admin, specialist | `{ layout, kpis: { children, inCycle, firstAssessmentNeeded, inProgress, due, overdue, sessionsToday, sessionsWeek, toRecord, attendance, homeRate, toRetest, mastered30 }, today[], week[], due[], retest[], attention[], sessionsTrend[8], masteredTrend[8], domains[] }`. Phase 8: always the caller's own children (admins included), plus `children: [{ id, fullName, ageMonths, hasPhoto, photoVersion, assessmentStatus: none\|in_progress\|running\|due\|overdue, openAssessmentId, lastAssessmentAt, nextAssessmentOn, training: { planId, total, homeDone, toCheck } \| null }]` for the child cards |
 | PUT | /dashboard/layout | owner, center admin, specialist | `{ order: card[], hidden: card[] }` (cards: kpis, today, week, due, retest, attention, sessionsTrend, masteredTrend, domains); unknown keys are dropped |
 
 ### Notifications and activity log (phase 6, from CS Gawda and the ERP)
@@ -163,7 +168,7 @@ Notifications are written in the same transaction as the event and merged while 
 | GET | /notifications?unread=true | every signed-in account | `{ unread, items: [{ id, kind, entity, entityId, childId, data, count, createdAt, updatedAt, read }] }`, 60 newest |
 | POST | /notifications/read | every signed-in account | `{ ids?: uuid[] }`; omit `ids` to mark all as read |
 | GET | /activity-log?actorId=&action=&from=&to=&before=&centerId= | center admins (their center), platform owner | 50 newest per page, `{ items: [{ id, at, action, entity, entityId, actorId, actorName, actorRole, meta, ip }], next }`; `action` is a prefix (`assessment.`); the hidden backup admin and the platform owner are left out of a center's view |
-| GET | /children/:id/history?before= | owner, center admin, child's specialist | everything recorded about the child (account, assessments, plans, sessions), sign-ins excluded |
+| GET | /children/:id/history?before= | center admin, child's specialist | everything recorded about the child (account, assessments, plans, sessions), sign-ins excluded |
 
 ### Development team (phase 7, from CS Gawda's developers page)
 Platform-wide and public (the sign-in page links to it). Card colours are theme token names (`teal`, `sea`, `sun`, `sage`, `sand`), never raw colours. Link types: whatsapp, phone, email, linkedin, github, facebook, website.
