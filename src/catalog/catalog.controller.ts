@@ -1,16 +1,15 @@
 import {
-  Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Res, UploadedFile, UseInterceptors,
+  Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Response } from 'express';
 import { ClientIp, CurrentUser, Roles } from '../common/auth/decorators';
 import type { AuthUser } from '../common/auth/auth-user';
 import { CatalogService, IMPORT_MAX_BYTES } from './catalog.service';
-import { ActivityDto, ImportCommitDto, ListActivitiesQuery, UpdateActivityDto, UpdateDomainDto } from './catalog.dto';
+import { ImportCommitDto, ListActivitiesQuery, UpdateDomainDto } from './catalog.dto';
 
 const Uuid = new ParseUUIDPipe();
 
-/** Portage activities: everyone on staff (and guests) reads; the platform owner manages. */
+/** Portage activities: everyone on staff (and guests) reads; the platform owner imports, restores and rolls back the book. */
 @Controller('catalog')
 @Roles('platform_owner', 'center_admin', 'specialist')
 export class CatalogController {
@@ -32,25 +31,6 @@ export class CatalogController {
     return this.catalog.list(q);
   }
 
-  @Post('activities')
-  @Roles('platform_owner')
-  create(@CurrentUser() u: AuthUser, @Body() dto: ActivityDto, @ClientIp() ip?: string) {
-    return this.catalog.create(u, dto, ip);
-  }
-
-  @Patch('activities/:id')
-  @Roles('platform_owner')
-  update(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string, @Body() dto: UpdateActivityDto, @ClientIp() ip?: string) {
-    return this.catalog.update(u, id, dto, ip);
-  }
-
-  @Delete('activities/:id')
-  @Roles('platform_owner')
-  @HttpCode(204)
-  async remove(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string, @ClientIp() ip?: string): Promise<void> {
-    await this.catalog.remove(u, id, ip);
-  }
-
   /** Upload Excel (.xlsx), CSV or PDF → rows to review. Nothing is saved yet. */
   @Post('import/preview')
   @Roles('platform_owner')
@@ -67,22 +47,26 @@ export class CatalogController {
     return this.catalog.commit(u, dto, ip);
   }
 
-  @Get('export')
-  async export(@Query('format') format: string | undefined, @Res() res: Response): Promise<void> {
-    const file = await this.catalog.exportFile(format === 'xlsx' ? 'xlsx' : 'csv');
-    send(res, file);
+  /** Phase 8: the kept versions of the book (each import or restore), newest first. */
+  @Get('versions')
+  @Roles('platform_owner')
+  versions() {
+    return this.catalog.versions();
   }
 
-  @Get('template')
-  async template(@Query('format') format: string | undefined, @Res() res: Response): Promise<void> {
-    const file = await this.catalog.exportFile(format === 'xlsx' ? 'xlsx' : 'csv', true);
-    send(res, file);
+  /** Puts the default book (the first portage.csv import) back. */
+  @Post('versions/default/restore')
+  @Roles('platform_owner')
+  @HttpCode(200)
+  restoreDefault(@CurrentUser() u: AuthUser, @ClientIp() ip?: string) {
+    return this.catalog.restore(u, 'default', ip);
   }
-}
 
-function send(res: Response, file: { data: Buffer; type: string; name: string }): void {
-  res.setHeader('Content-Type', file.type);
-  res.setHeader('Content-Disposition', `attachment; filename="${file.name}"`);
-  res.setHeader('Cache-Control', 'no-store');
-  res.send(file.data);
+  /** Puts an earlier version back (roll back an update). */
+  @Post('versions/:id/restore')
+  @Roles('platform_owner')
+  @HttpCode(200)
+  restore(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string, @ClientIp() ip?: string) {
+    return this.catalog.restore(u, id, ip);
+  }
 }

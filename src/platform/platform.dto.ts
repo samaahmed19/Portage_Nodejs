@@ -28,13 +28,6 @@ export class ListAccountsQuery {
   @IsOptional() @IsString() @MaxLength(100) q?: string;
 }
 
-export class MoveAccountDto {
-  /** Target center. */
-  @IsUUID() centerId: string;
-  /** For a child: the specialist in the target center who will follow it. */
-  @IsOptional() @IsUUID() specialistId?: string;
-}
-
 export class SetStatusDto {
   @IsIn(['active', 'disabled']) status: 'active' | 'disabled';
 }

@@ -51,6 +51,7 @@ interface PlanItemRow {
   checked_at: Date | null;
   checked_by_name: string | null;
   mastered_at: Date | null;
+  explanation: string | null;
 }
 
 const PLAN_SELECT = `
@@ -85,10 +86,11 @@ export class WeeklyPlansService {
     if (plans.length === 0) return [];
     const items = await this.db.many<PlanItemRow>(
       `SELECT i.plan_id, i.id, i.assessment_item_id, i.domain_id, d.name_ar, d.name_en, i.position, i.item_no, i.age_label, i.text_ar, i.text_en,
-              i.home_status, i.home_marked_at, i.check_result, i.checked_at, cu.display_name AS checked_by_name, ai.mastered_at
+              i.home_status, i.home_marked_at, i.check_result, i.checked_at, cu.display_name AS checked_by_name,
+              sa.acquired_at AS mastered_at, i.explanation
          FROM weekly_plan_items i
          JOIN portage_domains d ON d.id = i.domain_id
-         JOIN assessment_items ai ON ai.id = i.assessment_item_id
+         LEFT JOIN skill_acquisitions sa ON sa.assessment_item_id = i.assessment_item_id
          LEFT JOIN users cu ON cu.id = i.checked_by
         WHERE i.plan_id = ANY($1::uuid[])
         ORDER BY i.plan_id, i.position`,
@@ -108,6 +110,8 @@ export class WeeklyPlansService {
           ageLabel: it.age_label,
           textAr: it.text_ar,
           textEn: it.text_en,
+          // Phase 8: what the family should do, in plain words (from the book's notes or the specialist).
+          explanation: it.explanation,
           // Feature 4: the guardian's mark during the week and the specialist's re-test.
           homeStatus: it.home_status,
           homeMarkedAt: it.home_marked_at,
@@ -150,11 +154,16 @@ export class WeeklyPlansService {
         throw notFound('Assessment');
       });
       if (a.status !== 'completed') throw new AppError(409, 'ASSESSMENT_NOT_READY', 'Finish the assessment before making a plan');
-      const failed = await this.db.many<{ id: string; domain_id: string; sort_order: number; position: number; item_no: number; age_label: string | null; text_ar: string; text_en: string | null }>(
-        `SELECT i.id, i.domain_id, ad.sort_order, i.position, i.item_no, i.age_label, i.text_ar, i.text_en
+      const failed = await this.db.many<{
+        id: string; domain_id: string; sort_order: number; position: number; item_no: number; age_label: string | null;
+        text_ar: string; text_en: string | null; notes: string | null;
+      }>(
+        `SELECT i.id, i.domain_id, ad.sort_order, i.position, i.item_no, i.age_label, i.text_ar, i.text_en, pa.notes
            FROM assessment_items i
            JOIN assessment_domains ad ON ad.assessment_id = i.assessment_id AND ad.domain_id = i.domain_id
-          WHERE i.assessment_id = $1 AND i.result = 'fail' AND i.mastered_at IS NULL`,
+           LEFT JOIN portage_activities pa ON pa.id = i.activity_id
+          WHERE i.assessment_id = $1 AND i.result = 'fail'
+            AND NOT EXISTS (SELECT 1 FROM skill_acquisitions sa WHERE sa.assessment_item_id = i.id)`,
         [assessmentId],
         tx,
       );
@@ -184,10 +193,12 @@ export class WeeklyPlansService {
       let pos = 0;
       for (const it of check.items) {
         const f = byId.get(it.id)!;
+        // Phase 8: every activity sent to the family carries an explanation: the specialist's words, or the book's notes.
+        const explanation = (dto.explanations?.[f.id] ?? '').trim() || f.notes?.trim() || null;
         await this.db.exec(
-          `INSERT INTO weekly_plan_items (id, plan_id, assessment_item_id, domain_id, position, item_no, age_label, text_ar, text_en)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-          [uuidv7(), planId, f.id, f.domain_id, ++pos, f.item_no, f.age_label, f.text_ar, f.text_en],
+          `INSERT INTO weekly_plan_items (id, plan_id, assessment_item_id, domain_id, position, item_no, age_label, text_ar, text_en, explanation)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+          [uuidv7(), planId, f.id, f.domain_id, ++pos, f.item_no, f.age_label, f.text_ar, f.text_en, explanation?.slice(0, 1000) ?? null],
           tx,
         );
       }
@@ -212,11 +223,11 @@ export class WeeklyPlansService {
       tx,
     );
     if (!p) throw notFound('Plan');
-    const it = await this.db.one<{ id: string; assessment_item_id: string; mastered_plan_id: string | null }>(
-      `SELECT i.id, i.assessment_item_id, ai.mastered_plan_id
-         FROM weekly_plan_items i JOIN assessment_items ai ON ai.id = i.assessment_item_id
+    const it = await this.db.one<{ id: string; assessment_item_id: string; domain_id: string; item_no: number; acquired: boolean; mastered_plan_id: string | null }>(
+      `SELECT i.id, i.assessment_item_id, i.domain_id, i.item_no, (sa.assessment_item_id IS NOT NULL) AS acquired, sa.plan_id AS mastered_plan_id
+         FROM weekly_plan_items i LEFT JOIN skill_acquisitions sa ON sa.assessment_item_id = i.assessment_item_id
         WHERE i.plan_id = $1 AND i.id = $2
-          FOR UPDATE OF i, ai`,
+          FOR UPDATE OF i`,
       [planId, itemId],
       tx,
     );
@@ -261,9 +272,10 @@ export class WeeklyPlansService {
   }
 
   /**
-   * Feature 4, the next session: the specialist re-tests an activity of the plan. "mastered" moves the
-   * activity out of the errors list (the assessment item gains mastered_at and shows a check); "not_yet"
-   * leaves it as an error. Works on active and archived plans, since the re-test may come after a new plan.
+   * Feature 4, the next session: the specialist re-tests an activity of the plan. "mastered" (acquired) moves the
+   * activity out of the errors list; "not_yet" leaves it as an error. Phase 8: this updates the follow-up only
+   * (the plan item and skill_acquisitions), never the assessment record, which changes only through a new
+   * assessment. Works on active and archived plans, since the re-test may come after a new plan.
    */
   async check(actor: AuthUser, planId: string, itemId: string, value: unknown, ip?: string) {
     const result = parseCheckResult(value);
@@ -281,19 +293,16 @@ export class WeeklyPlansService {
         [it.id, result, result === null ? null : actor.id],
         tx,
       );
-      const change = masteryChange(result, { masteredPlanId: it.mastered_plan_id }, p.id);
+      const change = masteryChange(result, { masteredPlanId: it.acquired ? (it.mastered_plan_id ?? 'other') : null }, p.id);
       if (change === 'set') {
         await this.db.exec(
-          'UPDATE assessment_items SET mastered_at = now(), mastered_by = $2, mastered_plan_id = $3 WHERE id = $1',
-          [it.assessment_item_id, actor.id, p.id],
+          `INSERT INTO skill_acquisitions (assessment_item_id, center_id, child_id, domain_id, item_no, plan_id, acquired_by)
+           VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (assessment_item_id) DO NOTHING`,
+          [it.assessment_item_id, p.center_id, p.child_id, it.domain_id, it.item_no, p.id, actor.id],
           tx,
         );
       } else if (change === 'clear') {
-        await this.db.exec(
-          'UPDATE assessment_items SET mastered_at = NULL, mastered_by = NULL, mastered_plan_id = NULL WHERE id = $1',
-          [it.assessment_item_id],
-          tx,
-        );
+        await this.db.exec('DELETE FROM skill_acquisitions WHERE assessment_item_id = $1 AND plan_id = $2', [it.assessment_item_id, p.id], tx);
       }
       await this.audit.log(
         {

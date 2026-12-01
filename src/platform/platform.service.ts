@@ -8,7 +8,7 @@ import { AuthUser, Role } from '../common/auth/auth-user';
 import { uuidv7 } from '../common/text/ids';
 import { generatePassword } from '../common/text/username';
 import {
-  CreateCenterDto, ListAccountsQuery, MoveAccountDto, PlatformResetPasswordDto, SetStatusDto, UpdateCenterDto,
+  CreateCenterDto, ListAccountsQuery, PlatformResetPasswordDto, SetStatusDto, UpdateCenterDto,
 } from './platform.dto';
 
 /** Platform owner console: centers, every account on the platform, hidden backup admins. */
@@ -37,6 +37,45 @@ export class PlatformService {
       id: r.id, name: r.name, code: r.code, status: r.status, phone: r.phone, address: r.address, createdAt: r.created_at,
       staffCount: r.staff_count, childrenCount: r.children_count, mainAdminUsername: r.main_admin,
     }));
+  }
+
+  /**
+   * Phase 8: the owner's dashboard. Operational numbers only (centers, accounts, sign-ins): no child names,
+   * no assessments, no plans, so the owner's home never opens clinical records.
+   */
+  async overview() {
+    const t = await this.db.one<{
+      centers: number; centers_active: number; admins: number; specialists: number; children: number;
+      disabled: number; never_signed_in: number; active_30d: number;
+    }>(
+      `SELECT (SELECT count(*)::int FROM centers WHERE deleted_at IS NULL) AS centers,
+              (SELECT count(*)::int FROM centers WHERE deleted_at IS NULL AND status = 'active') AS centers_active,
+              count(*) FILTER (WHERE u.role = 'center_admin')::int AS admins,
+              count(*) FILTER (WHERE u.role = 'specialist')::int AS specialists,
+              count(*) FILTER (WHERE u.role = 'child')::int AS children,
+              count(*) FILTER (WHERE u.status <> 'active')::int AS disabled,
+              count(*) FILTER (WHERE u.last_login_at IS NULL)::int AS never_signed_in,
+              count(*) FILTER (WHERE u.last_login_at >= now() - interval '30 days')::int AS active_30d
+         FROM users u
+        WHERE u.deleted_at IS NULL AND NOT u.is_hidden AND u.role <> 'platform_owner' AND NOT u.is_guest`,
+    );
+    const centers = await this.listCenters();
+    const activity = await this.db.many<{ center_id: string; active_30d: number; last_login: Date | null }>(
+      `SELECT u.center_id, count(*) FILTER (WHERE u.last_login_at >= now() - interval '30 days')::int AS active_30d,
+              max(u.last_login_at) AS last_login
+         FROM users u WHERE u.deleted_at IS NULL AND NOT u.is_hidden AND u.center_id IS NOT NULL GROUP BY u.center_id`,
+    );
+    const byCenter = new Map(activity.map((a) => [a.center_id, a]));
+    return {
+      totals: {
+        centers: t?.centers ?? 0, centersActive: t?.centers_active ?? 0, admins: t?.admins ?? 0, specialists: t?.specialists ?? 0,
+        children: t?.children ?? 0, disabledAccounts: t?.disabled ?? 0, neverSignedIn: t?.never_signed_in ?? 0, active30d: t?.active_30d ?? 0,
+      },
+      centers: centers.map((c) => ({
+        id: c.id, name: c.name, code: c.code, status: c.status, staffCount: c.staffCount, childrenCount: c.childrenCount,
+        active30d: byCenter.get(c.id)?.active_30d ?? 0, lastSignInAt: byCenter.get(c.id)?.last_login ?? null,
+      })),
+    };
   }
 
   /**
@@ -136,64 +175,6 @@ export class PlatformService {
       isMainAdmin: r.is_main_admin, isHidden: r.is_hidden, status: r.status,
       center: r.center_id ? { id: r.center_id, name: r.center_name } : null, lastLoginAt: r.last_login_at,
     }));
-  }
-
-  /**
-   * Moves an account to another center. A child moves together with a specialist of the target
-   * center; a specialist can move only when no children are assigned to them.
-   */
-  async moveAccount(actor: AuthUser, id: string, dto: MoveAccountDto, ip?: string) {
-    await this.db.tx(async (tx) => {
-      const u = await this.db.one<{ role: Role; center_id: string | null; is_main_admin: boolean }>(
-        'SELECT role, center_id, is_main_admin FROM users WHERE id = $1 AND deleted_at IS NULL FOR UPDATE',
-        [id],
-        tx,
-      );
-      if (!u || u.role === 'platform_owner') throw notFound('Account');
-      if (u.is_main_admin) throw new AppError(403, 'MAIN_ADMIN_PROTECTED', 'The main admin cannot be moved');
-      const center = await this.db.one('SELECT 1 FROM centers WHERE id = $1 AND deleted_at IS NULL', [dto.centerId], tx);
-      if (!center) throw notFound('Center');
-
-      if (u.role === 'child') {
-        if (!dto.specialistId) throw badRequest('INVALID_SPECIALIST', 'Choose a specialist', { specialistId: 'required' });
-        const sp = await this.db.one(
-          `SELECT 1 FROM users WHERE id = $1 AND center_id = $2 AND role IN ('specialist','center_admin') AND NOT is_hidden
-             AND status = 'active' AND deleted_at IS NULL`,
-          [dto.specialistId, dto.centerId],
-          tx,
-        );
-        if (!sp) throw badRequest('INVALID_SPECIALIST', 'Choose a specialist from the target center', { specialistId: 'invalid' });
-        // Tenant-scoped composite keys: detach the child row, move the account, re-attach.
-        const child = await this.db.one<Record<string, unknown>>(
-          `SELECT full_name, name_en, birth_date::text AS birth_date, age_months_at_entry, gender, guardian_name,
-                  guardian_relation, address, notes, profile_completed_at, created_at
-             FROM children WHERE user_id = $1`,
-          [id],
-          tx,
-        );
-        await this.db.exec('DELETE FROM children WHERE user_id = $1', [id], tx);
-        await this.db.exec('UPDATE users SET center_id = $2, updated_at = now() WHERE id = $1', [id, dto.centerId], tx);
-        await this.db.exec(
-          `INSERT INTO children (user_id, center_id, specialist_id, full_name, name_en, birth_date, age_months_at_entry, gender,
-                                 guardian_name, guardian_relation, address, notes, profile_completed_at, created_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-          [id, dto.centerId, dto.specialistId, child!.full_name, child!.name_en, child!.birth_date ?? null, child!.age_months_at_entry,
-            child!.gender, child!.guardian_name, child!.guardian_relation, child!.address, child!.notes,
-            child!.profile_completed_at, child!.created_at],
-          tx,
-        );
-      } else {
-        const busy = await this.db.one('SELECT 1 FROM children WHERE specialist_id = $1 LIMIT 1', [id], tx);
-        if (busy) throw new AppError(409, 'SPECIALIST_HAS_CHILDREN', 'Move this specialist\'s children first');
-        await this.db.exec('UPDATE users SET center_id = $2, is_admin = (role = \'center_admin\'), updated_at = now() WHERE id = $1',
-          [id, dto.centerId], tx);
-      }
-      await this.db.exec('UPDATE user_contacts SET center_id = $2 WHERE user_id = $1', [id, dto.centerId], tx);
-      await this.sessions.revokeAll(id, 'moved_center', undefined, tx);
-      await this.audit.log({ centerId: dto.centerId, actorId: actor.id, action: 'account.moved', entity: 'user', entityId: id,
-        meta: { from: u.center_id, to: dto.centerId, specialistId: dto.specialistId ?? null }, ip }, tx);
-    });
-    return { ok: true };
   }
 
   async setStatus(actor: AuthUser, id: string, dto: SetStatusDto, ip?: string) {

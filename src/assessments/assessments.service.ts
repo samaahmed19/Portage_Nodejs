@@ -8,7 +8,7 @@ import { AuthUser, ChildRef, canManageChild, canSeeChild, isCenterAdmin, isPlatf
 import { StartCheck, checkStart } from '../common/portage/cycle-rules';
 import { generateCycleSessions } from '../cycles/session-schedule';
 import { uuidv7 } from '../common/text/ids';
-import { Result, checkAnswer, evaluateDomain, includedByAge } from '../common/portage/assessment-rules';
+import { Result, checkAnswer, evaluateDomain, includedByAge, stageRange } from '../common/portage/assessment-rules';
 
 interface AssessmentRow {
   id: string;
@@ -51,7 +51,11 @@ interface ItemRow {
   text_en: string | null;
   result: Result;
   answered_at: Date | null;
+  /** Phase 8: acquired in training (skill_acquisitions), never written on the assessment row. */
   mastered_at: Date | null;
+  skipped: boolean;
+  carried_from: string | null;
+  prev_result: 'pass' | 'fail' | 'acquired' | null;
 }
 
 /**
@@ -96,8 +100,8 @@ export class AssessmentsService {
     return this.db.many<DomainRow>(
       `SELECT ad.domain_id, d.name_ar, d.name_en, ad.sort_order, ad.status, ad.total_items, ad.passed, ad.failed,
               ad.consecutive_fails, ad.stopped_at_position, ad.finished_at,
-              (SELECT count(*)::int FROM assessment_items i
-                WHERE i.assessment_id = ad.assessment_id AND i.domain_id = ad.domain_id AND i.mastered_at IS NOT NULL) AS mastered
+              (SELECT count(*)::int FROM assessment_items i JOIN skill_acquisitions sa ON sa.assessment_item_id = i.id
+                WHERE i.assessment_id = ad.assessment_id AND i.domain_id = ad.domain_id) AS mastered
          FROM assessment_domains ad JOIN portage_domains d ON d.id = ad.domain_id
         WHERE ad.assessment_id = $1 ORDER BY ad.sort_order, ad.domain_id`,
       [assessmentId],
@@ -196,8 +200,13 @@ export class AssessmentsService {
       textEn: r.text_en,
       result: r.result,
       answeredAt: r.answered_at,
-      // Feature 4: failed here, later confirmed as mastered by the specialist after the weekly plan.
+      // Feature 4: failed here, later confirmed as acquired by the specialist in the follow-up.
       masteredAt: r.mastered_at,
+      // Phase 8: recorded as a pass by the specialist's judgment (age stage skipped).
+      skipped: r.skipped,
+      // Phase 8: a pass brought over from the previous assessment, and the earlier result for the comparison.
+      carried: r.carried_from !== null,
+      prevResult: r.prev_result,
       // What the screen may do with this row.
       isNext: ev.nextIndex === i,
       locked: a.status !== 'in_progress' || (ev.stoppedAt !== null && i > ev.stoppedAt) || (ev.nextIndex !== null && i > ev.nextIndex) || (ev.nextIndex === null && r.result === null),
@@ -206,8 +215,10 @@ export class AssessmentsService {
 
   private itemRows(assessmentId: string, domainId: string, db: Queryable = this.db.pool): Promise<ItemRow[]> {
     return this.db.many<ItemRow>(
-      `SELECT id, domain_id, position, item_no, age_label, age_from_months, age_to_months, text_ar, text_en, result, answered_at, mastered_at
-         FROM assessment_items WHERE assessment_id = $1 AND domain_id = $2 ORDER BY position`,
+      `SELECT i.id, i.domain_id, i.position, i.item_no, i.age_label, i.age_from_months, i.age_to_months, i.text_ar, i.text_en,
+              i.result, i.answered_at, sa.acquired_at AS mastered_at, i.skipped, i.carried_from, i.prev_result
+         FROM assessment_items i LEFT JOIN skill_acquisitions sa ON sa.assessment_item_id = i.id
+        WHERE i.assessment_id = $1 AND i.domain_id = $2 ORDER BY i.position`,
       [assessmentId, domainId],
       db,
     );
@@ -309,6 +320,20 @@ export class AssessmentsService {
       tx,
     );
     const included = activities.filter((a) => includedByAge(a.age_from_months, age, maxAge));
+    // Phase 8, reassessment: the previous finished assessment of this child, matched by domain and number.
+    // Its passes are carried over (not re-asked); its failures come back in order to be re-tested;
+    // every item keeps the earlier result (pass / fail / fail then acquired in training) for the comparison.
+    const prev = await this.db.many<{ assessment_id: string; domain_id: string; item_no: number; result: Result; acquired: boolean }>(
+      `SELECT i.assessment_id, i.domain_id, i.item_no, i.result, (sa.assessment_item_id IS NOT NULL) AS acquired
+         FROM assessment_items i
+         LEFT JOIN skill_acquisitions sa ON sa.assessment_item_id = i.id
+        WHERE i.assessment_id = (SELECT id FROM assessments WHERE child_id = $1 AND status = 'completed'
+                                  ORDER BY completed_at DESC LIMIT 1)
+          AND i.result IS NOT NULL`,
+      [ref.userId],
+      tx,
+    );
+    const prevBy = new Map(prev.map((p) => [`${p.domain_id}:${p.item_no}`, p]));
     if (!included.some((a) => domains.some((d) => d.id === a.domain_id))) {
       throw new AppError(400, 'CATALOG_EMPTY', 'No activities match this child yet: import the Portage activities first');
     }
@@ -328,14 +353,19 @@ export class AssessmentsService {
       );
       for (let i = 0; i < list.length; i++) {
         const a = list[i];
+        const p = prevBy.get(`${d.id}:${a.item_no}`);
+        const carried = p?.result === 'pass';
         await this.db.exec(
           `INSERT INTO assessment_items (id, assessment_id, domain_id, position, activity_id, item_no, age_label,
-                                         age_from_months, age_to_months, text_ar, text_en)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-          [uuidv7(), id, d.id, i + 1, a.id, a.item_no, a.age_label, a.age_from_months, a.age_to_months, a.text_ar, a.text_en],
+                                         age_from_months, age_to_months, text_ar, text_en, result, answered_at, carried_from, prev_result)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+          [uuidv7(), id, d.id, i + 1, a.id, a.item_no, a.age_label, a.age_from_months, a.age_to_months, a.text_ar, a.text_en,
+            carried ? 'pass' : null, carried ? new Date() : null, carried ? p!.assessment_id : null,
+            p ? (p.result === 'pass' ? 'pass' : p.acquired ? 'acquired' : 'fail') : null],
           tx,
         );
       }
+      if (list.length) await this.reevaluate(id, d.id, stopAfter, tx);
     }
   }
 
@@ -363,29 +393,15 @@ export class AssessmentsService {
       if (check === 'after_stop') throw new AppError(409, 'DOMAIN_STOPPED', 'This domain stopped after consecutive failures');
       if (check !== 'ok') throw new AppError(409, 'ANSWER_OUT_OF_ORDER', 'Answer the activities in order (or undo the last one)');
 
+      // A specialist's own answer replaces a carried or skipped one (it is no longer either).
       await this.db.exec(
-        'UPDATE assessment_items SET result = $2, answered_at = CASE WHEN $2::text IS NULL THEN NULL ELSE now() END, answered_by = $3 WHERE id = $1',
+        `UPDATE assessment_items SET result = $2, answered_at = CASE WHEN $2::text IS NULL THEN NULL ELSE now() END, answered_by = $3,
+                skipped = false, carried_from = NULL
+          WHERE id = $1`,
         [itemId, value, value === null ? null : actor.id],
         tx,
       );
-      const results = rows.map((r, i) => (i === index ? value : r.result));
-      const ev = evaluateDomain(results, a.stop_after_fails);
-      // Once the domain stops, the activities after the stop point are "not assessed".
-      if (ev.stoppedAt !== null) {
-        await this.db.exec(
-          `UPDATE assessment_items SET result = NULL, answered_at = NULL, answered_by = NULL
-            WHERE assessment_id = $1 AND domain_id = $2 AND position > $3 AND result IS NOT NULL`,
-          [id, item.domain_id, ev.stoppedAt + 1],
-          tx,
-        );
-      }
-      await this.db.exec(
-        `UPDATE assessment_domains SET status = $3, passed = $4, failed = $5, consecutive_fails = $6, stopped_at_position = $7,
-                finished_at = CASE WHEN $3 IN ('stopped', 'completed') THEN COALESCE(finished_at, now()) ELSE NULL END
-          WHERE assessment_id = $1 AND domain_id = $2`,
-        [id, item.domain_id, ev.status, ev.passed, ev.failed, ev.consecutiveFails, ev.stoppedAt === null ? null : ev.stoppedAt + 1],
-        tx,
-      );
+      const ev = await this.reevaluate(id, item.domain_id, a.stop_after_fails, tx);
       await this.db.exec('UPDATE assessments SET updated_at = now() WHERE id = $1', [id], tx);
       if (ev.status === 'stopped' && before.status !== 'stopped') {
         await this.audit.log({ centerId: ref.centerId, actorId: actor.id, action: 'assessment.domain_stopped', entity: 'assessment', entityId: id,
@@ -395,6 +411,69 @@ export class AssessmentsService {
     });
     const a = await this.loadAssessment(id);
     const domains = await this.domainRows(id);
+    const d = domains.find((x) => x.domain_id === out.domainId)!;
+    return {
+      ...out,
+      domain: this.domainView(d, a.stop_after_fails),
+      readyToFinish: domains.every((x) => x.status === 'stopped' || x.status === 'completed'),
+    };
+  }
+
+  /**
+   * Re-reads a domain, applies the stop rule and saves the domain's counters. Once the domain stops,
+   * the activities after the stop point are "not assessed" (cleared, flags too).
+   */
+  private async reevaluate(assessmentId: string, domainId: string, stopAfter: number, tx: Queryable) {
+    const rows = await this.itemRows(assessmentId, domainId, tx);
+    const ev = evaluateDomain(rows.map((r) => r.result), stopAfter);
+    if (ev.stoppedAt !== null) {
+      await this.db.exec(
+        `UPDATE assessment_items SET result = NULL, answered_at = NULL, answered_by = NULL, skipped = false, carried_from = NULL
+          WHERE assessment_id = $1 AND domain_id = $2 AND position > $3 AND result IS NOT NULL`,
+        [assessmentId, domainId, ev.stoppedAt + 1],
+        tx,
+      );
+    }
+    await this.db.exec(
+      `UPDATE assessment_domains SET status = $3, passed = $4, failed = $5, consecutive_fails = $6, stopped_at_position = $7,
+              finished_at = CASE WHEN $3 IN ('stopped', 'completed') THEN COALESCE(finished_at, now()) ELSE NULL END
+        WHERE assessment_id = $1 AND domain_id = $2`,
+      [assessmentId, domainId, ev.status, ev.passed, ev.failed, ev.consecutiveFails, ev.stoppedAt === null ? null : ev.stoppedAt + 1],
+      tx,
+    );
+    return ev;
+  }
+
+  /**
+   * Phase 8: the specialist judges the child already succeeds at the age stage of the next activity in this
+   * domain. The activities of that stage still unanswered, from the next one on, are recorded as passes
+   * flagged "skipped" (the order of the guide is kept: only the stage being tested can be skipped).
+   */
+  async skipStage(actor: AuthUser, id: string, domainId: string, ip?: string) {
+    const out = await this.db.tx(async (tx) => {
+      const a = await this.loadAssessment(id, tx, true);
+      const ref = await this.access(actor, a, 'manage');
+      if (a.status !== 'in_progress') throw new AppError(409, 'ASSESSMENT_LOCKED', 'This assessment is closed');
+      const rows = await this.itemRows(id, domainId, tx);
+      if (!rows.length) throw notFound('Domain');
+      const ev = evaluateDomain(rows.map((r) => r.result), a.stop_after_fails);
+      if (ev.nextIndex === null) throw new AppError(409, 'DOMAIN_STOPPED', 'This domain is finished');
+      const stage = stageRange(rows.map((r) => ({ ageLabel: r.age_label, ageFromMonths: r.age_from_months, result: r.result })), ev.nextIndex);
+      const ids = rows.slice(stage.from, stage.to + 1).filter((r) => r.result === null).map((r) => r.id);
+      await this.db.exec(
+        `UPDATE assessment_items SET result = 'pass', answered_at = now(), answered_by = $2, skipped = true, carried_from = NULL
+          WHERE id = ANY($1::uuid[])`,
+        [ids, actor.id],
+        tx,
+      );
+      const after = await this.reevaluate(id, domainId, a.stop_after_fails, tx);
+      await this.db.exec('UPDATE assessments SET updated_at = now() WHERE id = $1', [id], tx);
+      await this.audit.log({ centerId: ref.centerId, actorId: actor.id, action: 'assessment.stage_skipped', entity: 'assessment', entityId: id,
+        meta: { domainId, ageLabel: rows[stage.from].age_label, items: ids.length }, ip }, tx);
+      return { domainId, skipped: ids.length, justCompleted: after.status === 'completed' };
+    });
+    const domains = await this.domainRows(id);
+    const a = await this.loadAssessment(id);
     const d = domains.find((x) => x.domain_id === out.domainId)!;
     return {
       ...out,
@@ -443,15 +522,22 @@ export class AssessmentsService {
   async errors(actor: AuthUser, id: string) {
     const a = await this.loadAssessment(id);
     await this.access(actor, a, 'see');
-    const rows = await this.db.many<ItemRow & { name_ar: string; name_en: string; sort_order: number }>(
+    const rows = await this.db.many<ItemRow & { name_ar: string; name_en: string; sort_order: number; notes: string | null; in_last_plan: boolean }>(
       `SELECT i.id, i.domain_id, i.position, i.item_no, i.age_label, i.age_from_months, i.age_to_months, i.text_ar, i.text_en,
-              i.result, i.answered_at, i.mastered_at, d.name_ar, d.name_en, ad.sort_order
+              i.result, i.answered_at, sa.acquired_at AS mastered_at, i.skipped, i.carried_from, i.prev_result,
+              d.name_ar, d.name_en, ad.sort_order, pa.notes,
+              -- Phase 8: in the child's latest plan and not acquired yet: suggested again for the next plan.
+              EXISTS (SELECT 1 FROM weekly_plan_items wi
+                       WHERE wi.plan_id = (SELECT p.id FROM weekly_plans p WHERE p.child_id = $2 ORDER BY p.created_at DESC LIMIT 1)
+                         AND wi.domain_id = i.domain_id AND wi.item_no = i.item_no) AS in_last_plan
          FROM assessment_items i
          JOIN portage_domains d ON d.id = i.domain_id
          JOIN assessment_domains ad ON ad.assessment_id = i.assessment_id AND ad.domain_id = i.domain_id
+         LEFT JOIN skill_acquisitions sa ON sa.assessment_item_id = i.id
+         LEFT JOIN portage_activities pa ON pa.id = i.activity_id
         WHERE i.assessment_id = $1 AND i.result = 'fail'
         ORDER BY ad.sort_order, i.position`,
-      [id],
+      [id, a.child_id],
     );
     const groups = new Map<string, { domainId: string; nameAr: string; nameEn: string; items: unknown[] }>();
     for (const r of rows) {
@@ -463,14 +549,77 @@ export class AssessmentsService {
         ageLabel: r.age_label,
         textAr: r.text_ar,
         textEn: r.text_en,
-        // Feature 4: mastered later (after a weekly plan); shown with a check and no longer an error.
+        // Acquired later in training (confirmed by the specialist); shown with a check and no longer an error.
         mastered: r.mastered_at !== null,
         masteredAt: r.mastered_at,
+        // Phase 8: the earlier result, the book's explanation, and "still open from the last plan".
+        prevResult: r.prev_result,
+        explanation: r.notes,
+        suggested: r.in_last_plan && r.mastered_at === null,
       });
       groups.set(r.domain_id, g);
     }
     const mastered = rows.filter((r) => r.mastered_at !== null).length;
     return { assessmentId: id, status: a.status, total: rows.length - mastered, mastered, domains: [...groups.values()] };
+  }
+
+  /**
+   * Phase 8: the child's progress by Portage domain, from the latest finished assessment (passed, failed),
+   * the specialist's confirmations (acquired) and the active plan (home marks). History stays in each
+   * assessment; this is the current picture.
+   */
+  async progress(actor: AuthUser, childId: string) {
+    const ref = await this.profile.childRef(childId).catch(() => null);
+    if (!ref || !canSeeChild(actor, ref)) throw notFound('Child');
+    const latest = await this.db.one<{ id: string; completed_at: Date }>(
+      "SELECT id, completed_at FROM assessments WHERE child_id = $1 AND status = 'completed' ORDER BY completed_at DESC LIMIT 1",
+      [childId],
+    );
+    const domains = await this.db.many<{ id: string; name_ar: string; name_en: string; sort_order: number }>(
+      'SELECT id, name_ar, name_en, sort_order FROM portage_domains ORDER BY sort_order, id',
+    );
+    const items = latest
+      ? await this.db.many<{ id: string; domain_id: string; item_no: number; text_ar: string; text_en: string | null; result: Result; acquired_at: Date | null }>(
+          `SELECT i.id, i.domain_id, i.item_no, i.text_ar, i.text_en, i.result, sa.acquired_at
+             FROM assessment_items i LEFT JOIN skill_acquisitions sa ON sa.assessment_item_id = i.id
+            WHERE i.assessment_id = $1 AND i.result IS NOT NULL ORDER BY i.domain_id, i.position`,
+          [latest.id],
+        )
+      : [];
+    const home = await this.db.many<{ domain_id: string; total: number; done: number; not_done: number }>(
+      `SELECT i.domain_id, count(*)::int AS total, count(*) FILTER (WHERE i.home_status = 'done')::int AS done,
+              count(*) FILTER (WHERE i.home_status = 'not_done')::int AS not_done
+         FROM weekly_plans p JOIN weekly_plan_items i ON i.plan_id = p.id
+        WHERE p.child_id = $1 AND p.status = 'active' GROUP BY i.domain_id`,
+      [childId],
+    );
+    const acquiredAll = await this.db.many<{ domain_id: string; item_no: number; text_ar: string; text_en: string | null; acquired_at: Date }>(
+      `SELECT sa.domain_id, sa.item_no, i.text_ar, i.text_en, sa.acquired_at
+         FROM skill_acquisitions sa JOIN assessment_items i ON i.id = sa.assessment_item_id
+        WHERE sa.child_id = $1 ORDER BY sa.acquired_at DESC LIMIT 500`,
+      [childId],
+    );
+    const item = (r: { item_no: number; text_ar: string; text_en: string | null }) => ({ itemNo: r.item_no, textAr: r.text_ar, textEn: r.text_en });
+    return {
+      latestAssessmentId: latest?.id ?? null,
+      latestAssessmentAt: latest?.completed_at ?? null,
+      domains: domains
+        .map((d) => {
+          const mine = items.filter((i) => i.domain_id === d.id);
+          const h = home.find((x) => x.domain_id === d.id);
+          return {
+            domainId: d.id,
+            nameAr: d.name_ar,
+            nameEn: d.name_en,
+            passed: mine.filter((i) => i.result === 'pass').length,
+            failed: mine.filter((i) => i.result === 'fail').length,
+            acquired: acquiredAll.filter((a) => a.domain_id === d.id).map((a) => ({ ...item(a), acquiredAt: a.acquired_at })),
+            needsPractice: mine.filter((i) => i.result === 'fail' && i.acquired_at === null).map(item),
+            home: h ? { total: h.total, done: h.done, notDone: h.not_done, open: h.total - h.done - h.not_done } : null,
+          };
+        })
+        .filter((d) => d.passed + d.failed + d.acquired.length > 0 || d.home !== null),
+    };
   }
 
   // ------------------------------------------------------------ demo data (showcase center for guests)

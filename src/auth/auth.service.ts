@@ -8,7 +8,8 @@ import { SessionsService } from '../accounts/sessions.service';
 import { AuditService } from '../audit/audit.service';
 import { AppError, badRequest, invalidCredentials, notFound } from '../common/errors/app-error';
 import { AuthUser, Role } from '../common/auth/auth-user';
-import { classifyIdentifier } from '../common/text/contacts';
+import { classifyIdentifier, toLatinDigits } from '../common/text/contacts';
+import { isValidUsername, normalizeUsername } from '../common/text/username';
 import { uuidv7 } from '../common/text/ids';
 import { ChangePasswordDto, LoginDto } from './auth.dto';
 import { ShowcaseService } from '../bootstrap/showcase.service';
@@ -84,14 +85,21 @@ export class AuthService {
     const select = `SELECT u.id, u.center_id, u.role, u.password_hash, u.status, u.locked_until, u.failed_logins,
                            c.status AS center_status, c.deleted_at AS center_deleted
                       FROM users u LEFT JOIN centers c ON c.id = u.center_id`;
-    const user =
+    const byUsername = (v: string) => this.db.one<LoginRow>(`${select} WHERE u.username = $1 AND u.deleted_at IS NULL`, [v]);
+    let user =
       id.kind === 'username'
-        ? await this.db.one<LoginRow>(`${select} WHERE u.username = $1 AND u.deleted_at IS NULL`, [id.value])
+        ? await byUsername(id.value)
         : await this.db.one<LoginRow>(
             `${select} JOIN user_contacts uc ON uc.user_id = u.id
               WHERE uc.normalized = $1 AND uc.login_enabled AND u.deleted_at IS NULL`,
             [id.value],
           );
+    // Phase 8 fix: a username chosen by hand can look like a phone number ("12345678"); when no sign-in
+    // contact matches, try it as a username too, so typed usernames work like generated ones.
+    if (!user && id.kind === 'phone') {
+      const typed = normalizeUsername(toLatinDigits(dto.identifier));
+      if (isValidUsername(typed)) user = await byUsername(typed);
+    }
 
     if (!user) {
       await this.accounts.verifyPassword(dto.password, this.accounts.dummyHash);

@@ -63,7 +63,7 @@ export class CyclesService {
    * center admin), a center admin the center, the platform owner every center (or one with `centerId`).
    * `specialistId` narrows an admin's view to one specialist. Returns SQL on `ch` (children) and its params.
    */
-  private scope(actor: AuthUser, q: { specialistId?: string; centerId?: string }, first = 1): { sql: string; params: unknown[] } {
+  private scope(actor: AuthUser, q: { specialistId?: string; centerId?: string }, first = 1, own = false): { sql: string; params: unknown[] } {
     const parts: string[] = [];
     const params: unknown[] = [];
     const p = (v: unknown) => {
@@ -74,7 +74,8 @@ export class CyclesService {
       if (q.centerId) parts.push(`ch.center_id = ${p(q.centerId)}`);
     } else {
       parts.push(`ch.center_id = ${p(actor.centerId)}`);
-      if (!isCenterAdmin(actor)) parts.push(`ch.specialist_id = ${p(actor.id)}`);
+      // `own`: only the children assigned to this account (a center admin also works as a specialist).
+      if (own || !isCenterAdmin(actor)) parts.push(`ch.specialist_id = ${p(actor.id)}`);
     }
     if (q.specialistId && (isPlatform(actor) || isCenterAdmin(actor))) parts.push(`ch.specialist_id = ${p(q.specialistId)}`);
     return { sql: parts.length ? parts.join(' AND ') : 'TRUE', params };
@@ -137,8 +138,8 @@ export class CyclesService {
     const domains = done.length
       ? await this.db.many<{ assessment_id: string; domain_id: string; name_ar: string; name_en: string; sort_order: number; total_items: number; passed: number; failed: number; mastered: number }>(
           `SELECT ad.assessment_id, ad.domain_id, d.name_ar, d.name_en, ad.sort_order, ad.total_items, ad.passed, ad.failed,
-                  (SELECT count(*)::int FROM assessment_items i
-                    WHERE i.assessment_id = ad.assessment_id AND i.domain_id = ad.domain_id AND i.mastered_at IS NOT NULL) AS mastered
+                  (SELECT count(*)::int FROM assessment_items i JOIN skill_acquisitions sa ON sa.assessment_item_id = i.id
+                    WHERE i.assessment_id = ad.assessment_id AND i.domain_id = ad.domain_id) AS mastered
              FROM assessment_domains ad JOIN portage_domains d ON d.id = ad.domain_id
             WHERE ad.assessment_id = ANY($1::uuid[]) AND ad.total_items > 0
             ORDER BY ad.sort_order`,
@@ -291,8 +292,10 @@ export class CyclesService {
 
   // ------------------------------------------------------------ dashboard
 
-  async dashboard(actor: AuthUser, q: { specialistId?: string; centerId?: string }) {
-    const sc = this.scope(actor, q);
+  async dashboard(actor: AuthUser, _q: { specialistId?: string; centerId?: string }) {
+    // Phase 8: the dashboard is "my work": the children assigned to this account, admins included.
+    const q: { specialistId?: string; centerId?: string } = {};
+    const sc = this.scope(actor, q, 1, true);
     const w = sc.sql;
     const P = sc.params;
     const n = P.length;
@@ -302,8 +305,19 @@ export class CyclesService {
     const in7 = new Date(startToday.getTime() + 8 * DAY_MS - 1);
     const weeksAgo8 = new Date(startToday.getTime() - 56 * DAY_MS);
 
-    const kids = await this.db.many<{ user_id: string; full_name: string; specialist_name: string | null; last_completed: Date | null; open_id: string | null; any_assessment: boolean }>(
-      `SELECT ch.user_id, ch.full_name, sp.display_name AS specialist_name,
+    const kids = await this.db.many<{
+      user_id: string; full_name: string; specialist_name: string | null; last_completed: Date | null; open_id: string | null; any_assessment: boolean;
+      age_months: number; photo_version: number; has_photo: boolean; plan_total: number; plan_home_done: number; plan_to_check: number; plan_id: string | null;
+    }>(
+      `SELECT ch.user_id, ch.full_name, sp.display_name AS specialist_name, cu.photo_version, (cu.photo_path IS NOT NULL) AS has_photo,
+              (CASE WHEN ch.birth_date IS NOT NULL
+                    THEN (extract(year FROM age(now(), ch.birth_date)) * 12 + extract(month FROM age(now(), ch.birth_date)))::int
+                    ELSE ch.age_months_at_entry + (extract(year FROM age(now(), ch.created_at)) * 12 + extract(month FROM age(now(), ch.created_at)))::int
+               END) AS age_months,
+              (SELECT p.id FROM weekly_plans p WHERE p.child_id = ch.user_id AND p.status = 'active' ORDER BY p.created_at DESC LIMIT 1) AS plan_id,
+              (SELECT count(*)::int FROM weekly_plans p JOIN weekly_plan_items i ON i.plan_id = p.id WHERE p.child_id = ch.user_id AND p.status = 'active') AS plan_total,
+              (SELECT count(*)::int FROM weekly_plans p JOIN weekly_plan_items i ON i.plan_id = p.id WHERE p.child_id = ch.user_id AND p.status = 'active' AND i.home_status = 'done') AS plan_home_done,
+              (SELECT count(*)::int FROM weekly_plans p JOIN weekly_plan_items i ON i.plan_id = p.id WHERE p.child_id = ch.user_id AND p.status = 'active' AND i.home_status = 'done' AND i.check_result IS NULL) AS plan_to_check,
               (SELECT max(a.completed_at) FROM assessments a WHERE a.child_id = ch.user_id AND a.status = 'completed') AS last_completed,
               (SELECT a.id FROM assessments a WHERE a.child_id = ch.user_id AND a.status = 'in_progress' LIMIT 1) AS open_id,
               EXISTS (SELECT 1 FROM assessments a WHERE a.child_id = ch.user_id AND a.status <> 'cancelled') AS any_assessment
@@ -349,9 +363,9 @@ export class CyclesService {
       [...P, weeksAgo8, endToday],
     );
     const masteredTrend = await this.db.many<{ wk: string; c: number }>(
-      `SELECT to_char(date_trunc('week', i.mastered_at), 'YYYY-MM-DD') AS wk, count(*)::int AS c
-         FROM assessment_items i JOIN assessments a ON a.id = i.assessment_id JOIN children ch ON ch.user_id = a.child_id
-        WHERE i.mastered_at >= $${n + 1} AND ${w}
+      `SELECT to_char(date_trunc('week', sa.acquired_at), 'YYYY-MM-DD') AS wk, count(*)::int AS c
+         FROM skill_acquisitions sa JOIN children ch ON ch.user_id = sa.child_id
+        WHERE sa.acquired_at >= $${n + 1} AND ${w}
         GROUP BY 1 ORDER BY 1`,
       [...P, weeksAgo8],
     );
@@ -365,8 +379,8 @@ export class CyclesService {
       P,
     );
     const mastered30 = await this.db.one<{ c: number }>(
-      `SELECT count(*)::int AS c FROM assessment_items i JOIN assessments a ON a.id = i.assessment_id JOIN children ch ON ch.user_id = a.child_id
-        WHERE i.mastered_at >= $${n + 1} AND ${w}`,
+      `SELECT count(*)::int AS c FROM skill_acquisitions sa JOIN children ch ON ch.user_id = sa.child_id
+        WHERE sa.acquired_at >= $${n + 1} AND ${w}`,
       [...P, new Date(startToday.getTime() - 30 * DAY_MS)],
     );
     // Domains: in each child's latest finished assessment, the share of activities passed.
@@ -375,7 +389,7 @@ export class CyclesService {
          SELECT DISTINCT ON (a.child_id) a.id FROM assessments a JOIN children ch ON ch.user_id = a.child_id
           WHERE a.status = 'completed' AND ${w} ORDER BY a.child_id, a.completed_at DESC)
        SELECT ad.domain_id, d.name_ar, d.name_en, sum(ad.passed)::int AS passed, sum(ad.total_items)::int AS total,
-              (SELECT count(*)::int FROM assessment_items i WHERE i.assessment_id IN (SELECT id FROM latest) AND i.domain_id = ad.domain_id AND i.mastered_at IS NOT NULL) AS mastered
+              (SELECT count(*)::int FROM assessment_items i JOIN skill_acquisitions sa ON sa.assessment_item_id = i.id WHERE i.assessment_id IN (SELECT id FROM latest) AND i.domain_id = ad.domain_id) AS mastered
          FROM assessment_domains ad JOIN portage_domains d ON d.id = ad.domain_id
         WHERE ad.assessment_id IN (SELECT id FROM latest) AND ad.total_items > 0
         GROUP BY ad.domain_id, d.name_ar, d.name_en, d.sort_order ORDER BY d.sort_order`,
@@ -401,8 +415,27 @@ export class CyclesService {
     };
     const weeks = Array.from({ length: 8 }, (_, i) => monday(new Date(startToday.getTime() - (7 - i) * 7 * DAY_MS)));
 
+    // Phase 8: one card per assigned child with what the specialist needs at a glance.
+    const children = kids.map((k) => {
+      const c = k.last_completed ? cycleState(k.last_completed, now) : null;
+      return {
+        id: k.user_id,
+        fullName: k.full_name,
+        ageMonths: k.age_months,
+        hasPhoto: k.has_photo,
+        photoVersion: k.photo_version,
+        // none | in_progress | running | due | overdue
+        assessmentStatus: k.open_id ? 'in_progress' : c ? c.status : 'none',
+        openAssessmentId: k.open_id,
+        lastAssessmentAt: k.last_completed,
+        nextAssessmentOn: c?.dueOn ?? null,
+        training: k.plan_id ? { planId: k.plan_id, total: k.plan_total, homeDone: k.plan_home_done, toCheck: k.plan_to_check } : null,
+      };
+    });
+
     return {
       generatedAt: now,
+      children,
       scope: { specialistId: q.specialistId ?? null, centerId: q.centerId ?? null, mine: !isPlatform(actor) && !isCenterAdmin(actor) },
       layout: cleanLayout(layoutRow?.dashboard_layout ?? {}),
       kpis: {

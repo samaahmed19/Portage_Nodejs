@@ -86,3 +86,16 @@ export function checkAnswer(results: Result[], index: number, value: Result, sto
 export function includedByAge(ageFromMonths: number, childAgeMonths: number, maxMonths: number): boolean {
   return ageFromMonths <= childAgeMonths && ageFromMonths < maxMonths;
 }
+
+/**
+ * Phase 8: the age stage that can be skipped in a domain: the run of activities that share the age stage
+ * of the next activity to test (`next`), from that activity on. Only the stage being tested can be skipped,
+ * so the official order is kept. The stage is the age label, or the starting month when there is no label.
+ */
+export function stageRange(items: { ageLabel: string | null; ageFromMonths: number; result: Result }[], next: number): { from: number; to: number } {
+  const key = (i: number) => (items[i].ageLabel?.trim() || `m${items[i].ageFromMonths}`);
+  const k = key(next);
+  let to = next;
+  while (to + 1 < items.length && key(to + 1) === k) to++;
+  return { from: next, to };
+}

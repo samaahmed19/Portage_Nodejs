@@ -165,7 +165,13 @@ export class ShowcaseService {
           tx,
         );
         if (mastered) {
-          await this.db.exec('UPDATE assessment_items SET mastered_at = now(), mastered_by = $2, mastered_plan_id = $3 WHERE id = $1', [f.id, createdBy, planId], tx);
+          await this.db.exec(
+            `INSERT INTO skill_acquisitions (assessment_item_id, center_id, child_id, domain_id, item_no, plan_id, acquired_by)
+             SELECT $1, a.center_id, a.child_id, $4, $5, $3, $2 FROM assessments a WHERE a.id = (SELECT assessment_id FROM assessment_items WHERE id = $1)
+             ON CONFLICT (assessment_item_id) DO NOTHING`,
+            [f.id, createdBy, planId, f.domain_id, f.item_no],
+            tx,
+          );
         }
       }
     });

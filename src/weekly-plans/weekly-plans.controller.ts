@@ -12,20 +12,20 @@ export class WeeklyPlansController {
 
   /** From the errors report: the selected failed activities become the child's weekly home plan. */
   @Post('assessments/:id/weekly-plans')
-  @Roles('platform_owner', 'center_admin', 'specialist')
+  @Roles('center_admin', 'specialist')
   create(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string, @Body() dto: CreatePlanDto, @ClientIp() ip?: string) {
     return this.plans.create(u, id, dto, ip);
   }
 
   /** The child's plans, newest first (the guardian sees them on the child account). */
   @Get('children/:id/weekly-plans')
-  @Roles('platform_owner', 'center_admin', 'specialist', 'child')
+  @Roles('center_admin', 'specialist', 'child')
   list(@CurrentUser() u: AuthUser, @Param('id', Uuid) childId: string) {
     return this.plans.listForChild(u, childId);
   }
 
   @Get('weekly-plans/:id')
-  @Roles('platform_owner', 'center_admin', 'specialist', 'child')
+  @Roles('center_admin', 'specialist', 'child')
   get(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string) {
     return this.plans.get(u, id);
   }
@@ -39,7 +39,7 @@ export class WeeklyPlansController {
 
   /** Feature 4: the specialist re-tests an activity; "mastered" moves it out of the errors. */
   @Put('weekly-plans/:id/items/:itemId/check')
-  @Roles('platform_owner', 'center_admin', 'specialist')
+  @Roles('center_admin', 'specialist')
   check(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string, @Param('itemId', Uuid) itemId: string, @Body() dto: CheckItemDto, @ClientIp() ip?: string) {
     return this.plans.check(u, id, itemId, dto.result, ip);
   }

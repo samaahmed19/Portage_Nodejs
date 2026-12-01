@@ -17,6 +17,16 @@ interface Row {
   ip: string | null;
 }
 
+/** What the platform owner's activity log shows (operational oversight only). */
+export const OWNER_ACTIONS = [
+  'center.created', 'center.updated', 'center.backup_admin_reset',
+  'staff.created', 'staff.deleted', 'staff.password_reset', 'staff.sessions_revoked',
+  'account.password_reset', 'account.active', 'account.disabled', 'child.created', 'child.password_reset', 'child.reassigned',
+  'catalog.imported', 'catalog.restored', 'catalog.domain_updated',
+  'auth.login_failed', 'auth.password_changed', 'auth.sessions_revoked',
+  'dev_team.updated', 'dev_team.photo_set', 'dev_team.photo_removed',
+];
+
 const SELECT = `
   SELECT a.id, a.created_at, a.action, a.entity, a.entity_id, a.actor_id, u.display_name AS actor_name, u.role AS actor_role, a.meta, a.ip
     FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_id`;
@@ -58,6 +68,9 @@ export class ActivityLogService {
     };
     if (isPlatform(actor)) {
       if (q.centerId) where.push(`a.center_id = ${p(q.centerId)}`);
+      // Phase 8: the owner's log is for oversight: centers, accounts, the book, security events. Clinical work
+      // (assessments, plans, sessions, profiles) and routine sign-ins stay in the centers' own logs.
+      where.push(`a.action = ANY(${p(OWNER_ACTIONS)}::text[])`);
     } else {
       where.push(`a.center_id = ${p(actor.centerId)}`);
       // The platform owner's own sign-ins and the hidden backup admin's actions stay out of a center's view.

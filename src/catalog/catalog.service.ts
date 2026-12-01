@@ -1,14 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { DbService, Queryable } from '../database/db.service';
 import { AuditService } from '../audit/audit.service';
-import { badRequest, notFound } from '../common/errors/app-error';
+import { AppError, badRequest, notFound } from '../common/errors/app-error';
 import { AuthUser } from '../common/auth/auth-user';
 import { uuidv7 } from '../common/text/ids';
 import { normalizeArabic, rowsFromTable } from '../common/portage/catalog-rules';
-import { toCsv } from '../common/portage/csv';
-import { writeXlsxTable } from '../common/portage/xlsx';
 import { readTable } from './file-readers';
-import { ActivityDto, ImportCommitDto, ImportRowDto, ListActivitiesQuery, UpdateActivityDto, UpdateDomainDto } from './catalog.dto';
+import { ImportCommitDto, ImportRowDto, ListActivitiesQuery, UpdateDomainDto } from './catalog.dto';
 
 interface ActivityRow {
   id: string;
@@ -33,8 +31,6 @@ const toView = (r: ActivityRow) => ({
   textEn: r.text_en,
   notes: r.notes,
 });
-
-const EXPORT_HEADER = ['المجال', 'الرقم', 'العمر', 'المهارة / السلوك', 'age_from_months', 'age_to_months', 'ملاحظات', 'text_en'];
 
 /** Max file size for imports (Excel / CSV / PDF). */
 export const IMPORT_MAX_BYTES = 10 * 1024 * 1024;
@@ -66,9 +62,9 @@ export class CatalogService {
   async updateDomain(actor: AuthUser, id: string, dto: UpdateDomainDto, ip?: string) {
     const n = await this.db.exec(
       `UPDATE portage_domains SET name_ar = COALESCE($2, name_ar), name_en = COALESCE($3, name_en),
-              in_assessment = COALESCE($4, in_assessment), sort_order = COALESCE($5, sort_order), updated_at = now()
+              sort_order = COALESCE($4, sort_order), updated_at = now()
         WHERE id = $1`,
-      [id, dto.nameAr?.trim() ?? null, dto.nameEn?.trim() ?? null, dto.inAssessment ?? null, dto.sortOrder ?? null],
+      [id, dto.nameAr?.trim() ?? null, dto.nameEn?.trim() ?? null, dto.sortOrder ?? null],
     );
     if (!n) throw notFound('Domain');
     await this.audit.log({ actorId: actor.id, action: 'catalog.domain_updated', entity: 'domain', meta: { id, ...dto }, ip });
@@ -92,107 +88,6 @@ export class CatalogService {
       ? rows.filter((r) => normalizeArabic(`${r.text_ar} ${r.text_en ?? ''} ${r.item_no}`).includes(key))
       : rows;
     return filtered.map(toView);
-  }
-
-  private async load(id: string, db: Queryable = this.db.pool): Promise<ActivityRow> {
-    const r = await this.db.one<ActivityRow>(
-      `SELECT id, domain_id, item_no, age_label, age_from_months, age_to_months, text_ar, text_en, notes
-         FROM portage_activities WHERE id = $1 AND deleted_at IS NULL`,
-      [id],
-      db,
-    );
-    if (!r) throw notFound('Activity');
-    return r;
-  }
-
-  /** Makes room for `itemNo` in a domain: every active activity from that number on moves down by one. */
-  private async makeRoom(domainId: string, itemNo: number, exceptId: string | null, db: Queryable): Promise<void> {
-    const taken = await this.db.one(
-      `SELECT 1 FROM portage_activities WHERE domain_id = $1 AND item_no = $2 AND deleted_at IS NULL AND ($3::uuid IS NULL OR id <> $3)`,
-      [domainId, itemNo, exceptId],
-      db,
-    );
-    if (!taken) return;
-    // Two steps, so the unique (domain, number) index never sees a clash in between.
-    await this.db.exec(
-      `UPDATE portage_activities SET item_no = item_no + 100000
-        WHERE domain_id = $1 AND item_no >= $2 AND deleted_at IS NULL AND ($3::uuid IS NULL OR id <> $3)`,
-      [domainId, itemNo, exceptId],
-      db,
-    );
-    await this.db.exec(
-      `UPDATE portage_activities SET item_no = item_no - 100000 + 1, updated_at = now()
-        WHERE domain_id = $1 AND item_no >= 100000 AND deleted_at IS NULL`,
-      [domainId],
-      db,
-    );
-  }
-
-  private assertAges(from: number, to: number): void {
-    if (to < from) throw badRequest('VALIDATION_FAILED', 'Age "to" must not be before "from"', { ageToMonths: 'before_from' });
-  }
-
-  async create(actor: AuthUser, dto: ActivityDto, ip?: string) {
-    this.assertAges(dto.ageFromMonths, dto.ageToMonths);
-    const id = uuidv7();
-    await this.db.tx(async (tx) => {
-      let itemNo = dto.itemNo;
-      if (itemNo === undefined) {
-        const last = await this.db.one<{ n: number }>(
-          'SELECT COALESCE(MAX(item_no), 0)::int AS n FROM portage_activities WHERE domain_id = $1 AND deleted_at IS NULL',
-          [dto.domainId],
-          tx,
-        );
-        itemNo = (last?.n ?? 0) + 1;
-      } else {
-        await this.makeRoom(dto.domainId, itemNo, null, tx);
-      }
-      await this.db.exec(
-        `INSERT INTO portage_activities (id, domain_id, item_no, age_label, age_from_months, age_to_months, text_ar, text_en, notes, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-        [id, dto.domainId, itemNo, dto.ageLabel?.trim() || null, dto.ageFromMonths, dto.ageToMonths, dto.textAr.trim(),
-          dto.textEn?.trim() || null, dto.notes?.trim() || null, actor.id],
-        tx,
-      );
-      await this.audit.log({ actorId: actor.id, action: 'catalog.activity_created', entity: 'activity', entityId: id, meta: { domainId: dto.domainId, itemNo }, ip }, tx);
-    });
-    return toView(await this.load(id));
-  }
-
-  async update(actor: AuthUser, id: string, dto: UpdateActivityDto, ip?: string) {
-    await this.db.tx(async (tx) => {
-      const cur = await this.load(id, tx);
-      const from = dto.ageFromMonths ?? cur.age_from_months;
-      const to = dto.ageToMonths ?? cur.age_to_months;
-      this.assertAges(from, to);
-      if (dto.itemNo !== undefined && dto.itemNo !== cur.item_no) {
-        // Park this activity out of the way, then make room at the new number.
-        await this.db.exec('UPDATE portage_activities SET item_no = 999999 WHERE id = $1', [id], tx);
-        await this.makeRoom(cur.domain_id, dto.itemNo, id, tx);
-      }
-      await this.db.exec(
-        `UPDATE portage_activities SET
-            item_no = COALESCE($2, item_no),
-            age_label = CASE WHEN $3::text IS NULL THEN age_label ELSE NULLIF($3, '') END,
-            age_from_months = $4, age_to_months = $5,
-            text_ar = COALESCE($6, text_ar),
-            text_en = CASE WHEN $7::text IS NULL THEN text_en ELSE NULLIF($7, '') END,
-            notes = CASE WHEN $8::text IS NULL THEN notes ELSE NULLIF($8, '') END,
-            updated_at = now()
-          WHERE id = $1`,
-        [id, dto.itemNo ?? null, dto.ageLabel ?? null, from, to, dto.textAr?.trim() || null, dto.textEn ?? null, dto.notes ?? null],
-        tx,
-      );
-      await this.audit.log({ actorId: actor.id, action: 'catalog.activity_updated', entity: 'activity', entityId: id, meta: { fields: Object.keys(dto) }, ip }, tx);
-    });
-    return toView(await this.load(id));
-  }
-
-  /** Soft delete: the number stays free; assessments already started keep their copy. */
-  async remove(actor: AuthUser, id: string, ip?: string) {
-    const n = await this.db.exec('UPDATE portage_activities SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL', [id]);
-    if (!n) throw notFound('Activity');
-    await this.audit.log({ actorId: actor.id, action: 'catalog.activity_deleted', entity: 'activity', entityId: id, ip });
   }
 
   /** Reads an uploaded file and returns the rows to review (nothing is saved). */
@@ -228,59 +123,112 @@ export class CatalogService {
     if (Object.keys(fields).length) throw badRequest('VALIDATION_FAILED', 'Some rows need fixing', fields);
   }
 
+  /** Writes rows into the catalog inside `tx` (replace: the rows become the whole book; merge: same number updated). */
+  private async apply(tx: Queryable, rows: ImportRowDto[], mode: 'replace' | 'merge', actorId: string | null) {
+    let inserted = 0;
+    let updated = 0;
+    let removed = 0;
+    if (mode === 'replace') {
+      // Soft delete: running and finished assessments keep their own frozen copy of each activity.
+      removed = await this.db.exec('UPDATE portage_activities SET deleted_at = now() WHERE deleted_at IS NULL', [], tx);
+    }
+    for (const r of rows) {
+      const values = [r.ageLabel?.trim() || null, r.ageFromMonths, r.ageToMonths, r.textAr.trim(), r.textEn?.trim() || null, r.notes?.trim() || null];
+      const n = mode === 'merge'
+        ? await this.db.exec(
+            `UPDATE portage_activities SET age_label = $3, age_from_months = $4, age_to_months = $5, text_ar = $6,
+                    text_en = $7, notes = $8, updated_at = now()
+              WHERE domain_id = $1 AND item_no = $2 AND deleted_at IS NULL`,
+            [r.domainId, r.itemNo, ...values],
+            tx,
+          )
+        : 0;
+      if (n) {
+        updated++;
+        continue;
+      }
+      await this.db.exec(
+        `INSERT INTO portage_activities (id, domain_id, item_no, age_label, age_from_months, age_to_months, text_ar, text_en, notes, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+        [uuidv7(), r.domainId, r.itemNo, ...values, actorId],
+        tx,
+      );
+      inserted++;
+    }
+    return { inserted, updated, removed };
+  }
+
+  /**
+   * Phase 8: every change of the book is kept as a version (the whole book as it stood after the change),
+   * so the owner can go back to the default book or to an earlier one. The first version is the default.
+   */
+  private async snapshot(tx: Queryable, kind: 'import' | 'restore' | 'seed', label: string, actorId: string | null): Promise<string> {
+    const rows = await this.db.many<ActivityRow>(
+      `SELECT id, domain_id, item_no, age_label, age_from_months, age_to_months, text_ar, text_en, notes
+         FROM portage_activities WHERE deleted_at IS NULL ORDER BY domain_id, item_no`,
+      [],
+      tx,
+    );
+    const data = rows.map((r) => ({
+      domainId: r.domain_id, itemNo: r.item_no, ageLabel: r.age_label, ageFromMonths: r.age_from_months, ageToMonths: r.age_to_months,
+      textAr: r.text_ar, textEn: r.text_en, notes: r.notes,
+    }));
+    const hasDefault = await this.db.one('SELECT 1 FROM catalog_versions WHERE is_default', [], tx);
+    const id = uuidv7();
+    await this.db.exec(
+      `INSERT INTO catalog_versions (id, kind, label, rows, activity_count, is_default, created_by)
+       VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7)`,
+      [id, kind, label.slice(0, 120), JSON.stringify(data), data.length, !hasDefault, actorId],
+      tx,
+    );
+    return id;
+  }
+
   /** Saves reviewed rows: the whole catalog (replace) or on top of it (merge), in one transaction. */
-  async commit(actor: AuthUser | null, dto: ImportCommitDto, ip?: string) {
+  async commit(actor: AuthUser | null, dto: ImportCommitDto, ip?: string, label?: string) {
     this.validateRows(dto.rows);
     const result = await this.db.tx(async (tx) => {
-      let inserted = 0;
-      let updated = 0;
-      let removed = 0;
-      if (dto.mode === 'replace') {
-        removed = await this.db.exec('UPDATE portage_activities SET deleted_at = now() WHERE deleted_at IS NULL', [], tx);
-      }
-      for (const r of dto.rows) {
-        const values = [r.ageLabel?.trim() || null, r.ageFromMonths, r.ageToMonths, r.textAr.trim(), r.textEn?.trim() || null, r.notes?.trim() || null];
-        const n = dto.mode === 'merge'
-          ? await this.db.exec(
-              `UPDATE portage_activities SET age_label = $3, age_from_months = $4, age_to_months = $5, text_ar = $6,
-                      text_en = $7, notes = $8, updated_at = now()
-                WHERE domain_id = $1 AND item_no = $2 AND deleted_at IS NULL`,
-              [r.domainId, r.itemNo, ...values],
-              tx,
-            )
-          : 0;
-        if (n) {
-          updated++;
-          continue;
-        }
-        await this.db.exec(
-          `INSERT INTO portage_activities (id, domain_id, item_no, age_label, age_from_months, age_to_months, text_ar, text_en, notes, created_by)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-          [uuidv7(), r.domainId, r.itemNo, ...values, actor?.id ?? null],
-          tx,
-        );
-        inserted++;
-      }
-      await this.audit.log({ actorId: actor?.id ?? null, action: 'catalog.imported', entity: 'catalog', meta: { mode: dto.mode, inserted, updated, removed }, ip }, tx);
-      return { inserted, updated, removed };
+      const r = await this.apply(tx, dto.rows, dto.mode, actor?.id ?? null);
+      await this.snapshot(tx, actor ? 'import' : 'seed', label ?? (actor ? `import (${dto.mode})` : 'portage.csv'), actor?.id ?? null);
+      await this.audit.log({ actorId: actor?.id ?? null, action: 'catalog.imported', entity: 'catalog', meta: { mode: dto.mode, ...r }, ip }, tx);
+      return r;
     });
     return { ...result, domains: await this.domains() };
   }
 
-  async exportFile(format: 'csv' | 'xlsx', template = false): Promise<{ data: Buffer; type: string; name: string }> {
-    const domains = new Map((await this.domains()).map((d) => [d.id, d.nameAr]));
-    const rows: unknown[][] = [EXPORT_HEADER];
-    if (template) {
-      rows.push(['النمو الحركي', 1, 'صفر - 1', 'اكتب النشاط هنا', 0, 12, '', '']);
-    } else {
-      for (const a of await this.list({})) {
-        rows.push([domains.get(a.domainId) ?? a.domainId, a.itemNo, a.ageLabel ?? '', a.textAr, a.ageFromMonths, a.ageToMonths, a.notes ?? '', a.textEn ?? '']);
-      }
-    }
-    const base = template ? 'portage-activities-template' : 'portage-activities';
-    return format === 'xlsx'
-      ? { data: writeXlsxTable(rows), type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', name: `${base}.xlsx` }
-      : { data: Buffer.from(toCsv(rows), 'utf8'), type: 'text/csv; charset=utf-8', name: `${base}.csv` };
+  /** The kept versions of the book, newest first (without their rows). */
+  async versions() {
+    const rows = await this.db.many<{
+      id: string; kind: string; label: string; activity_count: number; is_default: boolean; created_at: Date; created_by_name: string | null;
+    }>(
+      `SELECT v.id, v.kind, v.label, v.activity_count, v.is_default, v.created_at, u.display_name AS created_by_name
+         FROM catalog_versions v LEFT JOIN users u ON u.id = v.created_by
+        ORDER BY v.created_at DESC LIMIT 50`,
+    );
+    const latest = rows[0]?.id ?? null;
+    return rows.map((r) => ({
+      id: r.id, kind: r.kind, label: r.label, activities: r.activity_count, isDefault: r.is_default,
+      isCurrent: r.id === latest, createdAt: r.created_at, createdByName: r.created_by_name,
+    }));
+  }
+
+  /** Puts a kept version back as the whole book (soft-replace), and records that as a new version. */
+  async restore(actor: AuthUser, versionId: string | 'default', ip?: string) {
+    const v = await this.db.one<{ id: string; label: string; rows: ImportRowDto[]; is_default: boolean }>(
+      versionId === 'default'
+        ? 'SELECT id, label, rows, is_default FROM catalog_versions WHERE is_default ORDER BY created_at LIMIT 1'
+        : 'SELECT id, label, rows, is_default FROM catalog_versions WHERE id = $1',
+      versionId === 'default' ? [] : [versionId],
+    );
+    if (!v) throw new AppError(404, 'NO_DEFAULT_BOOK', 'There is no default book yet: import portage.csv first');
+    if (!v.rows.length) throw badRequest('VALIDATION_FAILED', 'This version is empty');
+    const result = await this.db.tx(async (tx) => {
+      const r = await this.apply(tx, v.rows, 'replace', actor.id);
+      await this.snapshot(tx, 'restore', v.is_default ? 'default book' : `restored: ${v.label}`, actor.id);
+      await this.audit.log({ actorId: actor.id, action: 'catalog.restored', entity: 'catalog', meta: { versionId: v.id, isDefault: v.is_default, ...r }, ip }, tx);
+      return r;
+    });
+    return { ...result, domains: await this.domains(), versions: await this.versions() };
   }
 
   async isEmpty(): Promise<boolean> {

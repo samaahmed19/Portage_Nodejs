@@ -39,6 +39,7 @@ export type ErrorCode =
   | 'CHILD_TOO_OLD'
   | 'SESSION_IN_FUTURE'
   | 'SESSIONS_EXIST'
+  | 'NO_DEFAULT_BOOK'
   | 'INTERNAL_ERROR';
 
 export interface ErrorBody {

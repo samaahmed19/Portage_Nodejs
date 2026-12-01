@@ -1,4 +1,4 @@
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsIn, IsObject, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { PLAN_MAX_ITEMS } from '../common/portage/plan-rules';
 
 export class CreatePlanDto {
@@ -7,6 +7,8 @@ export class CreatePlanDto {
   /** First day of the week (YYYY-MM-DD); today when omitted. */
   @IsOptional() @IsDateString({ strict: true }) weekStart?: string;
   @IsOptional() @IsString() @MaxLength(2000) notes?: string;
+  /** Phase 8: an explanation for the family per chosen item id (empty = the book's notes). */
+  @IsOptional() @IsObject() explanations?: Record<string, string>;
 }
 
 /** Feature 4: the guardian's mark for one activity this week; null clears it. */

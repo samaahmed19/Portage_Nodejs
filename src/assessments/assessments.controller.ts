@@ -18,7 +18,7 @@ export class AnswerDto {
 }
 
 @Controller()
-@Roles('platform_owner', 'center_admin', 'specialist')
+@Roles('center_admin', 'specialist')
 export class AssessmentsController {
   constructor(private readonly assessments: AssessmentsService) {}
 
@@ -67,6 +67,19 @@ export class AssessmentsController {
   }
 
   /** Activities the child could not do, grouped by domain (input of the errors report). */
+  /** Phase 8: the specialist judges the child already succeeds at the stage being tested in this domain. */
+  @Post('assessments/:id/domains/:domainId/skip-stage')
+  @HttpCode(200)
+  skipStage(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string, @Param('domainId') domainId: string, @ClientIp() ip?: string) {
+    return this.assessments.skipStage(u, id, domainId, ip);
+  }
+
+  /** Phase 8: the child's progress by domain (acquired, needs practice, home marks). */
+  @Get('children/:id/progress')
+  progress(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string) {
+    return this.assessments.progress(u, id);
+  }
+
   @Get('assessments/:id/errors')
   errors(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string) {
     return this.assessments.errors(u, id);

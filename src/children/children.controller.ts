@@ -12,7 +12,7 @@ import { AssignSpecialistDto, CreateChildDto, ListChildrenQuery, ResetPasswordDt
 const Uuid = new ParseUUIDPipe();
 
 @Controller('children')
-@Roles('platform_owner', 'center_admin', 'specialist')
+@Roles('center_admin', 'specialist')
 export class ChildrenController {
   constructor(
     private readonly children: ChildrenService,

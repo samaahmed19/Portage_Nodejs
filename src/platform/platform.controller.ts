@@ -3,7 +3,7 @@ import { ClientIp, CurrentUser, Roles } from '../common/auth/decorators';
 import type { AuthUser } from '../common/auth/auth-user';
 import { PlatformService } from './platform.service';
 import {
-  CreateCenterDto, ListAccountsQuery, MoveAccountDto, PlatformResetPasswordDto, SetStatusDto, UpdateCenterDto,
+  CreateCenterDto, ListAccountsQuery, PlatformResetPasswordDto, SetStatusDto, UpdateCenterDto,
 } from './platform.dto';
 
 const Uuid = new ParseUUIDPipe();
@@ -16,6 +16,12 @@ const Uuid = new ParseUUIDPipe();
 @Roles('platform_owner')
 export class PlatformController {
   constructor(private readonly platform: PlatformService) {}
+
+  /** Phase 8: the owner's dashboard (operational numbers only). */
+  @Get('overview')
+  overview() {
+    return this.platform.overview();
+  }
 
   @Get('centers')
   centers() {
@@ -41,11 +47,6 @@ export class PlatformController {
   @Get('accounts')
   accounts(@Query() q: ListAccountsQuery) {
     return this.platform.listAccounts(q);
-  }
-
-  @Patch('accounts/:id/move')
-  move(@CurrentUser() u: AuthUser, @Param('id', Uuid) id: string, @Body() dto: MoveAccountDto, @ClientIp() ip?: string) {
-    return this.platform.moveAccount(u, id, dto, ip);
   }
 
   @Patch('accounts/:id/status')

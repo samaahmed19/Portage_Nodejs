@@ -40,13 +40,16 @@ export function isValidUsername(input: string): boolean {
   return USERNAME_PATTERN.test(input);
 }
 
-/** A readable random password for staff accounts created without one (shown once). */
+/**
+ * A random password for accounts created or reset without one (shown once).
+ * Phase 8: lower-case letters and digits only (easy to read aloud and type on a phone keyboard);
+ * at least one of each, no look-alikes (l, o, 0, 1). 10 characters from 32 symbols ~ 50 bits.
+ */
 export function generatePassword(length = 10, rnd: (max: number) => number = randomInt): string {
   const lower = 'abcdefghijkmnpqrstuvwxyz';
-  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   const digits = '23456789';
-  const all = lower + upper + digits;
-  const chars = [lower[rnd(lower.length)], upper[rnd(upper.length)], digits[rnd(digits.length)]];
+  const all = lower + digits;
+  const chars = [lower[rnd(lower.length)], digits[rnd(digits.length)]];
   while (chars.length < length) chars.push(all[rnd(all.length)]);
   for (let i = chars.length - 1; i > 0; i--) {
     const j = rnd(i + 1);

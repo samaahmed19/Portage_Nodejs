@@ -41,12 +41,12 @@ test('random suffix uses only readable letters', () => {
   assert.match(randomLetters(50), /^[a-km-np-z]{50}$/);
 });
 
-test('generated passwords mix lower, upper and digits', () => {
+test('generated passwords use lower-case letters and digits only', () => {
   for (let n = 0; n < 50; n++) {
     const p = generatePassword();
     assert.equal(p.length, 10);
+    assert.match(p, /^[a-km-np-z2-9]+$/);
     assert.match(p, /[a-z]/);
-    assert.match(p, /[A-Z]/);
     assert.match(p, /[2-9]/);
   }
 });

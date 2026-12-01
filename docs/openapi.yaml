@@ -57,6 +57,20 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /assessments/{id}/domains/{domainId}/skip-stage:
+    post:
+      operationId: skipStage
+      description: Records the unanswered activities of the age stage being tested as passes flagged "skipped".
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: domainId
+          in: path
+          required: true
+          schema: { type: string }
+      responses: { '200': { description: OK }, '409': { description: ASSESSMENT_LOCKED / DOMAIN_STOPPED } }
   /assessments/{id}/errors:
     get:
       operationId: errors
@@ -149,20 +163,20 @@ paths:
     get:
       operationId: list
       responses: { '200': { description: OK } }
+  /catalog/versions:
+    get:
+      operationId: versions
+      description: Platform owner. Kept versions of the activity book (each import or restore), newest first.
+      responses: { '200': { description: OK } }
+  /catalog/versions/default/restore:
     post:
-      operationId: create
+      operationId: restoreDefault
+      description: Platform owner. Puts the default book (first portage.csv import) back; 404 NO_DEFAULT_BOOK when none.
       responses: { '200': { description: OK } }
-  /catalog/activities/{id}:
-    delete:
-      operationId: remove
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses: { '200': { description: OK } }
-    patch:
-      operationId: update
+  /catalog/versions/{id}/restore:
+    post:
+      operationId: restore
+      description: Platform owner. Rolls the book back to a kept version.
       parameters:
         - name: id
           in: path
@@ -182,10 +196,6 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
-  /catalog/export:
-    get:
-      operationId: export
-      responses: { '200': { description: OK } }
   /catalog/import/commit:
     post:
       operationId: commit
@@ -193,10 +203,6 @@ paths:
   /catalog/import/preview:
     post:
       operationId: preview
-      responses: { '200': { description: OK } }
-  /catalog/template:
-    get:
-      operationId: template
       responses: { '200': { description: OK } }
   /children:
     get:
@@ -208,6 +214,16 @@ paths:
   /children/{id}:
     get:
       operationId: get
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /children/{id}/progress:
+    get:
+      operationId: progress
+      description: The child's progress by domain (passed, failed, acquired, needs practice, home marks).
       parameters:
         - name: id
           in: path
@@ -389,18 +405,14 @@ paths:
     post:
       operationId: read
       responses: { '200': { description: OK } }
+  /platform/overview:
+    get:
+      operationId: overview
+      description: Platform owner. Totals of centers and accounts, and per-center activity; no child or clinical data.
+      responses: { '200': { description: OK } }
   /platform/accounts:
     get:
       operationId: accounts
-      responses: { '200': { description: OK } }
-  /platform/accounts/{id}/move:
-    patch:
-      operationId: move
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
   /platform/accounts/{id}/reset-password:
     post:

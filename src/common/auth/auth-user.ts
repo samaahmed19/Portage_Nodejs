@@ -32,14 +32,15 @@ export interface ChildRef {
 
 /** Who may SEE a child: the child account itself, its specialist, admins of its center, the platform. */
 export function canSeeChild(u: AuthUser, c: ChildRef): boolean {
-  if (isPlatform(u)) return true;
+  // Phase 8: the platform owner runs centers and accounts, never children's clinical records.
+  if (isPlatform(u)) return false;
   if (u.centerId !== c.centerId) return false;
   return u.id === c.userId || u.id === c.specialistId || isCenterAdmin(u);
 }
 
 /** Who may MANAGE a child (reset password, edit profile, devices): its specialist, center admins, platform. */
 export function canManageChild(u: AuthUser, c: ChildRef): boolean {
-  if (isPlatform(u)) return true;
+  if (isPlatform(u)) return false;
   if (u.centerId !== c.centerId) return false;
   return u.id === c.specialistId || isCenterAdmin(u);
 }
