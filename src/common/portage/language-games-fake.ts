@@ -24,7 +24,7 @@ export function fakeGame(req: JsonRequest): JsonResult {
     prompt: q,
     options: [
       { picture: 'ball', label: 'كورة', count: 1 },
-      { picture: 'cat', label: 'قطة', count: 1 },
+      { picture: 'dog', label: 'كلب', count: 1 },
       { picture: 'car', label: 'عربية', count: 1 },
     ],
     answer: 0,

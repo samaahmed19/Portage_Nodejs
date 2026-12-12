@@ -79,7 +79,7 @@ export function gameTypesFor(x: EligibilityInput): GameType[] {
  * a key added here must be added there. The Arabic word is what the picture means in Egyptian Arabic.
  */
 export const PICTURES: Record<string, string> = {
-  cat: 'قطة', dog: 'كلب', rabbit: 'أرنب', bird: 'عصفورة', fish: 'سمكة', bug: 'حشرة',
+  dog: 'كلب', rabbit: 'أرنب', bird: 'عصفورة', fish: 'سمكة', bug: 'حشرة',
   car: 'عربية', bus: 'أتوبيس', train: 'قطر', plane: 'طيارة', bike: 'عجلة', boat: 'مركب',
   house: 'بيت', chair: 'كرسي', bed: 'سرير', bath: 'بانيو', door: 'باب', lamp: 'لمبة', tv: 'تليفزيون', phone: 'موبايل',
   key: 'مفتاح', umbrella: 'شمسية', shirt: 'هدوم', cup: 'كوباية', bread: 'عيش', egg: 'بيضة', cake: 'تورتة',
@@ -88,7 +88,7 @@ export const PICTURES: Record<string, string> = {
   man: 'راجل', woman: 'ست', boy: 'ولد', girl: 'بنت', grandpa: 'جدو', grandma: 'تيتة', baby: 'بيبي', family: 'عيلة',
   hand: 'إيد', ear: 'ودن', eye: 'عين', face: 'وش',
   ball: 'كورة', toy: 'لعبة', book: 'كتاب', pencil: 'قلم', paint: 'فرشاة', music: 'مزيكا', puzzle: 'بازل', robot: 'روبوت',
-  up: 'فوق', down: 'تحت', loud: 'عالي', soft: 'واطي', clock: 'ساعة', bag: 'شنطة', shoe: 'جزمة',
+  up: 'فوق', down: 'تحت', loud: 'عالي', soft: 'واطي', clock: 'ساعة', bag: 'شنطة',
 };
 export const PICTURE_KEYS = Object.keys(PICTURES);
 
