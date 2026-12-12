@@ -24,6 +24,8 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { ActivityLogModule } from './activity-log/activity-log.module';
 import { DevTeamModule } from './dev-team/dev-team.module';
 import { ShowcaseModule } from './bootstrap/showcase.module';
+import { AiModule } from './ai/ai.module';
+import { LanguageGamesModule } from './language-games/language-games.module';
 
 const env: AppEnv = loadEnv();
 
@@ -48,6 +50,8 @@ const env: AppEnv = loadEnv();
     ActivityLogModule,
     DevTeamModule,
     ShowcaseModule,
+    AiModule,
+    LanguageGamesModule,
   ],
   controllers: [HealthController],
   providers: [

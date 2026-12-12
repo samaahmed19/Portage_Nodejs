@@ -609,3 +609,72 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '200': { description: OK } }
+  /weekly-plans/{id}/games:
+    get:
+      operationId: forPlan
+      summary: Phase 9. Language games of a weekly plan (staff: drafts, approved, eligible activities, aiEnabled; child: approved only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /weekly-plans/{id}/items/{itemId}/games:
+    post:
+      operationId: generate
+      summary: Phase 9. Write a draft game for one plan activity with the AI (body gameType?, note?)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '201': { description: Created }, '422': { description: GAME_INVALID or AI_REFUSED }, '429': { description: AI_LIMIT_REACHED }, '503': { description: AI_UNAVAILABLE } }
+  /language-games/{id}:
+    get:
+      operationId: get
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+    put:
+      operationId: update
+      summary: Phase 9. The specialist's edit (body content); an approved game goes back to draft
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+    delete:
+      operationId: archive
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '204': { description: Archived } }
+  /language-games/{id}/approve:
+    post:
+      operationId: approve
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+  /language-games/{id}/attempts:
+    post:
+      operationId: attempt
+      summary: Phase 9. The child account records one play (total, correct, durationSec)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '201': { description: Created } }

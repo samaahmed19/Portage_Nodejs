@@ -3,7 +3,7 @@ import { DbService, Queryable } from '../database/db.service';
 import { AuthUser } from '../common/auth/auth-user';
 import { uuidv7 } from '../common/text/ids';
 
-export type NotificationKind = 'plan_created' | 'home_marked' | 'item_mastered' | 'session_moved' | 'session_cancelled';
+export type NotificationKind = 'plan_created' | 'home_marked' | 'item_mastered' | 'session_moved' | 'session_cancelled' | 'game_ready';
 
 export interface NotifyInput {
   centerId: string;

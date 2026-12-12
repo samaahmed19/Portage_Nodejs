@@ -40,6 +40,11 @@ export type ErrorCode =
   | 'SESSION_IN_FUTURE'
   | 'SESSIONS_EXIST'
   | 'NO_DEFAULT_BOOK'
+  | 'AI_UNAVAILABLE'
+  | 'AI_REFUSED'
+  | 'AI_LIMIT_REACHED'
+  | 'GAME_NOT_ELIGIBLE'
+  | 'GAME_INVALID'
   | 'INTERNAL_ERROR';
 
 export interface ErrorBody {

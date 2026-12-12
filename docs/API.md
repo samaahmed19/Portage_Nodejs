@@ -181,5 +181,27 @@ Platform-wide and public (the sign-in page links to it). Card colours are theme 
 | POST | /dev-team/members/:memberId/photo | platform owner | multipart `photo`, 2 MB max (413 `FILE_TOO_LARGE`, 400 `UNSUPPORTED_FILE`) |
 | DELETE | /dev-team/members/:memberId/photo | platform owner | removes the photo |
 
+### Interactive language games (phase 9, generative AI)
+
+Language domain, items for three to six years (56-95 of the default book; 58, 83 and 84 never, they need personal data).
+The AI writes a draft (structured JSON, pictures from a fixed library); the child's specialist edits and approves it;
+the child account sees approved games only. Plays are counted, never turned into mastery. Off unless `AI_PROVIDER` is set.
+Assessments include these items only when `PORTAGE_MAX_MONTHS` is 72 (default 36 = Part 1).
+
+| Method | Path | Who | Body / result |
+|---|---|---|---|
+| GET | /weekly-plans/:id/games | child's specialist, center admin, the child | staff: `{ aiEnabled, eligible: [{ planItemId, itemNo, gameTypes }], games }`; child: `{ games }` (approved only) |
+| POST | /weekly-plans/:id/items/:itemId/games | child's specialist, center admin | `{ gameType?, note? }` → a draft game. 400 `GAME_NOT_ELIGIBLE`, 422 `GAME_INVALID` / `AI_REFUSED`, 429 `AI_LIMIT_REACHED` (per center per day), 503 `AI_UNAVAILABLE` |
+| GET | /language-games/:id | same | `{ id, planId, planItemId, itemNo, gameType, status, content, plays, lastPlayedAt, best }` (+ `sourceModel, promptVersion, edited, createdByName, approvedByName` for staff) |
+| PUT | /language-games/:id | child's specialist, center admin | `{ content }`, checked again; back to draft |
+| POST | /language-games/:id/approve | child's specialist, center admin | the child sees it and gets a `game_ready` notification; the activity's previous approved game is archived |
+| DELETE | /language-games/:id | child's specialist, center admin | 204, archived (kept with its plays) |
+| POST | /language-games/:id/attempts | the child | `{ total, correct, durationSec }` → the game with `plays` |
+
+Game types and their `content`: `picture_choice` (rounds of prompt + 2-4 options {picture, label, count} + answer),
+`story_questions` (scenes {text, picture} + questions like picture_choice), `sequence` (rounds of 3-5 cards in the right
+order), `follow_steps` (instruction + targets + distractors), `say_it` (prompt + picture + example; the parent judges),
+`yes_no` (prompt + answer). Every object also has `title`, `intro`, `parentTip`.
+
 ### Health
 | GET | /health | public | `{ status, db, time }` |

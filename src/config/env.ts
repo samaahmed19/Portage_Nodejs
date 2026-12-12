@@ -26,6 +26,20 @@ export interface AppEnv {
   guestEnabled: boolean;
   /** First start only: activities file imported when the catalog is empty (kept out of git). */
   catalogSeedFile: string;
+  /**
+   * Phase 9: generative AI for the interactive language games. Off unless AI_PROVIDER is set:
+   * "anthropic" (needs AI_API_KEY) or "fake" (fixed games for development and tests, refused in production).
+   */
+  ai: {
+    provider: 'anthropic' | 'fake' | null;
+    apiKey: string;
+    model: string;
+    apiVersion: string;
+    baseUrl: string;
+    /** Games one center may generate per day (cost guard). */
+    dailyLimit: number;
+    timeoutMs: number;
+  };
 }
 
 function bool(v: string | undefined, fallback = false): boolean {
@@ -54,6 +68,12 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   const seedDemo = bool(source.SEED_DEMO);
   if (nodeEnv === 'production' && seedDemo) errors.push('SEED_DEMO must be off in production');
 
+  const aiRaw = (source.AI_PROVIDER ?? '').trim().toLowerCase();
+  const aiProvider = aiRaw === 'anthropic' || aiRaw === 'fake' ? aiRaw : null;
+  if (aiRaw && !aiProvider) errors.push('AI_PROVIDER must be "anthropic", "fake" or empty');
+  if (aiProvider === 'fake' && nodeEnv === 'production') errors.push('AI_PROVIDER=fake is for development and tests only');
+  if (aiProvider === 'anthropic' && !source.AI_API_KEY) errors.push('AI_API_KEY is required when AI_PROVIDER=anthropic');
+
   if (errors.length) {
     throw new Error(`Invalid environment:\n - ${errors.join('\n - ')}`);
   }
@@ -80,6 +100,15 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     assessmentStopAfter: int(source.ASSESSMENT_STOP_AFTER, 10),
     guestEnabled: bool(source.GUEST_ENABLED, true),
     catalogSeedFile: source.CATALOG_SEED_FILE || 'seed-private/portage_activities.csv',
+    ai: {
+      provider: aiProvider,
+      apiKey: source.AI_API_KEY ?? '',
+      model: source.AI_MODEL || 'claude-sonnet-5-5',
+      apiVersion: source.AI_API_VERSION || '2026-10-21',
+      baseUrl: (source.AI_BASE_URL || 'https://api.anthropic.com').replace(/\/+$/, ''),
+      dailyLimit: int(source.AI_DAILY_LIMIT, 40),
+      timeoutMs: int(source.AI_TIMEOUT_MS, 60_000),
+    },
   };
 }
 
