@@ -45,6 +45,8 @@ export type ErrorCode =
   | 'AI_LIMIT_REACHED'
   | 'GAME_NOT_ELIGIBLE'
   | 'GAME_INVALID'
+  | 'GUIDE_INVALID'
+  | 'GUIDE_JOB_RUNNING'
   | 'INTERNAL_ERROR';
 
 export interface ErrorBody {

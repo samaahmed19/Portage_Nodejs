@@ -203,5 +203,22 @@ Game types and their `content`: `picture_choice` (rounds of prompt + 2-4 options
 order), `follow_steps` (instruction + targets + distractors), `say_it` (prompt + picture + example; the parent judges),
 `yes_no` (prompt + answer). Every object also has `title`, `intro`, `parentTip`.
 
+### Activity guides (phase 9b, generative AI)
+
+A "how to practise" guide for every activity of the book from birth to three years (all domains), written once per
+activity by the AI (`{ goal, materials[], steps[], easier, harder, successSign, safety, summary }`), then approved (and
+maybe edited) by each center for itself. Families see approved guides only: each weekly plan item gets `guide` (the
+center's approved copy or null), and a new plan's `explanation` defaults to the guide's `summary`. No child data is sent.
+
+| Method | Path | Who | Body / result |
+|---|---|---|---|
+| GET | /activity-guides?domainId= | center staff | `{ aiEnabled, canGenerate, total, withGuide, approved, job, items: [{ activityId, domainId, itemNo, ageLabel, textAr, guide: { id, approved, newerDraft, content, draft, edited, sourceModel, approvedByName, approvedAt } \| null }] }` |
+| POST | /activity-guides/generate | center admin, platform owner | `{ domainId?, all? }` → 202, the run (one at a time; `AI_GUIDES_DAILY_LIMIT` per day, default 300). 409 `GUIDE_JOB_RUNNING` |
+| GET | /activity-guides/job | center admin, platform owner | `{ aiEnabled, job: { status: running\|done\|stopped\|failed, total, done, failed, lastError } }` |
+| POST | /activity-guides/job/stop | center admin, platform owner | stops the run after the current activity |
+| POST | /activity-guides/activities/:activityId/regenerate | center staff | a new draft for one activity (the center's approved copy stays) |
+| PUT | /activity-guides/:id/approval | center staff | `{ content? }` approve for this center (as written or edited; checked again: 400 `GUIDE_INVALID`) |
+| DELETE | /activity-guides/:id/approval | center staff | 204, families stop seeing it |
+
 ### Health
 | GET | /health | public | `{ status, db, time }` |

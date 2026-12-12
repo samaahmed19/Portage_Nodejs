@@ -46,3 +46,23 @@ decision for the supervisor; the code works either way.
   without the team's approval. Web reads aloud with the browser; on phones the parent reads.
 - Pictures are icons, not illustrations.
 - The picture list exists twice (API and app); `test/language_games_test.dart` in the app checks they match.
+
+---
+
+# Part 2 (9b): "how to practise" guides for every activity from birth to three years
+
+- Migration `0010_activity_guides` (guides, each center's approved copies, background runs). Applied on PostgreSQL 16; the
+  main queries prepared against it; the SQL key matches the JS key (checked).
+- `src/activity-guides/*`, rules in `common/portage/activity-guides.ts` (schema, checks, prompt, key). Unit tests: 53 pass.
+- One guide per activity of the book (matched by domain, number and text, so re-importing the same book keeps them).
+  A center admin (or the platform owner) starts a background run that writes the missing ones, two at a time, with a daily
+  limit (`AI_GUIDES_DAILY_LIMIT`, default 300); progress and stop are available.
+- Each center approves or edits guides for itself; the platform owner never approves clinical text. Families see the
+  approved guide's steps in the weekly plan, and a new plan's explanation defaults to its summary.
+- e2e spec `test/e2e/activity-guides.e2e-spec.ts` (fake AI): written, **not run** here.
+- The errors report's default explanation per activity is the center's approved guide summary (else the book's note).
+- Flutter: in the activities book, under every activity from birth to three years, staff open "How to do it" (status,
+  approve, edit and approve, write again, withdraw); center admins and the platform owner get a panel to write the missing
+  guides with live progress and stop. In the weekly plan, under each activity, the family opens the approved guide's
+  steps. **Not built or analyzed** here (no Flutter SDK); `check_dart.py` and `gen.py` pass (806 keys).
+- Cost estimate (not measured): about 250 activities x one call each; check the provider's price page before a real run.

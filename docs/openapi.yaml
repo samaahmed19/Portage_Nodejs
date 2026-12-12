@@ -678,3 +678,53 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses: { '201': { description: Created } }
+  /activity-guides:
+    get:
+      operationId: list
+      summary: Phase 9b. Activities from birth to three years with their AI guide and this center's approval (center staff)
+      parameters:
+        - name: domainId
+          in: query
+          required: false
+          schema: { type: string }
+      responses: { '200': { description: OK } }
+  /activity-guides/job:
+    get:
+      operationId: job
+      responses: { '200': { description: OK } }
+  /activity-guides/job/stop:
+    post:
+      operationId: stop
+      responses: { '200': { description: OK } }
+  /activity-guides/generate:
+    post:
+      operationId: generate
+      summary: Phase 9b. Start a background run that writes the missing guides (center admins, platform owner)
+      responses: { '202': { description: Started }, '409': { description: GUIDE_JOB_RUNNING }, '429': { description: AI_LIMIT_REACHED } }
+  /activity-guides/activities/{activityId}/regenerate:
+    post:
+      operationId: regenerate
+      parameters:
+        - name: activityId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '201': { description: Created } }
+  /activity-guides/{id}/approval:
+    put:
+      operationId: approve
+      summary: Phase 9b. The center approves the guide (body content? to approve an edited copy)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '200': { description: OK } }
+    delete:
+      operationId: withdraw
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses: { '204': { description: Withdrawn } }

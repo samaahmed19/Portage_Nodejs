@@ -26,6 +26,7 @@ import { DevTeamModule } from './dev-team/dev-team.module';
 import { ShowcaseModule } from './bootstrap/showcase.module';
 import { AiModule } from './ai/ai.module';
 import { LanguageGamesModule } from './language-games/language-games.module';
+import { ActivityGuidesModule } from './activity-guides/activity-guides.module';
 
 const env: AppEnv = loadEnv();
 
@@ -52,6 +53,7 @@ const env: AppEnv = loadEnv();
     ShowcaseModule,
     AiModule,
     LanguageGamesModule,
+    ActivityGuidesModule,
   ],
   controllers: [HealthController],
   providers: [

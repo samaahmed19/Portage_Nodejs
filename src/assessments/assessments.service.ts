@@ -8,6 +8,7 @@ import { AuthUser, ChildRef, canManageChild, canSeeChild, isCenterAdmin, isPlatf
 import { StartCheck, checkStart } from '../common/portage/cycle-rules';
 import { generateCycleSessions } from '../cycles/session-schedule';
 import { uuidv7 } from '../common/text/ids';
+import { GUIDE_KEY_SQL } from '../common/portage/activity-guides';
 import { Result, checkAnswer, evaluateDomain, includedByAge, stageRange } from '../common/portage/assessment-rules';
 
 interface AssessmentRow {
@@ -522,10 +523,10 @@ export class AssessmentsService {
   async errors(actor: AuthUser, id: string) {
     const a = await this.loadAssessment(id);
     await this.access(actor, a, 'see');
-    const rows = await this.db.many<ItemRow & { name_ar: string; name_en: string; sort_order: number; notes: string | null; in_last_plan: boolean }>(
+    const rows = await this.db.many<ItemRow & { name_ar: string; name_en: string; sort_order: number; notes: string | null; in_last_plan: boolean; guide_summary: string | null }>(
       `SELECT i.id, i.domain_id, i.position, i.item_no, i.age_label, i.age_from_months, i.age_to_months, i.text_ar, i.text_en,
               i.result, i.answered_at, sa.acquired_at AS mastered_at, i.skipped, i.carried_from, i.prev_result,
-              d.name_ar, d.name_en, ad.sort_order, pa.notes,
+              d.name_ar, d.name_en, ad.sort_order, pa.notes, cg.content->>'summary' AS guide_summary,
               -- Phase 8: in the child's latest plan and not acquired yet: suggested again for the next plan.
               EXISTS (SELECT 1 FROM weekly_plan_items wi
                        WHERE wi.plan_id = (SELECT p.id FROM weekly_plans p WHERE p.child_id = $2 ORDER BY p.created_at DESC LIMIT 1)
@@ -535,9 +536,11 @@ export class AssessmentsService {
          JOIN assessment_domains ad ON ad.assessment_id = i.assessment_id AND ad.domain_id = i.domain_id
          LEFT JOIN skill_acquisitions sa ON sa.assessment_item_id = i.id
          LEFT JOIN portage_activities pa ON pa.id = i.activity_id
+         -- Phase 9b: this center's approved "how to practise" guide (its summary is the default explanation).
+         LEFT JOIN center_guides cg ON cg.center_id = $3 AND cg.guide_key = ${GUIDE_KEY_SQL('i.domain_id', 'i.item_no::text', 'i.text_ar')}
         WHERE i.assessment_id = $1 AND i.result = 'fail'
         ORDER BY ad.sort_order, i.position`,
-      [id, a.child_id],
+      [id, a.child_id, a.center_id],
     );
     const groups = new Map<string, { domainId: string; nameAr: string; nameEn: string; items: unknown[] }>();
     for (const r of rows) {
@@ -554,7 +557,7 @@ export class AssessmentsService {
         masteredAt: r.mastered_at,
         // Phase 8: the earlier result, the book's explanation, and "still open from the last plan".
         prevResult: r.prev_result,
-        explanation: r.notes,
+        explanation: r.guide_summary ?? r.notes,
         suggested: r.in_last_plan && r.mastered_at === null,
       });
       groups.set(r.domain_id, g);

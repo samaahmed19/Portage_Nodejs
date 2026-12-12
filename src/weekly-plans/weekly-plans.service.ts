@@ -17,6 +17,7 @@ import {
   planProgress,
 } from '../common/portage/plan-rules';
 import { CreatePlanDto } from './weekly-plans.dto';
+import { GUIDE_KEY_SQL, guideKey } from '../common/portage/activity-guides';
 
 interface PlanRow {
   id: string;
@@ -52,6 +53,7 @@ interface PlanItemRow {
   checked_by_name: string | null;
   mastered_at: Date | null;
   explanation: string | null;
+  guide: unknown | null;
 }
 
 const PLAN_SELECT = `
@@ -87,8 +89,10 @@ export class WeeklyPlansService {
     const items = await this.db.many<PlanItemRow>(
       `SELECT i.plan_id, i.id, i.assessment_item_id, i.domain_id, d.name_ar, d.name_en, i.position, i.item_no, i.age_label, i.text_ar, i.text_en,
               i.home_status, i.home_marked_at, i.check_result, i.checked_at, cu.display_name AS checked_by_name,
-              sa.acquired_at AS mastered_at, i.explanation
+              sa.acquired_at AS mastered_at, i.explanation, cg.content AS guide
          FROM weekly_plan_items i
+         JOIN weekly_plans wp ON wp.id = i.plan_id
+         LEFT JOIN center_guides cg ON cg.center_id = wp.center_id AND cg.guide_key = ${GUIDE_KEY_SQL('i.domain_id', 'i.item_no::text', 'i.text_ar')}
          JOIN portage_domains d ON d.id = i.domain_id
          LEFT JOIN skill_acquisitions sa ON sa.assessment_item_id = i.assessment_item_id
          LEFT JOIN users cu ON cu.id = i.checked_by
@@ -112,6 +116,8 @@ export class WeeklyPlansService {
           textEn: it.text_en,
           // Phase 8: what the family should do, in plain words (from the book's notes or the specialist).
           explanation: it.explanation,
+          // Phase 9b: the center's approved step-by-step guide for this activity, when there is one.
+          guide: it.guide,
           // Feature 4: the guardian's mark during the week and the specialist's re-test.
           homeStatus: it.home_status,
           homeMarkedAt: it.home_marked_at,
@@ -190,11 +196,23 @@ export class WeeklyPlansService {
         tx,
       );
       const byId = new Map(failed.map((f) => [f.id, f]));
+      // Phase 9b: the center's approved "how to practise" guides, by activity key.
+      const approved = new Map(
+        (
+          await this.db.many<{ guide_key: string; summary: string | null }>(
+            "SELECT guide_key, content->>'summary' AS summary FROM center_guides WHERE center_id = $1",
+            [ref.centerId],
+            tx,
+          )
+        ).map((g) => [g.guide_key, g.summary]),
+      );
       let pos = 0;
       for (const it of check.items) {
         const f = byId.get(it.id)!;
-        // Phase 8: every activity sent to the family carries an explanation: the specialist's words, or the book's notes.
-        const explanation = (dto.explanations?.[f.id] ?? '').trim() || f.notes?.trim() || null;
+        // Phase 8: every activity sent to the family carries an explanation: the specialist's words, the center's
+        // approved guide (phase 9b), or the book's notes.
+        const explanation =
+          (dto.explanations?.[f.id] ?? '').trim() || approved.get(guideKey(f.domain_id, f.item_no, f.text_ar))?.trim() || f.notes?.trim() || null;
         await this.db.exec(
           `INSERT INTO weekly_plan_items (id, plan_id, assessment_item_id, domain_id, position, item_no, age_label, text_ar, text_en, explanation)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,

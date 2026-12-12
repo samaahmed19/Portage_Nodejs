@@ -38,6 +38,8 @@ export interface AppEnv {
     baseUrl: string;
     /** Games one center may generate per day (cost guard). */
     dailyLimit: number;
+    /** Activity guides the whole platform may generate per day (cost guard). */
+    guidesDailyLimit: number;
     timeoutMs: number;
   };
 }
@@ -107,6 +109,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
       apiVersion: source.AI_API_VERSION || '2026-10-21',
       baseUrl: (source.AI_BASE_URL || 'https://api.anthropic.com').replace(/\/+$/, ''),
       dailyLimit: int(source.AI_DAILY_LIMIT, 40),
+      guidesDailyLimit: int(source.AI_GUIDES_DAILY_LIMIT, 300),
       timeoutMs: int(source.AI_TIMEOUT_MS, 60_000),
     },
   };

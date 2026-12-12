@@ -22,7 +22,7 @@ export const OWNER_ACTIONS = [
   'center.created', 'center.updated', 'center.backup_admin_reset',
   'staff.created', 'staff.deleted', 'staff.password_reset', 'staff.sessions_revoked',
   'account.password_reset', 'account.active', 'account.disabled', 'child.created', 'child.password_reset', 'child.reassigned',
-  'catalog.imported', 'catalog.restored', 'catalog.domain_updated',
+  'catalog.imported', 'catalog.restored', 'catalog.domain_updated', 'activity_guides.generation_started',
   'auth.login_failed', 'auth.password_changed', 'auth.sessions_revoked',
   'dev_team.updated', 'dev_team.photo_set', 'dev_team.photo_removed',
 ];
