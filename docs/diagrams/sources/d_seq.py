@@ -3,7 +3,7 @@
 Every message names a real method or route: Flutter repository methods in lib/features/*/data, HTTP routes from
 the controllers, service methods in src/*/*.service.ts, and the SQL each step runs.
 """
-from d_common import Diagram, Box, Frame, FreeLine, tw, FS, BRAND, INK, NOTE_FILL, NOTE_LINE, MUTED, _t
+from d_common import Diagram, Box, Frame, FreeLine, tw, FS, BRAND, INK, NOTE_FILL, NOTE_LINE, MUTED, _t, PAL, STEREO_ROLE
 
 TOP = 100          # first y under the title
 HEAD_H = 46
@@ -130,9 +130,10 @@ class Seq:
             d.extra.append(Box(x, TOP + HEAD_H, 0, bottom - TOP - HEAD_H, style="vline", behind=True))
             shape = "actor" if st == "actor" else "rect"
             if st == "actor":
-                d.extra.append(Box(x - w / 2, TOP + HEAD_H - 92, w, 92, lab, "actor", bold=True))
+                d.extra.append(Box(x - w / 2, TOP + HEAD_H - 92, w, 92, lab, "actor", bold=True, stroke=PAL["lilac"][0]))
             else:
-                d.extra.append(Box(x - w / 2, TOP, w, HEAD_H, lab, "rect", bold=True, stereo=st, fill="#EEF2FF"))
+                sk, fl = PAL[STEREO_ROLE.get(st, "blue")]
+                d.extra.append(Box(x - w / 2, TOP, w, HEAD_H, lab, "rect", bold=True, stereo=st, fill=fl, stroke=sk))
         d.extra = d.extra + acts + frames + deco
         d.W = max(X.values()) + max(heads) / 2 + 60
         d.H = bottom + 30

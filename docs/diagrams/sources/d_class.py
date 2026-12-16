@@ -51,6 +51,7 @@ def mult(d, a, b, kind, ta, hb, label=""):
 # ------------------------------------------------------------------------------------------------- 1 identity
 def c1():
     d = Diagram("CL01_identity_centers", "Class 1: centers, accounts and children", rankdir="TB", nodesep=0.6, ranksep=0.8)
+    d.accent = "blue"
     d.node("Center", "Center", "class", lines=[attrs("centers", ["id", "name", "code", "status", "phone"]), []])
     d.node("User", "User", "class", stereo="abstract", lines=[attrs("users", ["id", "role", "username", "display_name", "status", "locale", "failed_logins", "locked_until"]), []])
     d.node("Staff", "StaffMember", "class", lines=[attrs("users", ["is_admin", "is_main_admin", "is_guest"]), []])
@@ -77,6 +78,7 @@ def cols_of(t):
 # ------------------------------------------------------------------------------------------------- 2 catalog
 def c2():
     d = Diagram("CL02_catalog", "Class 2: the Portage activities book", rankdir="LR", nodesep=0.6, ranksep=0.9)
+    d.accent = "sage"
     d.node("Domain", "PortageDomain", "class", lines=[attrs("portage_domains", ["id", "name_ar", "name_en", "sort_order"]), []])
     d.node("Act", "PortageActivity", "class", lines=[attrs("portage_activities", ["id", "item_no", "age_from_months", "age_to_months", "text_ar"]), []])
     d.node("Ver", "CatalogVersion", "class", lines=[attrs("catalog_versions", ["id", "label", "activity_count", "created_at"]), []])
@@ -90,6 +92,7 @@ def c2():
 # ------------------------------------------------------------------------------------------------- 3 assessment
 def c3():
     d = Diagram("CL03_assessment", "Class 3: assessment of a child", rankdir="TB", nodesep=0.6, ranksep=0.8)
+    d.accent = "lilac"
     d.node("A", "Assessment", "class", lines=[attrs("assessments", ["id", "status", "child_age_months", "max_age_months", "stop_after_fails", "early_reason"]),
                                               ops("assessments/assessments.service.ts", ["start", "answer", "skipStage", "finish", "cancel"])])
     d.node("AD", "AssessmentDomain", "class", lines=[attrs("assessment_domains", ["status", "passed", "failed", "consecutive_fails", "stopped_at_position"]), []])
@@ -111,6 +114,7 @@ def c3():
 # ------------------------------------------------------------------------------------------------- 4 plans
 def c4():
     d = Diagram("CL04_plans_sessions", "Class 4: weekly plans, follow-up and the cycle", rankdir="TB", nodesep=0.6, ranksep=0.8)
+    d.accent = "sea"
     d.node("P", "WeeklyPlan", "class", lines=[attrs("weekly_plans", ["id", "status", "week_start", "notes"]),
                                               ops("weekly-plans/weekly-plans.service.ts", ["create", "markHome", "check"])])
     d.node("I", "WeeklyPlanItem", "class", lines=[attrs("weekly_plan_items", ["id", "item_no", "home_status", "check_result", "checked_at"]), []])
@@ -131,6 +135,7 @@ def c4():
 # ------------------------------------------------------------------------------------------------- 5 notifications, audit, team
 def c5():
     d = Diagram("CL05_notifications_audit_team", "Class 5: notifications, audit log and the team page", rankdir="LR", nodesep=0.5, ranksep=0.9)
+    d.accent = "sun"
     d.node("U", "User", "class", lines=[], fill="#EEF1F6")
     d.node("N", "Notification", "class", lines=[attrs("notifications", ["id", "kind", "entity", "count", "read_at"]),
                                                ops("notifications/notifications.service.ts", ["notify", "mine", "markRead"])])
@@ -148,6 +153,7 @@ def c5():
 # ------------------------------------------------------------------------------------------------- 6 AI
 def c6():
     d = Diagram("CL06_ai", "Class 6: generative AI: activity guides and language games", rankdir="TB", nodesep=0.55, ranksep=0.8)
+    d.accent = "coral"
     d.node("Prov", "AiProvider", "class", lines=[[("- backend: AiBackend", "")], ["+ isConfigured: bool", "+ json(req): JsonResult"]])
     d.node("G", "ActivityGuide", "class", lines=[attrs("activity_guides", ["id", "guide_key", "item_no", "status", "source_model", "prompt_version"]), []])
     d.node("CG", "CenterGuide", "class", lines=[attrs("center_guides", ["guide_key", "edited", "approved_at"]), []])

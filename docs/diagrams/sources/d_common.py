@@ -28,6 +28,72 @@ FILL = "#EEF2FF"
 FILL2 = "#F8FAFC"
 NOTE_FILL, NOTE_LINE = "#FEF3C7", "#B45309"
 MUTED = "#64748B"
+
+# Role colours from the app palette (border, light fill): one colour per kind of element, the same in every diagram.
+PAL = {
+    "blue": ("#3557C9", "#E8EDFB"),   # services, controllers, components, processes, actions
+    "sea": ("#2F7FD0", "#E3F0FD"),    # screens and boundaries, use cases, modules and functions
+    "sage": ("#25876F", "#DFF4EF"),   # interfaces, data stores, nodes
+    "sun": ("#B7791F", "#FEF3D6"),    # registries, decisions, databases
+    "coral": ("#C9503A", "#FDE8E2"),  # external systems, error results
+    "lilac": ("#7458C8", "#EFEAFB"),  # states, entities, actors, state holders and gateways
+}
+GREY = "#EEF1F6"
+LANE_FILLS = ["#E3F0FD", "#DFF4EF", "#FEF3D6", "#EFEAFB", "#FDE8E2"]
+
+STEREO_ROLE = {
+    "interface": "sage", "abstract": "sage", "sealed": "sage", "contract": "sage",
+    "registry": "sun", "use case": "sun", "inside one tx": "sun", "transaction": "sun", "Map<String, builder>": "sun",
+    "module": "sea", "function": "sea", "utility": "sea", "page": "sea", "widget": "sea", "boundary": "sea", "presentation": "sea",
+    "repository": "sea", "network": "sea", "dartz": "sea", "data": "sea", "storage": "sage", "layer": "blue",
+    "service": "blue", "controller": "blue", "Nest provider": "lilac", "context": "lilac", "gateway": "lilac", "control": "lilac",
+    "Cubit": "lilac", "state": "lilac", "observer": "sea", "client": "blue", "enumeration": "lilac",
+    "external": "coral", "external system": "coral", "software system": "blue", "container": "blue", "database": "sun",
+}
+
+
+def role_of(n, accent=None):
+    import re as _re
+    sh, st = n.shape, (n.stereo or "")
+    if st in STEREO_ROLE:
+        return STEREO_ROLE[st]
+    if sh == "entity":
+        return accent or "lilac"
+    if sh == "usecase":
+        return "sea"
+    if sh in ("actor", "state"):
+        return "lilac"
+    if sh == "choice":
+        return "sun"
+    if sh in ("store", "node"):
+        return "sage"
+    if sh == "external":
+        return "coral"
+    if sh == "database":
+        return "sun"
+    if sh in ("rounded", "rect") and _re.match(r"^(\d{3}\b|Sees \d{3}|Form shows \d{3}|\d{3} /)", n.label or ""):
+        return "coral"
+    if sh == "class" and accent:
+        return accent
+    return "blue"
+
+
+def paint(d):
+    """Give every node without an explicit colour the colour of its role; stubs drawn in grey stay grey."""
+    for n in d.nodes.values():
+        if n.shape in ("note", "initial", "final", "bar", "text"):
+            continue
+        if n.fill == GREY or n.fill == "#EEF1F6":
+            n.stroke = n.stroke or "#94A3B8"
+            continue
+        stroke, fill = PAL[role_of(n, getattr(d, "accent", None))]
+        n.stroke = n.stroke or stroke
+        n.fill = n.fill or fill
+    k = 0
+    for c in d.clusters.values():
+        if c.style == "lane" and not c.fill:
+            c.fill = LANE_FILLS[k % len(LANE_FILLS)]
+            k += 1
 FONT = "Arial"
 FS = 13
 
@@ -254,6 +320,7 @@ class Diagram:
     # -------- writers
     def save(self):
         self.W = max(self.W, tw(self.title, 16, True) + 60)
+        paint(self)
         write_drawio(self)
         write_svg(self)
         return self
@@ -324,7 +391,7 @@ def _html_label(n: Node):
         head = (f'<i style="font-size:11px">&laquo;{html.escape(n.stereo)}&raquo;</i><br>' if n.stereo else "")
         out = f'<div style="text-align:center;padding:4px">{head}<b>{html.escape(n.label)}</b></div>'
         for comp in n.lines:
-            out += '<hr style="margin:0;border:none;border-top:1px solid ' + BRAND + '">'
+            out += '<hr style="margin:0;border:none;border-top:1px solid ' + (n.stroke or BRAND) + '">'
             out += '<div style="text-align:left;padding:3px 8px;font-size:12px;line-height:17px">'
             out += "<br>".join(_rich(t) for t in comp) if comp else "&nbsp;"
             out += "</div>"

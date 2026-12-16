@@ -43,8 +43,12 @@ def rows(t):
     return allr
 
 
+ACCENT = {"ERD01": "blue", "ERD02": "sage", "ERD03": "lilac", "ERD04": "sea", "ERD05": "sun", "ERD06": "coral"}
+
+
 def draw(name, title, tables, stubs):
     d = Diagram(name, title, rankdir="TB", nodesep=0.55, ranksep=0.75, splines="spline")
+    d.accent = ACCENT[name[:5]]
     for t in tables:
         d.node(t, t, "entity", lines=[rows(S[t])])
     for s in stubs:
