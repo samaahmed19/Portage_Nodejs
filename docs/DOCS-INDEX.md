@@ -12,5 +12,6 @@
 | Book study file (each English paragraph + Arabic explanation, one tab per chapter) | `docs/study/Portage_Book_Study_AR.html`; regenerate `python3 docs/study/gen_study.py` |
 | Run locally (Windows + Ubuntu) | `docs/RUN-LOCAL.md` |
 | SOLID and design patterns (Arabic + English, tabs: backend, frontend, all places, before/after, left on purpose) | `docs/solid/Trisomy_SOLID_Patterns_Explained.html` (source `docs/solid/content.py`, build `python3 docs/solid/make_page.py`); book section 5.7 |
-| Changes per phase | `docs/CHANGES-1.md` … `docs/CHANGES-11.md` |
+| All diagrams in one draw.io file (one page per diagram) | `docs/diagrams/Trisomy_All_Diagrams.drawio` (build `python3 docs/diagrams/sources/combine.py`) |
+| Changes per phase | `docs/CHANGES-1.md` … `docs/CHANGES-12.md` |
 | API appendix data | `docs/book/src/api_routes.json`, regenerate `python3 docs/book/tools/api_routes.py` |

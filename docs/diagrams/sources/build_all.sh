@@ -7,3 +7,4 @@ python3 schema_from_sql.py ../../../migrations > schema.json
 for f in d_usecase d_erd d_class d_seq d_state d_activity d_arch d_solid; do python3 "$f.py"; done
 python3 verify.py
 python3 make_page.py
+python3 combine.py

@@ -288,7 +288,7 @@ function coverPage() {
     c(cover.faculty, 24, { after: 200 }),
     c('Graduation Project', 32, { after: 160 }),
     c(cover.title, 44, { after: 60 }),
-    c(PART === 'ch23' ? 'Chapter Two: Literature Review · Chapter Three: Market Research' : cover.subtitle, 24, { bold: false, italics: true, after: 240 }),
+    c(PART === 'ch23' ? 'Chapter Two: Literature Review' : cover.subtitle, 24, { bold: false, italics: true, after: 240 }),
     c('Prepared by', 26, { after: 100 }),
     team,
     c('Supervised by', 26, { before: 260 }),
@@ -345,9 +345,9 @@ const front = frontMatter();
 const body = [];
 if (PART === 'ch23') {
   // Chapters Two and Three, then only the references they cite (numbers kept as in the book).
-  const ch23 = fs.readFileSync(path.join(SRC, '02-lit-market.md'), 'utf8');
+  const ch23 = fs.readFileSync(path.join(SRC, '02-lit-review.md'), 'utf8');
   const cited = new Set([...ch23.matchAll(/\[(\d+)\]/g)].map((m) => m[1]));
-  const last = fs.readFileSync(path.join(SRC, '06-test-end.md'), 'utf8');
+  const last = fs.readFileSync(path.join(SRC, '09-backmatter.md'), 'utf8');
   const refs = last.slice(last.indexOf('# References'), last.indexOf('# Appendix A')).split('\n')
     .filter((l) => !/^\[\d+\]/.test(l) || cited.has(/^\[(\d+)\]/.exec(l)[1])).join('\n');
   body.push(...renderSource(ch23, state), ...renderSource(refs, state));
@@ -380,7 +380,7 @@ const pageProps = {
 const footer = () => new Footer({ children: [new Paragraph({ tabStops: [{ type: d.TabStopType.RIGHT, position: CONTENT_W }], border: { top: { style: BorderStyle.SINGLE, size: 4, color: '8EA0BF', space: 4 } }, children: [new TextRun({ text: 'Graduation Project 2026 / 2027 | Trisomy (Smart Portage)', font: FONT, size: 18, italics: true, color: '555555' }), new TextRun({ text: '\t', font: FONT, size: 18 }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 20 })] })] });
 
 const doc = new Document({
-  creator: 'Smart Portage team', title: PART === 'ch23' ? 'Smart Portage - Chapters Two and Three' : 'Smart Portage - Graduation Project Book',
+  creator: 'Smart Portage team', title: PART === 'ch23' ? 'Smart Portage - Chapter Two' : 'Smart Portage - Graduation Project Book',
   styles: {
     default: { document: { run: { font: FONT, size: BODY } } },
     paragraphStyles: [
