@@ -1,0 +1,3238 @@
+{
+ "centers": {
+  "name": "centers",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "name",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "code",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": true
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "phone",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "address",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "deleted_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [],
+  "migration": "0001"
+ },
+ "users": {
+  "name": "users",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "centers",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "role",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "is_admin",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "is_main_admin",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "is_hidden",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "username",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": true
+   },
+   {
+    "name": "display_name",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "password_hash",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "uses_default_password",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "locale",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "theme",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "photo_path",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "photo_version",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "sessions_valid_after",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "failed_logins",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "locked_until",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "last_login_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "deleted_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "is_guest",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "dashboard_layout",
+    "type": "jsonb",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "center_id"
+    ],
+    "table": "centers",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0001"
+ },
+ "children": {
+  "name": "children",
+  "cols": [
+   {
+    "name": "user_id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "specialist_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "full_name",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "name_en",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "birth_date",
+    "type": "date",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "age_months_at_entry",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "gender",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "guardian_name",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "guardian_relation",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "address",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "notes",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "profile_completed_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "user_id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "center_id",
+     "user_id"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "specialist_id"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   }
+  ],
+  "migration": "0001"
+ },
+ "user_contacts": {
+  "name": "user_contacts",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "user_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "centers",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "kind",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "value",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "normalized",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "label",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "is_primary",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "login_enabled",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "user_id"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id"
+    ],
+    "table": "centers",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0001"
+ },
+ "user_sessions": {
+  "name": "user_sessions",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "user_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "centers",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "device_id",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "device_name",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "platform",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "ip",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "user_agent",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "last_seen_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "revoked_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "revoked_reason",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "user_id"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id"
+    ],
+    "table": "centers",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0001"
+ },
+ "audit_logs": {
+  "name": "audit_logs",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "actor_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "action",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "entity",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "entity_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "meta",
+    "type": "jsonb",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "ip",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [],
+  "migration": "0001"
+ },
+ "portage_domains": {
+  "name": "portage_domains",
+  "cols": [
+   {
+    "name": "id",
+    "type": "text",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "name_ar",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "name_en",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "in_assessment",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [],
+  "migration": "0002"
+ },
+ "portage_activities": {
+  "name": "portage_activities",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "domain_id",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "portage_domains",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "item_no",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "age_label",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "age_from_months",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "age_to_months",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "text_ar",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "text_en",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "notes",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "deleted_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "domain_id"
+    ],
+    "table": "portage_domains",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0002"
+ },
+ "assessments": {
+  "name": "assessments",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "child_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "started_by",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "child_age_months",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "max_age_months",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "stop_after_fails",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "started_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "completed_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "completed_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "cancelled_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "early_reason",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "started_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "child_id"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   }
+  ],
+  "migration": "0002"
+ },
+ "assessment_domains": {
+  "name": "assessment_domains",
+  "cols": [
+   {
+    "name": "assessment_id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": {
+     "table": "assessments",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "domain_id",
+    "type": "text",
+    "null": false,
+    "pk": true,
+    "fk": {
+     "table": "portage_domains",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "total_items",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "passed",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "failed",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "consecutive_fails",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "stopped_at_position",
+    "type": "integer",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "finished_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "assessment_id",
+   "domain_id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "assessment_id"
+    ],
+    "table": "assessments",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "domain_id"
+    ],
+    "table": "portage_domains",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0002"
+ },
+ "assessment_items": {
+  "name": "assessment_items",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "assessment_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "assessments",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "domain_id",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "portage_domains",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "position",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "activity_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "portage_activities",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "item_no",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "age_label",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "age_from_months",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "age_to_months",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "text_ar",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "text_en",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "result",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "answered_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "answered_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "mastered_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "mastered_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "mastered_plan_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "weekly_plans",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "skipped",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "carried_from",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "assessments",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "prev_result",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "assessment_id"
+    ],
+    "table": "assessments",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "domain_id"
+    ],
+    "table": "portage_domains",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "activity_id"
+    ],
+    "table": "portage_activities",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "mastered_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "mastered_plan_id"
+    ],
+    "table": "weekly_plans",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "carried_from"
+    ],
+    "table": "assessments",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0002"
+ },
+ "weekly_plans": {
+  "name": "weekly_plans",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "child_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "assessment_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "created_by",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "week_start",
+    "type": "date",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "notes",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "archived_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "created_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "child_id"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "assessment_id"
+    ],
+    "table": "assessments",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   }
+  ],
+  "migration": "0003"
+ },
+ "weekly_plan_items": {
+  "name": "weekly_plan_items",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "plan_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "weekly_plans",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "assessment_item_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "assessment_items",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "domain_id",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "portage_domains",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "position",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "item_no",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "age_label",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "text_ar",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "text_en",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "home_status",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "home_marked_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "home_marked_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "check_result",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "checked_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "checked_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "explanation",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "plan_id"
+    ],
+    "table": "weekly_plans",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "assessment_item_id"
+    ],
+    "table": "assessment_items",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "domain_id"
+    ],
+    "table": "portage_domains",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "home_marked_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "checked_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0003"
+ },
+ "therapy_sessions": {
+  "name": "therapy_sessions",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "child_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "assessment_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "specialist_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "session_no",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "scheduled_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "duration_min",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "notes",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "marked_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "marked_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "marked_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "child_id"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "specialist_id"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "assessment_id"
+    ],
+    "table": "assessments",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   }
+  ],
+  "migration": "0005"
+ },
+ "notifications": {
+  "name": "notifications",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "user_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "kind",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "entity",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "entity_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "child_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "data",
+    "type": "jsonb",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "count",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "read_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "center_id",
+     "user_id"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   }
+  ],
+  "migration": "0006"
+ },
+ "dev_team": {
+  "name": "dev_team",
+  "cols": [
+   {
+    "name": "id",
+    "type": "smallint",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "members",
+    "type": "jsonb",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "version",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "updated_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0007"
+ },
+ "dev_team_photos": {
+  "name": "dev_team_photos",
+  "cols": [
+   {
+    "name": "member_id",
+    "type": "text",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "photo_path",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "version",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "member_id"
+  ],
+  "fks": [],
+  "migration": "0007"
+ },
+ "catalog_versions": {
+  "name": "catalog_versions",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "kind",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "label",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "rows",
+    "type": "jsonb",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "activity_count",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "is_default",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "created_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0008"
+ },
+ "skill_acquisitions": {
+  "name": "skill_acquisitions",
+  "cols": [
+   {
+    "name": "assessment_item_id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": {
+     "table": "assessment_items",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "child_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "domain_id",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "portage_domains",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "item_no",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "plan_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "weekly_plans",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "acquired_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "acquired_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "assessment_item_id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "assessment_item_id"
+    ],
+    "table": "assessment_items",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "domain_id"
+    ],
+    "table": "portage_domains",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "plan_id"
+    ],
+    "table": "weekly_plans",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "acquired_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "child_id"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   }
+  ],
+  "migration": "0008"
+ },
+ "language_games": {
+  "name": "language_games",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "child_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "plan_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "plan_item_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "weekly_plan_items",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "item_no",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "game_type",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "content",
+    "type": "jsonb",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "source_model",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "prompt_version",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "edited",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_by",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "approved_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "approved_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "plan_item_id"
+    ],
+    "table": "weekly_plan_items",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "created_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "approved_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "child_id"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "plan_id"
+    ],
+    "table": "weekly_plans",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   }
+  ],
+  "migration": "0009"
+ },
+ "language_game_attempts": {
+  "name": "language_game_attempts",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "game_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "child_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "total",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "correct",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "duration_sec",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "played_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "center_id",
+     "game_id"
+    ],
+    "table": "language_games",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "child_id"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   }
+  ],
+  "migration": "0009"
+ },
+ "activity_guides": {
+  "name": "activity_guides",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "guide_key",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "domain_id",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "portage_domains",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "item_no",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "activity_text",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "content",
+    "type": "jsonb",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "source_model",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "prompt_version",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "created_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "domain_id"
+    ],
+    "table": "portage_domains",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "created_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0010"
+ },
+ "center_guides": {
+  "name": "center_guides",
+  "cols": [
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": {
+     "table": "centers",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "guide_id",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": {
+     "table": "activity_guides",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "guide_key",
+    "type": "text",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "content",
+    "type": "jsonb",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "edited",
+    "type": "boolean",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "approved_by",
+    "type": "uuid",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "approved_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "center_id",
+   "guide_key"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "center_id"
+    ],
+    "table": "centers",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "guide_id"
+    ],
+    "table": "activity_guides",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id",
+     "approved_by"
+    ],
+    "table": "users",
+    "ref": [
+     "center_id",
+     "id"
+    ]
+   }
+  ],
+  "migration": "0010"
+ },
+ "guide_jobs": {
+  "name": "guide_jobs",
+  "cols": [
+   {
+    "name": "id",
+    "type": "uuid",
+    "null": false,
+    "pk": true,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "requested_by",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "users",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "center_id",
+    "type": "uuid",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "centers",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "domain_id",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": {
+     "table": "portage_domains",
+     "cols": [
+      "id"
+     ]
+    },
+    "unique": false,
+    "is_fk": true
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "total",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "done",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "failed",
+    "type": "integer",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "last_error",
+    "type": "text",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "started_at",
+    "type": "timestamptz",
+    "null": false,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   },
+   {
+    "name": "finished_at",
+    "type": "timestamptz",
+    "null": true,
+    "pk": false,
+    "fk": null,
+    "unique": false
+   }
+  ],
+  "pk": [
+   "id"
+  ],
+  "fks": [
+   {
+    "cols": [
+     "requested_by"
+    ],
+    "table": "users",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "center_id"
+    ],
+    "table": "centers",
+    "ref": [
+     "id"
+    ]
+   },
+   {
+    "cols": [
+     "domain_id"
+    ],
+    "table": "portage_domains",
+    "ref": [
+     "id"
+    ]
+   }
+  ],
+  "migration": "0010"
+ }
+}

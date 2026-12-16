@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trisomy diagrams explained</title><style>
+:root{--bg:#fff;--fg:#1B2140;--mut:#5b647d;--line:#dfe4f2;--brand:#3557C9;--card:#f8faff}
+@media (prefers-color-scheme:dark){:root{--bg:#121522;--fg:#e8ebf5;--mut:#a3abc2;--line:#2a3047;--brand:#8ea6ff;--card:#191d2e}
+ .img img{background:#fff}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:20px 16px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:22px}
+.tabs{display:flex;gap:8px;margin-top:12px}.tabs button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--brand);color:var(--brand);font-weight:600}
+.wrap{display:grid;grid-template-columns:220px 1fr;gap:24px;max-width:1200px;margin:0 auto;padding:16px}
+nav{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;gap:4px}nav a{color:var(--brand);text-decoration:none;padding:6px 0}
+h2{margin:32px 0 8px;font-size:20px;border-bottom:1px solid var(--line);padding-bottom:6px}.n{color:var(--mut);font-size:14px;font-weight:400}
+article{border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--card)}article h3{margin:0 0 6px;font-size:17px}
+.id{font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}.img{display:block;overflow:auto}.img img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+main{min-width:0}.meta{font-size:13px;color:var(--mut);overflow-wrap:anywhere}td,th,p,h3{overflow-wrap:anywhere}.meta a{color:var(--brand)}.ok{color:var(--mut)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:start}
+[hidden]{display:none!important}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static;flex-direction:row;flex-wrap:wrap;gap:4px 12px}}
+</style></head><body>
+<header><h1>Trisomy (Smart Portage): diagrams explained · شرح الديجرامز</h1>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-l="ar">العربي</button><button role="tab" aria-selected="false" data-l="en">English</button></div></header>
+<section data-lang="ar" dir="rtl" lang="ar"><div class="wrap"><nav><a href="#ar-UC">ديجرامز حالات الاستخدام (Use case)</a><a href="#ar-CL">ديجرامز الكلاسات (Class)</a><a href="#ar-SQ">ديجرامز التسلسل (Sequence)</a><a href="#ar-AC">ديجرامز النشاط (Activity)</a><a href="#ar-ST">ديجرامز الحالات (State machine)</a><a href="#ar-ERD">ديجرامز الكيانات والعلاقات (ERD)</a><a href="#ar-AR">ديجرامز المعمارية (Architecture)</a><a href="#ar-DFD">ديجرامز تدفق البيانات (DFD)</a><a href="#ar-PT">أنماط التصميم (Design patterns)</a><a href="#ar-status">جدول الحالة</a></nav><main><p>53 ديجرام لتطبيق Trisomy، متطلعين من كود برانش <code dir="ltr">phase-9-language-games</code> (المراحل 1 لـ 9b) يوم 16-12-2026.
+كل ديجرام ملف draw.io تقدر تفتحه وتعدله في diagrams.net، وجنبه صورة SVG وPNG. الـ ERD متولد من الـ 10 migrations، وسكريبت <code dir="ltr">sources/verify.py</code>
+بيدور على كل اسم في الديجرامز (جدول وعمود وكلاس ودالة وراوت وكود خطأ) في الكود، ومفيش ولا اسم ناقص.</p><h2 id="ar-UC">ديجرامز حالات الاستخدام (Use case) <span class="n">6</span></h2>
+<article id="ar-UC00_overview">
+<h3><span class="id" dir="ltr">UC00_overview</span> Overview of actors and goals</h3>
+<p>كل المستخدمين وأهم حاجة بيعملوها. المالك والأخصائي والطفل كلهم &#x27;مستخدم داخل بحسابه&#x27;، ومدير المركز أخصائي وزيادة، والضيف أخصائي بيقرا بس.</p>
+<a class="img" href="png/UC00_overview.png" target="_blank"><img loading="lazy" src="png/UC00_overview.png" alt="Overview of actors and goals"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC00_overview.drawio" download>UC00_overview.drawio</a> · <a href="svg/UC00_overview.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 0 names</span></p>
+</article>
+<article id="ar-UC01_platform_owner">
+<h3><span class="id" dir="ltr">UC01_platform_owner</span> Platform owner</h3>
+<p>المالك بيدير المراكز والحسابات وكتاب الأنشطة (الاستيراد لازم يعدي على معاينة، ونسخ الكتاب) وصفحة الفريق، وبيشغل ويوقف توليد الأدلة. مش بيشوف بيانات الأطفال العلاجية.</p>
+<a class="img" href="png/UC01_platform_owner.png" target="_blank"><img loading="lazy" src="png/UC01_platform_owner.png" alt="Platform owner"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC01_platform_owner.drawio" download>UC01_platform_owner.drawio</a> · <a href="svg/UC01_platform_owner.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 1 names</span></p>
+</article>
+<article id="ar-UC02_center_admin">
+<h3><span class="id" dir="ltr">UC02_center_admin</span> Center admin</h3>
+<p>المدير بيعمل كل حاجة الأخصائي بيعملها، وزيادة عليها إدارة الأخصائيين ولوحة المركز وسجل النشاط. وبدء التقييم بدري extend ومحتاج سبب.</p>
+<a class="img" href="png/UC02_center_admin.png" target="_blank"><img loading="lazy" src="png/UC02_center_admin.png" alt="Center admin"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC02_center_admin.drawio" download>UC02_center_admin.drawio</a> · <a href="svg/UC02_center_admin.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 1 names</span></p>
+</article>
+<article id="ar-UC03_specialist_children_assessment">
+<h3><span class="id" dir="ltr">UC03_specialist_children_assessment</span> Specialist: children and assessment</h3>
+<p>إضافة طفل بتعمل معاها دايما بيانات الدخول (include)، والإجابة بتشيك قاعدة العشرة، والإنهاء بيعمل 8 جلسات. وتخطي مرحلة سن اختياري (extend).</p>
+<a class="img" href="png/UC03_specialist_children_assessment.png" target="_blank"><img loading="lazy" src="png/UC03_specialist_children_assessment.png" alt="Specialist: children and assessment"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC03_specialist_children_assessment.drawio" download>UC03_specialist_children_assessment.drawio</a> · <a href="svg/UC03_specialist_children_assessment.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 1 names</span></p>
+</article>
+<article id="ar-UC04_specialist_plans_sessions_ai">
+<h3><span class="id" dir="ltr">UC04_specialist_plans_sessions_ai</span> Specialist: plans, sessions and AI review</h3>
+<p>عمل الخطة معاه شرح لكل بند وإشعار للأهل، وإعادة الاختبار ممكن يسجل مهارة اتقنت، ومسودات الذكاء الاصطناعي ممكن تتعدل قبل الموافقة.</p>
+<a class="img" href="png/UC04_specialist_plans_sessions_ai.png" target="_blank"><img loading="lazy" src="png/UC04_specialist_plans_sessions_ai.png" alt="Specialist: plans, sessions and AI review"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC04_specialist_plans_sessions_ai.drawio" download>UC04_specialist_plans_sessions_ai.drawio</a> · <a href="svg/UC04_specialist_plans_sessions_ai.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 0 names</span></p>
+</article>
+<article id="ar-UC05_child_family">
+<h3><span class="id" dir="ltr">UC05_child_family</span> Child and family</h3>
+<p>الأهل بيشوفوا الخطة ويعلموا كل نشاط في البيت، ويقروا الدليل لو موافق عليه، والطفل يلعب الألعاب الموافق عليها وكل لعبة بتتسجل.</p>
+<a class="img" href="png/UC05_child_family.png" target="_blank"><img loading="lazy" src="png/UC05_child_family.png" alt="Child and family"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC05_child_family.drawio" download>UC05_child_family.drawio</a> · <a href="svg/UC05_child_family.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 0 names</span></p>
+</article>
+<h2 id="ar-CL">ديجرامز الكلاسات (Class) <span class="n">7</span></h2>
+<article id="ar-CL01_identity_centers">
+<h3><span class="id" dir="ltr">CL01_identity_centers</span> Centers, accounts and children</h3>
+<p>المركز فيه مستخدمين كتير. المالك والأخصائي نوعين من User، وحساب الطفل ليه ملف واحد، وكل طفل متابعه أخصائي واحد بس. الخصائص متطلعة من الـ migrations نفسها.</p>
+<a class="img" href="png/CL01_identity_centers.png" target="_blank"><img loading="lazy" src="png/CL01_identity_centers.png" alt="Centers, accounts and children"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL01_identity_centers.drawio" download>CL01_identity_centers.drawio</a> · <a href="svg/CL01_identity_centers.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 8 names</span></p>
+</article>
+<article id="ar-CL02_catalog">
+<h3><span class="id" dir="ltr">CL02_catalog</span> The activities book</h3>
+<p>كل مجال فيه أنشطته، وCatalogService بيعاين ويحفظ ويعمل نسخة من الكتاب ويرجع لأي نسخة، وبيستخدم قواعد الكتالوج.</p>
+<a class="img" href="png/CL02_catalog.png" target="_blank"><img loading="lazy" src="png/CL02_catalog.png" alt="The activities book"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL02_catalog.drawio" download>CL02_catalog.drawio</a> · <a href="svg/CL02_catalog.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 10 names</span></p>
+</article>
+<article id="ar-CL03_assessment">
+<h3><span class="id" dir="ltr">CL03_assessment</span> Assessment</h3>
+<p>التقييم متكون من مجالات وبنود، وكل بند ممكن يبقى ليه مهارة مكتسبة واحدة. والقيم المسموحة (enum) هي نفس اللي في الداتابيز.</p>
+<a class="img" href="png/CL03_assessment.png" target="_blank"><img loading="lazy" src="png/CL03_assessment.png" alt="Assessment"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL03_assessment.drawio" download>CL03_assessment.drawio</a> · <a href="svg/CL03_assessment.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 14 names</span></p>
+</article>
+<article id="ar-CL04_plans_sessions">
+<h3><span class="id" dir="ltr">CL04_plans_sessions</span> Weekly plans and sessions</h3>
+<p>التقييم المكتمل بيطلع منه خطط أسبوعية، كل بند فيها بيستهدف نشاط الطفل فشل فيه، وكمان بيطلع منه دورة 8 جلسات بالظبط.</p>
+<a class="img" href="png/CL04_plans_sessions.png" target="_blank"><img loading="lazy" src="png/CL04_plans_sessions.png" alt="Weekly plans and sessions"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL04_plans_sessions.drawio" download>CL04_plans_sessions.drawio</a> · <a href="svg/CL04_plans_sessions.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 12 names</span></p>
+</article>
+<article id="ar-CL05_notifications_audit_team">
+<h3><span class="id" dir="ltr">CL05_notifications_audit_team</span> Notifications, audit and team page</h3>
+<p>كل مستخدم بتوصله إشعارات من 6 أنواع، وكل عملية بتتسجل في سجل التدقيق، وصفحة الفريق ليها صورة لكل عضو.</p>
+<a class="img" href="png/CL05_notifications_audit_team.png" target="_blank"><img loading="lazy" src="png/CL05_notifications_audit_team.png" alt="Notifications, audit and team page"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL05_notifications_audit_team.drawio" download>CL05_notifications_audit_team.drawio</a> · <a href="svg/CL05_notifications_audit_team.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 18 names</span></p>
+</article>
+<article id="ar-CL06_ai">
+<h3><span class="id" dir="ltr">CL06_ai</span> Generative AI classes</h3>
+<p>الخدمتين بتوع الذكاء الاصطناعي بيكلموا AiProvider واحد. شغلانة التوليد بتكتب الأدلة، وكل مركز بيوافق على نسخته، وبند الخطة ممكن يبقى ليه ألعاب وكل لعبة ليها محاولات.</p>
+<a class="img" href="png/CL06_ai.png" target="_blank"><img loading="lazy" src="png/CL06_ai.png" alt="Generative AI classes"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL06_ai.drawio" download>CL06_ai.drawio</a> · <a href="svg/CL06_ai.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 22 names</span></p>
+</article>
+<article id="ar-CL07_service_dependencies">
+<h3><span class="id" dir="ltr">CL07_service_dependencies</span> Service dependencies</h3>
+<p>جدول متطلع من الـ constructor بتاع كل service: كل واحدة بتعتمد على مين. كلهم بيستخدموا الداتابيز، وأغلبهم بيسجلوا في سجل التدقيق.</p>
+<a class="img" href="png/CL07_service_dependencies.png" target="_blank"><img loading="lazy" src="png/CL07_service_dependencies.png" alt="Service dependencies"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL07_service_dependencies.drawio" download>CL07_service_dependencies.drawio</a> · <a href="svg/CL07_service_dependencies.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 12 names</span></p>
+</article>
+<h2 id="ar-SQ">ديجرامز التسلسل (Sequence) <span class="n">9</span></h2>
+<article id="ar-SQ01_sign_in">
+<h3><span class="id" dir="ltr">SQ01_sign_in</span> Signing in</h3>
+<p>من شاشة الدخول لـ SessionCubit لحد AuthService. الباسورد الغلط والحساب المقفول والمعطل كلهم بياخدوا نفس الـ 401. الدخول الصح بيلغي الجلسة القديمة لنفس الجهاز ويحفظ التوكن، ولو بعدين جه 401 التطبيق بيخرج.</p>
+<a class="img" href="png/SQ01_sign_in.png" target="_blank"><img loading="lazy" src="png/SQ01_sign_in.png" alt="Signing in"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ01_sign_in.drawio" download>SQ01_sign_in.drawio</a> · <a href="svg/SQ01_sign_in.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 13 names</span></p>
+</article>
+<article id="ar-SQ02_create_child">
+<h3><span class="id" dir="ltr">SQ02_create_child</span> Adding a child</h3>
+<p>الأخصائي بيملا الفورم، والسيرفر بيتأكد من البيانات ويعمل اسم مستخدم مش متكرر وحساب بالباسورد الافتراضي، وبعدين ملف الطفل والتسجيل، ويرجع كارت بيانات الدخول.</p>
+<a class="img" href="png/SQ02_create_child.png" target="_blank"><img loading="lazy" src="png/SQ02_create_child.png" alt="Adding a child"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ02_create_child.drawio" download>SQ02_create_child.drawio</a> · <a href="svg/SQ02_create_child.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 14 names</span></p>
+</article>
+<article id="ar-SQ03_answer_item">
+<h3><span class="id" dir="ltr">SQ03_answer_item</span> Answering an item</h3>
+<p>جوه transaction واحدة التقييم بيتقفل، وcheckAnswer بترفض الإجابة لو المجال واقف أو مش بالترتيب، وبعد الحفظ evaluateDomain بتشوف المجال وقف ولا لأ ولو وقف بيتسجل.</p>
+<a class="img" href="png/SQ03_answer_item.png" target="_blank"><img loading="lazy" src="png/SQ03_answer_item.png" alt="Answering an item"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ03_answer_item.drawio" download>SQ03_answer_item.drawio</a> · <a href="svg/SQ03_answer_item.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 15 names</span></p>
+</article>
+<article id="ar-SQ04_weekly_plan">
+<h3><span class="id" dir="ltr">SQ04_weekly_plan</span> Building a weekly plan</h3>
+<p>من تقرير الأخطاء الأخصائي بيبعت البنود. السيرفر بيرفض لو التقييم مخلصش أو البند الطفل ما فشلش فيه، وبيأرشف الخطة القديمة ويضيف البنود ويبعت إشعار للأهل.</p>
+<a class="img" href="png/SQ04_weekly_plan.png" target="_blank"><img loading="lazy" src="png/SQ04_weekly_plan.png" alt="Building a weekly plan"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ04_weekly_plan.drawio" download>SQ04_weekly_plan.drawio</a> · <a href="svg/SQ04_weekly_plan.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 13 names</span></p>
+</article>
+<article id="ar-SQ05_home_and_recheck">
+<h3><span class="id" dir="ltr">SQ05_home_and_recheck</span> Home marks and re-test</h3>
+<p>الأهل بيعلموا عمل ولا ما عملش (على خطتهم النشطة بس) والأخصائي بيتبلغ. وفي الجلسة الأخصائي بيعيد الاختبار: لو اتقن بتتسجل مهارة والأهل بيتبلغوا، ولو مسح النتيجة بتتمسح.</p>
+<a class="img" href="png/SQ05_home_and_recheck.png" target="_blank"><img loading="lazy" src="png/SQ05_home_and_recheck.png" alt="Home marks and re-test"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ05_home_and_recheck.drawio" download>SQ05_home_and_recheck.drawio</a> · <a href="svg/SQ05_home_and_recheck.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 16 names</span></p>
+</article>
+<article id="ar-SQ06_import_book">
+<h3><span class="id" dir="ltr">SQ06_import_book</span> Importing the book</h3>
+<p>خطوتين: المعاينة بتقرا الملف وتشيكه من غير ما تحفظ حاجة، والتأكيد بيشيك تاني ويحفظ في transaction ويعمل نسخة جديدة من الكتاب ويسجل العملية.</p>
+<a class="img" href="png/SQ06_import_book.png" target="_blank"><img loading="lazy" src="png/SQ06_import_book.png" alt="Importing the book"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ06_import_book.drawio" download>SQ06_import_book.drawio</a> · <a href="svg/SQ06_import_book.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 10 names</span></p>
+</article>
+<article id="ar-SQ07_generate_game">
+<h3><span class="id" dir="ltr">SQ07_generate_game</span> Generating a language game</h3>
+<p>الأول تشيكات (الذكاء شغال، والخطة نشطة، والبند ينفع، والحد اليومي)، وبعدين لحد محاولتين للموديل لحد ما validateGame توافق، وبعدها مسودة. ولما الأخصائي يوافق القديمة بتتأرشف والأهل بيتبلغوا.</p>
+<a class="img" href="png/SQ07_generate_game.png" target="_blank"><img loading="lazy" src="png/SQ07_generate_game.png" alt="Generating a language game"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ07_generate_game.drawio" download>SQ07_generate_game.drawio</a> · <a href="svg/SQ07_generate_game.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 14 names</span></p>
+</article>
+<article id="ar-SQ08_guide_job">
+<h3><span class="id" dir="ltr">SQ08_guide_job</span> The guide run</h3>
+<p>startJob بتعمل شغلانة وتشغلها في الخلفية من غير ما تستنى (202). اتنين workers بيكتبوا الأدلة واحد واحد طول ما الشغلانة شغالة، وزرار Stop بيغير الحالة فيقفوا.</p>
+<a class="img" href="png/SQ08_guide_job.png" target="_blank"><img loading="lazy" src="png/SQ08_guide_job.png" alt="The guide run"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ08_guide_job.drawio" download>SQ08_guide_job.drawio</a> · <a href="svg/SQ08_guide_job.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 12 names</span></p>
+</article>
+<article id="ar-SQ09_notifications">
+<h3><span class="id" dir="ltr">SQ09_notifications</span> How a notification arrives</h3>
+<p>الـ service بتكتب الإشعار في نفس الـ transaction، ولو فيه إشعار مش مقروء عن نفس الحاجة بيتجمعوا. التطبيق بيشيك العدد كل دقيقة، ولما تفتح الجرس بيعرضهم ويعلمهم مقروءين.</p>
+<a class="img" href="png/SQ09_notifications.png" target="_blank"><img loading="lazy" src="png/SQ09_notifications.png" alt="How a notification arrives"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ09_notifications.drawio" download>SQ09_notifications.drawio</a> · <a href="svg/SQ09_notifications.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 9 names</span></p>
+</article>
+<h2 id="ar-AC">ديجرامز النشاط (Activity) <span class="n">6</span></h2>
+<article id="ar-AC01_domain_assessment">
+<h3><span class="id" dir="ltr">AC01_domain_assessment</span> Assessing one domain</h3>
+<p>البنود بترتيب الكتاب من سن الطفل، والنجاح من المرة اللي فاتت بيتنقل، وكل فشل بيزود العداد، والمجال بيقف لما العداد يوصل للحد، وإلا بيخلص لما البنود تخلص.</p>
+<a class="img" href="png/AC01_domain_assessment.png" target="_blank"><img loading="lazy" src="png/AC01_domain_assessment.png" alt="Assessing one domain"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC01_domain_assessment.drawio" download>AC01_domain_assessment.drawio</a> · <a href="svg/AC01_domain_assessment.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 2 names</span></p>
+</article>
+<article id="ar-AC02_full_cycle">
+<h3><span class="id" dir="ltr">AC02_full_cycle</span> The full cycle</h3>
+<p>حارات للأخصائي والسيرفر والأهل: تقييم، 8 جلسات، خطة، وبعدين تفرع: الأهل بيتمرنوا في البيت ولعبة اختيارية، ويرجعوا يتجمعوا في إعادة الاختبار الأسبوعية، لحد ما الـ 8 أسابيع يخلصوا ويتعمل تقييم جديد.</p>
+<a class="img" href="png/AC02_full_cycle.png" target="_blank"><img loading="lazy" src="png/AC02_full_cycle.png" alt="The full cycle"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC02_full_cycle.drawio" download>AC02_full_cycle.drawio</a> · <a href="svg/AC02_full_cycle.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 2 names</span></p>
+</article>
+<article id="ar-AC03_errors_to_plan">
+<h3><span class="id" dir="ltr">AC03_errors_to_plan</span> From the errors report to a plan</h3>
+<p>فيه شرطين: التقييم لازم يكون خلص، وكل بند لازم يكون الطفل فشل فيه. بعدها الخطة القديمة بتتأرشف والجديدة بتتحفظ والأهل بيتبلغوا، كله في transaction واحدة.</p>
+<a class="img" href="png/AC03_errors_to_plan.png" target="_blank"><img loading="lazy" src="png/AC03_errors_to_plan.png" alt="From the errors report to a plan"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC03_errors_to_plan.drawio" download>AC03_errors_to_plan.drawio</a> · <a href="svg/AC03_errors_to_plan.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 5 names</span></p>
+</article>
+<article id="ar-AC04_account_creation">
+<h3><span class="id" dir="ltr">AC04_account_creation</span> Who creates which account</h3>
+<p>المالك بيعمل المراكز ومديرها، والمدير بيعمل الأخصائيين، والأخصائي بيضيف الأطفال. والسيرفر بيشيك كله بنفس الطريقة ويرجع كارت الدخول أو أخطاء الخانات.</p>
+<a class="img" href="png/AC04_account_creation.png" target="_blank"><img loading="lazy" src="png/AC04_account_creation.png" alt="Who creates which account"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC04_account_creation.drawio" download>AC04_account_creation.drawio</a> · <a href="svg/AC04_account_creation.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 0 names</span></p>
+</article>
+<article id="ar-AC05_import_book">
+<h3><span class="id" dir="ltr">AC05_import_book</span> Importing the book</h3>
+<p>لو الملف فيه مشاكل بتتعرض لكل سطر ومفيش حاجة بتتحفظ. وإلا المالك يختار استبدال أو دمج، وكل استيراد بيبقى نسخة جديدة.</p>
+<a class="img" href="png/AC05_import_book.png" target="_blank"><img loading="lazy" src="png/AC05_import_book.png" alt="Importing the book"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC05_import_book.drawio" download>AC05_import_book.drawio</a> · <a href="svg/AC05_import_book.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 3 names</span></p>
+</article>
+<article id="ar-AC06_ai_review">
+<h3><span class="id" dir="ltr">AC06_ai_review</span> AI output needs a person</h3>
+<p>حارات للأخصائي والسيرفر والموديل: تشيكات، طلب، مراجعة بالكود مع محاولة تانية، وبعدين مسودة الأخصائي يعدلها أو يوافق أو يمسحها. ولو فيه خطأ الفلو بيقف بدري.</p>
+<a class="img" href="png/AC06_ai_review.png" target="_blank"><img loading="lazy" src="png/AC06_ai_review.png" alt="AI output needs a person"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC06_ai_review.drawio" download>AC06_ai_review.drawio</a> · <a href="svg/AC06_ai_review.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 3 names</span></p>
+</article>
+<h2 id="ar-ST">ديجرامز الحالات (State machine) <span class="n">7</span></h2>
+<article id="ar-ST01_assessment">
+<h3><span class="id" dir="ltr">ST01_assessment</span> Assessment states</h3>
+<p>التقييم بيبدأ in_progress وبيخلص completed لما كل المجالات تخلص أو تقف (وساعتها الجلسات بتتعمل)، أو cancelled. وبعد ما يتقفل أي تعديل بيرجع 409.</p>
+<a class="img" href="png/ST01_assessment.png" target="_blank"><img loading="lazy" src="png/ST01_assessment.png" alt="Assessment states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST01_assessment.drawio" download>ST01_assessment.drawio</a> · <a href="svg/ST01_assessment.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 7 names</span></p>
+</article>
+<article id="ar-ST02_assessment_domain">
+<h3><span class="id" dir="ltr">ST02_assessment_domain</span> Domain states</h3>
+<p>المجال pending وبعدين in_progress وبعدين يا stopped (فشل N مرات ورا بعض) يا completed، ولو رجعت آخر إجابة ممكن يرجع. والحالة بتتحسب من النتايج.</p>
+<a class="img" href="png/ST02_assessment_domain.png" target="_blank"><img loading="lazy" src="png/ST02_assessment_domain.png" alt="Domain states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST02_assessment_domain.drawio" download>ST02_assessment_domain.drawio</a> · <a href="svg/ST02_assessment_domain.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 3 names</span></p>
+</article>
+<article id="ar-ST03_weekly_plan_item">
+<h3><span class="id" dir="ltr">ST03_weekly_plan_item</span> Plan and item states</h3>
+<p>تلات حاجات مع بعض: الخطة (نشطة ← مؤرشفة لما تتعمل جديدة)، وعلامة الأهل في البيت، ونتيجة إعادة الاختبار (اتقن بيسجل مهارة، والمسح بيشيلها).</p>
+<a class="img" href="png/ST03_weekly_plan_item.png" target="_blank"><img loading="lazy" src="png/ST03_weekly_plan_item.png" alt="Plan and item states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST03_weekly_plan_item.drawio" download>ST03_weekly_plan_item.drawio</a> · <a href="svg/ST03_weekly_plan_item.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 7 names</span></p>
+</article>
+<article id="ar-ST04_therapy_session">
+<h3><span class="id" dir="ltr">ST04_therapy_session</span> Session states</h3>
+<p>الجلسة scheduled وبعدين done أو missed (من يومها بس) أو cancelled. تغيير الميعاد بيفضلها scheduled ويبلغ الأهل، وينفع ترجعها.</p>
+<a class="img" href="png/ST04_therapy_session.png" target="_blank"><img loading="lazy" src="png/ST04_therapy_session.png" alt="Session states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST04_therapy_session.drawio" download>ST04_therapy_session.drawio</a> · <a href="svg/ST04_therapy_session.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 6 names</span></p>
+</article>
+<article id="ar-ST05_language_game">
+<h3><span class="id" dir="ltr">ST05_language_game</span> Language game states</h3>
+<p>اللعبة draft وبعدين approved وبعدين archived. لو عدلت لعبة موافق عليها ترجع draft، ولو وافقت على لعبة تانية لنفس البند القديمة بتتأرشف. والطفل بيشوف الموافق عليها بس.</p>
+<a class="img" href="png/ST05_language_game.png" target="_blank"><img loading="lazy" src="png/ST05_language_game.png" alt="Language game states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST05_language_game.drawio" download>ST05_language_game.drawio</a> · <a href="svg/ST05_language_game.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 5 names</span></p>
+</article>
+<article id="ar-ST06_guide_job_and_guide">
+<h3><span class="id" dir="ltr">ST06_guide_job_and_guide</span> Guide run and guide states</h3>
+<p>الشغلانة running لحد ما تخلص أو تفشل أو تتوقف. والدليل current لحد ما يتعمل من جديد فيبقى replaced، والمركز بيشوفه بس بعد ما يوافق على نسخته.</p>
+<a class="img" href="png/ST06_guide_job_and_guide.png" target="_blank"><img loading="lazy" src="png/ST06_guide_job_and_guide.png" alt="Guide run and guide states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST06_guide_job_and_guide.drawio" download>ST06_guide_job_and_guide.drawio</a> · <a href="svg/ST06_guide_job_and_guide.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 6 names</span></p>
+</article>
+<article id="ar-ST07_account_and_center">
+<h3><span class="id" dir="ltr">ST07_account_and_center</span> Account and center states</h3>
+<p>الحساب active أو disabled (والتعطيل بيخرج كل الأجهزة)، و&#x27;مقفول&#x27; معناه active بس locked_until لسه ما جاش. والمركز الموقوف أعضاؤه بياخدوا 403.</p>
+<a class="img" href="png/ST07_account_and_center.png" target="_blank"><img loading="lazy" src="png/ST07_account_and_center.png" alt="Account and center states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST07_account_and_center.drawio" download>ST07_account_and_center.drawio</a> · <a href="svg/ST07_account_and_center.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 6 names</span></p>
+</article>
+<h2 id="ar-ERD">ديجرامز الكيانات والعلاقات (ERD) <span class="n">6</span></h2>
+<article id="ar-ERD01_identity_centers">
+<h3><span class="id" dir="ltr">ERD01_identity_centers</span> Centers, accounts and children</h3>
+<p>متولد من الـ migrations. المستخدم تابع لمركز، والطفل مربوط بالمستخدمين مرتين (حسابه والأخصائي) بمفاتيح مركبة فيها center_id، فمستحيل صف يشاور على مركز تاني.</p>
+<a class="img" href="png/ERD01_identity_centers.png" target="_blank"><img loading="lazy" src="png/ERD01_identity_centers.png" alt="Centers, accounts and children"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD01_identity_centers.drawio" download>ERD01_identity_centers.drawio</a> · <a href="svg/ERD01_identity_centers.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 28 names</span></p>
+</article>
+<article id="ar-ERD02_catalog">
+<h3><span class="id" dir="ltr">ERD02_catalog</span> The activities book</h3>
+<p>المجالات فيها الأنشطة، وكل استيراد بيتحفظ في catalog_versions.</p>
+<a class="img" href="png/ERD02_catalog.png" target="_blank"><img loading="lazy" src="png/ERD02_catalog.png" alt="The activities book"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD02_catalog.drawio" download>ERD02_catalog.drawio</a> · <a href="svg/ERD02_catalog.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 18 names</span></p>
+</article>
+<article id="ar-ERD03_assessment">
+<h3><span class="id" dir="ltr">ERD03_assessment</span> Assessment and verified skills</h3>
+<p>assessment_domains مفتاحها مركب من التقييم والمجال، والبنود نسخة من النشاط، وskill_acquisitions صف واحد لكل بند اتأكد.</p>
+<a class="img" href="png/ERD03_assessment.png" target="_blank"><img loading="lazy" src="png/ERD03_assessment.png" alt="Assessment and verified skills"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD03_assessment.drawio" download>ERD03_assessment.drawio</a> · <a href="svg/ERD03_assessment.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 33 names</span></p>
+</article>
+<article id="ar-ERD04_plans_cycle">
+<h3><span class="id" dir="ltr">ERD04_plans_cycle</span> Plans and sessions</h3>
+<p>الخطة تابعة لتقييم وطفل، وبند الخطة بيشاور على البند اللي فشل فيه، والجلسات تابعة لدورة التقييم.</p>
+<a class="img" href="png/ERD04_plans_cycle.png" target="_blank"><img loading="lazy" src="png/ERD04_plans_cycle.png" alt="Plans and sessions"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD04_plans_cycle.drawio" download>ERD04_plans_cycle.drawio</a> · <a href="svg/ERD04_plans_cycle.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 26 names</span></p>
+</article>
+<article id="ar-ERD05_notifications_audit_team">
+<h3><span class="id" dir="ltr">ERD05_notifications_audit_team</span> Notifications, audit and team</h3>
+<p>الإشعارات تابعة لمستخدم، وسجل التدقيق مالوش foreign keys علشان التاريخ يفضل حتى لو حاجة اتمسحت، وصفحة الفريق ليها جدولين.</p>
+<a class="img" href="png/ERD05_notifications_audit_team.png" target="_blank"><img loading="lazy" src="png/ERD05_notifications_audit_team.png" alt="Notifications, audit and team"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD05_notifications_audit_team.drawio" download>ERD05_notifications_audit_team.drawio</a> · <a href="svg/ERD05_notifications_audit_team.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 12 names</span></p>
+</article>
+<article id="ar-ERD06_ai">
+<h3><span class="id" dir="ltr">ERD06_ai</span> Generative AI tables</h3>
+<p>الألعاب تابعة لبند خطة وطفل ومعاها المحاولات، والأدلة تابعة لمجال، وcenter_guides نسخة المركز الموافق عليها، وguide_jobs بتتابع التشغيل.</p>
+<a class="img" href="png/ERD06_ai.png" target="_blank"><img loading="lazy" src="png/ERD06_ai.png" alt="Generative AI tables"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD06_ai.drawio" download>ERD06_ai.drawio</a> · <a href="svg/ERD06_ai.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 30 names</span></p>
+</article>
+<h2 id="ar-AR">ديجرامز المعمارية (Architecture) <span class="n">6</span></h2>
+<article id="ar-AR01_context">
+<h3><span class="id" dir="ltr">AR01_context</span> System context</h3>
+<p>النظام كصندوق واحد: 5 أنواع مستخدمين، ونظام خارجي واحد اختياري هو Claude API.</p>
+<a class="img" href="png/AR01_context.png" target="_blank"><img loading="lazy" src="png/AR01_context.png" alt="System context"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR01_context.drawio" download>AR01_context.drawio</a> · <a href="svg/AR01_context.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 1 names</span></p>
+</article>
+<article id="ar-AR02_backend_layers">
+<h3><span class="id" dir="ltr">AR02_backend_layers</span> Server layers</h3>
+<p>الطلب بيعدي على الـ guards وبعدين الـ controller وبعدين الـ service اللي بتستخدم القواعد والداتابيز، وAiProvider للموديل، وأي خطأ بيطلع بشكل JSON ثابت.</p>
+<a class="img" href="png/AR02_backend_layers.png" target="_blank"><img loading="lazy" src="png/AR02_backend_layers.png" alt="Server layers"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR02_backend_layers.drawio" download>AR02_backend_layers.drawio</a> · <a href="svg/AR02_backend_layers.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 8 names</span></p>
+</article>
+<article id="ar-AR03_flutter_layers">
+<h3><span class="id" dir="ltr">AR03_flutter_layers</span> Client layers</h3>
+<p>الشاشات بتستخدم الـ cubits والـ repositories، والـ repositories بتكلم ApiClient وترجع Either، وget_it هو اللي بيعملهم، والتوكن محفوظ في secure storage.</p>
+<a class="img" href="png/AR03_flutter_layers.png" target="_blank"><img loading="lazy" src="png/AR03_flutter_layers.png" alt="Client layers"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR03_flutter_layers.drawio" download>AR03_flutter_layers.drawio</a> · <a href="svg/AR03_flutter_layers.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 6 names</span></p>
+</article>
+<article id="ar-AR04_deployment">
+<h3><span class="id" dir="ltr">AR04_deployment</span> Deployment</h3>
+<p>سيرفر Oracle بـ Docker Compose: الـ Caddy المشترك بيعمل HTTPS ويبعت /api للـ API والباقي للويب، والداتابيز على شبكة داخلية وليها volume.</p>
+<a class="img" href="png/AR04_deployment.png" target="_blank"><img loading="lazy" src="png/AR04_deployment.png" alt="Deployment"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR04_deployment.drawio" download>AR04_deployment.drawio</a> · <a href="svg/AR04_deployment.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 2 names</span></p>
+</article>
+<article id="ar-AR05_tenant_isolation">
+<h3><span class="id" dir="ltr">AR05_tenant_isolation</span> Isolation between centers</h3>
+<p>الـ guard بيجيب المستخدم والجلسة والمركز من الداتابيز (مش من التوكن)، والـ service بتشيك الصلاحية على الطفل، والـ SQL والمفاتيح المركبة بيمنعوا أي تداخل، وأي مركز تاني بياخد 404.</p>
+<a class="img" href="png/AR05_tenant_isolation.png" target="_blank"><img loading="lazy" src="png/AR05_tenant_isolation.png" alt="Isolation between centers"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR05_tenant_isolation.drawio" download>AR05_tenant_isolation.drawio</a> · <a href="svg/AR05_tenant_isolation.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 8 names</span></p>
+</article>
+<article id="ar-AR06_ai_architecture">
+<h3><span class="id" dir="ltr">AR06_ai_architecture</span> AI with limits and a person</h3>
+<p>تشيكات وحد يومي قبل أي طلب، وAiProvider بيختار fake أو Claude، والرد بيتراجع بالكود، ويتحفظ مسودة (ومعاه اسم الموديل ونسخة البرومبت) لحد ما إنسان يوافق.</p>
+<a class="img" href="png/AR06_ai_architecture.png" target="_blank"><img loading="lazy" src="png/AR06_ai_architecture.png" alt="AI with limits and a person"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR06_ai_architecture.drawio" download>AR06_ai_architecture.drawio</a> · <a href="svg/AR06_ai_architecture.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 15 names</span></p>
+</article>
+<h2 id="ar-DFD">ديجرامز تدفق البيانات (DFD) <span class="n">3</span></h2>
+<article id="ar-DFD0_context">
+<h3><span class="id" dir="ltr">DFD0_context</span> DFD level 0</h3>
+<p>النظام كله كعملية واحدة رقم 0، ومعاه 4 جهات خارجية والبيانات اللي بتدخل وتطلع.</p>
+<a class="img" href="png/DFD0_context.png" target="_blank"><img loading="lazy" src="png/DFD0_context.png" alt="DFD level 0"></a>
+<p class="meta" dir="ltr"><a href="drawio/DFD0_context.drawio" download>DFD0_context.drawio</a> · <a href="svg/DFD0_context.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 0 names</span></p>
+</article>
+<article id="ar-DFD1_level1">
+<h3><span class="id" dir="ltr">DFD1_level1</span> DFD level 1</h3>
+<p>6 عمليات و6 مخازن بيانات: البنود اللي فشل فيها الطفل بتروح للخطة، وبنود الخطة بتروح للذكاء الاصطناعي، والأحداث بتروح للإشعارات.</p>
+<a class="img" href="png/DFD1_level1.png" target="_blank"><img loading="lazy" src="png/DFD1_level1.png" alt="DFD level 1"></a>
+<p class="meta" dir="ltr"><a href="drawio/DFD1_level1.drawio" download>DFD1_level1.drawio</a> · <a href="svg/DFD1_level1.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 0 names</span></p>
+</article>
+<article id="ar-DFD2_plan_follow_up">
+<h3><span class="id" dir="ltr">DFD2_plan_follow_up</span> DFD level 2: plan and follow up</h3>
+<p>العملية 4 من جوه: عمل الخطة، وعلامة البيت، وإعادة الاختبار وتسجيل المهارة، وتنظيم الجلسات، وكل واحدة بتكتب في مخزنها وبتبعت إشعارها.</p>
+<a class="img" href="png/DFD2_plan_follow_up.png" target="_blank"><img loading="lazy" src="png/DFD2_plan_follow_up.png" alt="DFD level 2: plan and follow up"></a>
+<p class="meta" dir="ltr"><a href="drawio/DFD2_plan_follow_up.drawio" download>DFD2_plan_follow_up.drawio</a> · <a href="svg/DFD2_plan_follow_up.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 9 names</span></p>
+</article>
+<h2 id="ar-PT">أنماط التصميم (Design patterns) <span class="n">3</span></h2>
+<article id="ar-PT01_ai_provider_strategy">
+<h3><span class="id" dir="ltr">PT01_ai_provider_strategy</span> One gateway for AI</h3>
+<p>استراتيجية بتتحدد من الإعدادات جوه كلاس واحد: الـ services بتنادي ai.json، وAiProvider بيقرا الإعدادات ويرد يا من fakeGame يا من Claude.</p>
+<a class="img" href="png/PT01_ai_provider_strategy.png" target="_blank"><img loading="lazy" src="png/PT01_ai_provider_strategy.png" alt="One gateway for AI"></a>
+<p class="meta" dir="ltr"><a href="drawio/PT01_ai_provider_strategy.drawio" download>PT01_ai_provider_strategy.drawio</a> · <a href="svg/PT01_ai_provider_strategy.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 9 names</span></p>
+</article>
+<article id="ar-PT02_repository_either">
+<h3><span class="id" dir="ltr">PT02_repository_either</span> Repository and Either</h3>
+<p>الشاشة عمرها ما بتكلم dio مباشرة: بتكلم repository بترجع Either، والشاشة يا تعرض الخطأ يا البيانات. وget_it بيعمل كل repository مرة واحدة.</p>
+<a class="img" href="png/PT02_repository_either.png" target="_blank"><img loading="lazy" src="png/PT02_repository_either.png" alt="Repository and Either"></a>
+<p class="meta" dir="ltr"><a href="drawio/PT02_repository_either.drawio" download>PT02_repository_either.drawio</a> · <a href="svg/PT02_repository_either.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 12 names</span></p>
+</article>
+<article id="ar-PT03_request_pipeline">
+<h3><span class="id" dir="ltr">PT03_request_pipeline</span> The request pipeline</h3>
+<p>سلسلة: الـ throttler والـ guard وتشيك الأدوار والـ validation كل واحد منهم ممكن يوقف الطلب، والـ filter بيحول أي خطأ لنفس شكل الرد.</p>
+<a class="img" href="png/PT03_request_pipeline.png" target="_blank"><img loading="lazy" src="png/PT03_request_pipeline.png" alt="The request pipeline"></a>
+<p class="meta" dir="ltr"><a href="drawio/PT03_request_pipeline.drawio" download>PT03_request_pipeline.drawio</a> · <a href="svg/PT03_request_pipeline.svg" target="_blank">SVG</a> · <span class="ok">متراجع على الكود: 7 names</span></p>
+</article><h2 id="ar-status">جدول الحالة</h2><div class="tw"><table><tr><th>الديجرام</th><th>النوع</th><th>الحالة</th><th>مطابق للكود؟</th></tr><tr><td dir='ltr'>AC01_domain_assessment</td><td>نشاط</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (2 اسم اتراجع)</td></tr><tr><td dir='ltr'>AC02_full_cycle</td><td>نشاط</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (2 اسم اتراجع)</td></tr><tr><td dir='ltr'>AC03_errors_to_plan</td><td>نشاط</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (5 اسم اتراجع)</td></tr><tr><td dir='ltr'>AC04_account_creation</td><td>نشاط</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (0 اسم اتراجع)</td></tr><tr><td dir='ltr'>AC05_import_book</td><td>نشاط</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (3 اسم اتراجع)</td></tr><tr><td dir='ltr'>AC06_ai_review</td><td>نشاط</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (3 اسم اتراجع)</td></tr><tr><td dir='ltr'>AR01_context</td><td>معمارية</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (1 اسم اتراجع)</td></tr><tr><td dir='ltr'>AR02_backend_layers</td><td>معمارية</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (8 اسم اتراجع)</td></tr><tr><td dir='ltr'>AR03_flutter_layers</td><td>معمارية</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (6 اسم اتراجع)</td></tr><tr><td dir='ltr'>AR04_deployment</td><td>معمارية</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (2 اسم اتراجع)</td></tr><tr><td dir='ltr'>AR05_tenant_isolation</td><td>معمارية</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (8 اسم اتراجع)</td></tr><tr><td dir='ltr'>AR06_ai_architecture</td><td>معمارية</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (15 اسم اتراجع)</td></tr><tr><td dir='ltr'>CL01_identity_centers</td><td>كلاسات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (8 اسم اتراجع)</td></tr><tr><td dir='ltr'>CL02_catalog</td><td>كلاسات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (10 اسم اتراجع)</td></tr><tr><td dir='ltr'>CL03_assessment</td><td>كلاسات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (14 اسم اتراجع)</td></tr><tr><td dir='ltr'>CL04_plans_sessions</td><td>كلاسات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (12 اسم اتراجع)</td></tr><tr><td dir='ltr'>CL05_notifications_audit_team</td><td>كلاسات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (18 اسم اتراجع)</td></tr><tr><td dir='ltr'>CL06_ai</td><td>كلاسات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (22 اسم اتراجع)</td></tr><tr><td dir='ltr'>CL07_service_dependencies</td><td>كلاسات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (12 اسم اتراجع)</td></tr><tr><td dir='ltr'>DFD0_context</td><td>تدفق بيانات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (0 اسم اتراجع)</td></tr><tr><td dir='ltr'>DFD1_level1</td><td>تدفق بيانات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (0 اسم اتراجع)</td></tr><tr><td dir='ltr'>DFD2_plan_follow_up</td><td>تدفق بيانات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (9 اسم اتراجع)</td></tr><tr><td dir='ltr'>ERD01_identity_centers</td><td>كيانات وعلاقات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (28 اسم اتراجع)</td></tr><tr><td dir='ltr'>ERD02_catalog</td><td>كيانات وعلاقات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (18 اسم اتراجع)</td></tr><tr><td dir='ltr'>ERD03_assessment</td><td>كيانات وعلاقات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (33 اسم اتراجع)</td></tr><tr><td dir='ltr'>ERD04_plans_cycle</td><td>كيانات وعلاقات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (26 اسم اتراجع)</td></tr><tr><td dir='ltr'>ERD05_notifications_audit_team</td><td>كيانات وعلاقات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (12 اسم اتراجع)</td></tr><tr><td dir='ltr'>ERD06_ai</td><td>كيانات وعلاقات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (30 اسم اتراجع)</td></tr><tr><td dir='ltr'>PT01_ai_provider_strategy</td><td>نمط تصميم</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (9 اسم اتراجع)</td></tr><tr><td dir='ltr'>PT02_repository_either</td><td>نمط تصميم</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (12 اسم اتراجع)</td></tr><tr><td dir='ltr'>PT03_request_pipeline</td><td>نمط تصميم</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (7 اسم اتراجع)</td></tr><tr><td dir='ltr'>SQ01_sign_in</td><td>تسلسل</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (13 اسم اتراجع)</td></tr><tr><td dir='ltr'>SQ02_create_child</td><td>تسلسل</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (14 اسم اتراجع)</td></tr><tr><td dir='ltr'>SQ03_answer_item</td><td>تسلسل</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (15 اسم اتراجع)</td></tr><tr><td dir='ltr'>SQ04_weekly_plan</td><td>تسلسل</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (13 اسم اتراجع)</td></tr><tr><td dir='ltr'>SQ05_home_and_recheck</td><td>تسلسل</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (16 اسم اتراجع)</td></tr><tr><td dir='ltr'>SQ06_import_book</td><td>تسلسل</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (10 اسم اتراجع)</td></tr><tr><td dir='ltr'>SQ07_generate_game</td><td>تسلسل</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (14 اسم اتراجع)</td></tr><tr><td dir='ltr'>SQ08_guide_job</td><td>تسلسل</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (12 اسم اتراجع)</td></tr><tr><td dir='ltr'>SQ09_notifications</td><td>تسلسل</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (9 اسم اتراجع)</td></tr><tr><td dir='ltr'>ST01_assessment</td><td>حالات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (7 اسم اتراجع)</td></tr><tr><td dir='ltr'>ST02_assessment_domain</td><td>حالات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (3 اسم اتراجع)</td></tr><tr><td dir='ltr'>ST03_weekly_plan_item</td><td>حالات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (7 اسم اتراجع)</td></tr><tr><td dir='ltr'>ST04_therapy_session</td><td>حالات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (6 اسم اتراجع)</td></tr><tr><td dir='ltr'>ST05_language_game</td><td>حالات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (5 اسم اتراجع)</td></tr><tr><td dir='ltr'>ST06_guide_job_and_guide</td><td>حالات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (6 اسم اتراجع)</td></tr><tr><td dir='ltr'>ST07_account_and_center</td><td>حالات</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (6 اسم اتراجع)</td></tr><tr><td dir='ltr'>UC00_overview</td><td>حالات استخدام</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (0 اسم اتراجع)</td></tr><tr><td dir='ltr'>UC01_platform_owner</td><td>حالات استخدام</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (1 اسم اتراجع)</td></tr><tr><td dir='ltr'>UC02_center_admin</td><td>حالات استخدام</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (1 اسم اتراجع)</td></tr><tr><td dir='ltr'>UC03_specialist_children_assessment</td><td>حالات استخدام</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (1 اسم اتراجع)</td></tr><tr><td dir='ltr'>UC04_specialist_plans_sessions_ai</td><td>حالات استخدام</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (0 اسم اتراجع)</td></tr><tr><td dir='ltr'>UC05_child_family</td><td>حالات استخدام</td><td>اترسم واتطلع واتفتح واتراجع</td><td>أيوه (0 اسم اتراجع)</td></tr></table></div></main></div></section>
+<section data-lang="en" dir="ltr" lang="en" hidden><div class="wrap"><nav><a href="#en-UC">Use case diagrams</a><a href="#en-CL">Class diagrams</a><a href="#en-SQ">Sequence diagrams</a><a href="#en-AC">Activity diagrams</a><a href="#en-ST">State machine diagrams</a><a href="#en-ERD">Entity relationship diagrams</a><a href="#en-AR">Architecture diagrams</a><a href="#en-DFD">Data flow diagrams</a><a href="#en-PT">Design patterns</a><a href="#en-status">Status table</a></nav><main><p>53 diagrams of Trisomy (Smart Portage), drawn from the code of branch <code>phase-9-language-games</code> (phases 1 to 9b) on 16 December 2026.
+Every diagram is a native draw.io file (open it in diagrams.net to edit), with an SVG and a PNG next to it. The ERDs are generated from the ten migrations, and
+<code>sources/verify.py</code> looks up every table, column, class, method, route and error code shown in the diagrams in the code (none is missing).</p><h2 id="en-UC">Use case diagrams <span class="n">6</span></h2>
+<article id="en-UC00_overview">
+<h3><span class="id" dir="ltr">UC00_overview</span> Overview of actors and goals</h3>
+<p>All six actors and their main goals. Owner, specialist and child inherit from &#x27;signed-in user&#x27;; the center admin inherits from the specialist; the guest is a read-only specialist.</p>
+<a class="img" href="png/UC00_overview.png" target="_blank"><img loading="lazy" src="png/UC00_overview.png" alt="Overview of actors and goals"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC00_overview.drawio" download>UC00_overview.drawio</a> · <a href="svg/UC00_overview.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 0 names</span></p>
+</article>
+<article id="en-UC01_platform_owner">
+<h3><span class="id" dir="ltr">UC01_platform_owner</span> Platform owner</h3>
+<p>Centers, accounts, the activities book (import with an «include» preview, versions) and the team page; starting and stopping the guide run. The owner never opens children&#x27;s clinical data.</p>
+<a class="img" href="png/UC01_platform_owner.png" target="_blank"><img loading="lazy" src="png/UC01_platform_owner.png" alt="Platform owner"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC01_platform_owner.drawio" download>UC01_platform_owner.drawio</a> · <a href="svg/UC01_platform_owner.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 1 names</span></p>
+</article>
+<article id="en-UC02_center_admin">
+<h3><span class="id" dir="ltr">UC02_center_admin</span> Center admin</h3>
+<p>Everything a specialist does, plus staff management, the center dashboard and the activity log. Starting an assessment early is an «extend» that needs a reason.</p>
+<a class="img" href="png/UC02_center_admin.png" target="_blank"><img loading="lazy" src="png/UC02_center_admin.png" alt="Center admin"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC02_center_admin.drawio" download>UC02_center_admin.drawio</a> · <a href="svg/UC02_center_admin.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 1 names</span></p>
+</article>
+<article id="en-UC03_specialist_children_assessment">
+<h3><span class="id" dir="ltr">UC03_specialist_children_assessment</span> Specialist: children and assessment</h3>
+<p>Adding a child always «include»s generating the sign-in card; answering always includes the stop-after-ten check; finishing includes creating the 8 sessions; skipping an age stage «extend»s the assessment.</p>
+<a class="img" href="png/UC03_specialist_children_assessment.png" target="_blank"><img loading="lazy" src="png/UC03_specialist_children_assessment.png" alt="Specialist: children and assessment"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC03_specialist_children_assessment.drawio" download>UC03_specialist_children_assessment.drawio</a> · <a href="svg/UC03_specialist_children_assessment.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 1 names</span></p>
+</article>
+<article id="en-UC04_specialist_plans_sessions_ai">
+<h3><span class="id" dir="ltr">UC04_specialist_plans_sessions_ai</span> Specialist: plans, sessions and AI review</h3>
+<p>Building the plan includes the explanation per item and notifying the family; re-testing may extend to recording a mastered skill; AI drafts may be edited before approving.</p>
+<a class="img" href="png/UC04_specialist_plans_sessions_ai.png" target="_blank"><img loading="lazy" src="png/UC04_specialist_plans_sessions_ai.png" alt="Specialist: plans, sessions and AI review"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC04_specialist_plans_sessions_ai.drawio" download>UC04_specialist_plans_sessions_ai.drawio</a> · <a href="svg/UC04_specialist_plans_sessions_ai.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 0 names</span></p>
+</article>
+<article id="en-UC05_child_family">
+<h3><span class="id" dir="ltr">UC05_child_family</span> Child and family</h3>
+<p>The family reads the plan, marks each activity at home, reads the approved guide (an «extend» shown only when a guide is approved) and plays approved games, each play recorded.</p>
+<a class="img" href="png/UC05_child_family.png" target="_blank"><img loading="lazy" src="png/UC05_child_family.png" alt="Child and family"></a>
+<p class="meta" dir="ltr"><a href="drawio/UC05_child_family.drawio" download>UC05_child_family.drawio</a> · <a href="svg/UC05_child_family.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 0 names</span></p>
+</article>
+<h2 id="en-CL">Class diagrams <span class="n">7</span></h2>
+<article id="en-CL01_identity_centers">
+<h3><span class="id" dir="ltr">CL01_identity_centers</span> Centers, accounts and children</h3>
+<p>A center employs many users (composition). PlatformOwner and StaffMember specialise User; a child account owns one ChildProfile and is followed by exactly one specialist. Attributes come from the migrations.</p>
+<a class="img" href="png/CL01_identity_centers.png" target="_blank"><img loading="lazy" src="png/CL01_identity_centers.png" alt="Centers, accounts and children"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL01_identity_centers.drawio" download>CL01_identity_centers.drawio</a> · <a href="svg/CL01_identity_centers.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 8 names</span></p>
+</article>
+<article id="en-CL02_catalog">
+<h3><span class="id" dir="ltr">CL02_catalog</span> The activities book</h3>
+<p>A Portage domain contains its activities; CatalogService previews, commits, snapshots versions and restores them, using the pure catalog rules.</p>
+<a class="img" href="png/CL02_catalog.png" target="_blank"><img loading="lazy" src="png/CL02_catalog.png" alt="The activities book"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL02_catalog.drawio" download>CL02_catalog.drawio</a> · <a href="svg/CL02_catalog.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 10 names</span></p>
+</article>
+<article id="en-CL03_assessment">
+<h3><span class="id" dir="ltr">CL03_assessment</span> Assessment</h3>
+<p>An assessment is composed of one AssessmentDomain per domain and its AssessmentItems; an item can lead to one SkillAcquisition. The enumerations are the CHECK lists in the database.</p>
+<a class="img" href="png/CL03_assessment.png" target="_blank"><img loading="lazy" src="png/CL03_assessment.png" alt="Assessment"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL03_assessment.drawio" download>CL03_assessment.drawio</a> · <a href="svg/CL03_assessment.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 14 names</span></p>
+</article>
+<article id="en-CL04_plans_sessions">
+<h3><span class="id" dir="ltr">CL04_plans_sessions</span> Weekly plans and sessions</h3>
+<p>A completed assessment leads to weekly plans (each with items that target failed assessment items) and owns a cycle of exactly 8 therapy sessions.</p>
+<a class="img" href="png/CL04_plans_sessions.png" target="_blank"><img loading="lazy" src="png/CL04_plans_sessions.png" alt="Weekly plans and sessions"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL04_plans_sessions.drawio" download>CL04_plans_sessions.drawio</a> · <a href="svg/CL04_plans_sessions.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 12 names</span></p>
+</article>
+<article id="en-CL05_notifications_audit_team">
+<h3><span class="id" dir="ltr">CL05_notifications_audit_team</span> Notifications, audit and team page</h3>
+<p>Each user receives notifications of six kinds; every action leaves an AuditLog row with an optional actor; the team page keeps one photo per member.</p>
+<a class="img" href="png/CL05_notifications_audit_team.png" target="_blank"><img loading="lazy" src="png/CL05_notifications_audit_team.png" alt="Notifications, audit and team page"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL05_notifications_audit_team.drawio" download>CL05_notifications_audit_team.drawio</a> · <a href="svg/CL05_notifications_audit_team.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 18 names</span></p>
+</article>
+<article id="en-CL06_ai">
+<h3><span class="id" dir="ltr">CL06_ai</span> Generative AI classes</h3>
+<p>Both AI services depend on one AiProvider. A guide job writes ActivityGuides; a center approves its own CenterGuide copy; a plan item can have language games, each with attempts.</p>
+<a class="img" href="png/CL06_ai.png" target="_blank"><img loading="lazy" src="png/CL06_ai.png" alt="Generative AI classes"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL06_ai.drawio" download>CL06_ai.drawio</a> · <a href="svg/CL06_ai.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 22 names</span></p>
+</article>
+<article id="en-CL07_service_dependencies">
+<h3><span class="id" dir="ltr">CL07_service_dependencies</span> Service dependencies</h3>
+<p>A matrix read from each service&#x27;s constructor: which shared services and settings it receives. Every service uses DbService and most use AuditService.</p>
+<a class="img" href="png/CL07_service_dependencies.png" target="_blank"><img loading="lazy" src="png/CL07_service_dependencies.png" alt="Service dependencies"></a>
+<p class="meta" dir="ltr"><a href="drawio/CL07_service_dependencies.drawio" download>CL07_service_dependencies.drawio</a> · <a href="svg/CL07_service_dependencies.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 12 names</span></p>
+</article>
+<h2 id="en-SQ">Sequence diagrams <span class="n">9</span></h2>
+<article id="en-SQ01_sign_in">
+<h3><span class="id" dir="ltr">SQ01_sign_in</span> Signing in</h3>
+<p>From the login page through SessionCubit and dio to AuthService. Wrong password, locked and disabled accounts get the same 401; a valid login revokes the same device&#x27;s old session and stores the token. A later 401 signs the app out.</p>
+<a class="img" href="png/SQ01_sign_in.png" target="_blank"><img loading="lazy" src="png/SQ01_sign_in.png" alt="Signing in"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ01_sign_in.drawio" download>SQ01_sign_in.drawio</a> · <a href="svg/SQ01_sign_in.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 13 names</span></p>
+</article>
+<article id="en-SQ02_create_child">
+<h3><span class="id" dir="ltr">SQ02_create_child</span> Adding a child</h3>
+<p>The specialist fills the form; ChildrenService validates, asks AccountsService for a unique username and creates the child user with the default password, then the children row and the audit row, and returns the sign-in card.</p>
+<a class="img" href="png/SQ02_create_child.png" target="_blank"><img loading="lazy" src="png/SQ02_create_child.png" alt="Adding a child"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ02_create_child.drawio" download>SQ02_create_child.drawio</a> · <a href="svg/SQ02_create_child.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 14 names</span></p>
+</article>
+<article id="en-SQ03_answer_item">
+<h3><span class="id" dir="ltr">SQ03_answer_item</span> Answering an item</h3>
+<p>Inside one transaction the assessment is locked, checkAnswer() refuses answers after a stop or out of order (409), the result is saved and evaluateDomain() decides if the domain just stopped, which is audited.</p>
+<a class="img" href="png/SQ03_answer_item.png" target="_blank"><img loading="lazy" src="png/SQ03_answer_item.png" alt="Answering an item"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ03_answer_item.drawio" download>SQ03_answer_item.drawio</a> · <a href="svg/SQ03_answer_item.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 15 names</span></p>
+</article>
+<article id="en-SQ04_weekly_plan">
+<h3><span class="id" dir="ltr">SQ04_weekly_plan</span> Building a weekly plan</h3>
+<p>From the errors report the specialist sends the chosen items. The server refuses an unfinished assessment (409) or items the child did not fail (400), archives the old plan, inserts the items in a loop and notifies the family.</p>
+<a class="img" href="png/SQ04_weekly_plan.png" target="_blank"><img loading="lazy" src="png/SQ04_weekly_plan.png" alt="Building a weekly plan"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ04_weekly_plan.drawio" download>SQ04_weekly_plan.drawio</a> · <a href="svg/SQ04_weekly_plan.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 13 names</span></p>
+</article>
+<article id="en-SQ05_home_and_recheck">
+<h3><span class="id" dir="ltr">SQ05_home_and_recheck</span> Home marks and re-test</h3>
+<p>The family marks done or not done (only on its own, active plan) and the specialist is notified; in the session the specialist re-tests: mastered writes a skill_acquisitions row and notifies the family, clearing it deletes the row.</p>
+<a class="img" href="png/SQ05_home_and_recheck.png" target="_blank"><img loading="lazy" src="png/SQ05_home_and_recheck.png" alt="Home marks and re-test"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ05_home_and_recheck.drawio" download>SQ05_home_and_recheck.drawio</a> · <a href="svg/SQ05_home_and_recheck.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 16 names</span></p>
+</article>
+<article id="en-SQ06_import_book">
+<h3><span class="id" dir="ltr">SQ06_import_book</span> Importing the book</h3>
+<p>Two steps: preview parses and validates the file and saves nothing; commit validates again, applies the rows in a transaction, snapshots a new catalog version and audits the import.</p>
+<a class="img" href="png/SQ06_import_book.png" target="_blank"><img loading="lazy" src="png/SQ06_import_book.png" alt="Importing the book"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ06_import_book.drawio" download>SQ06_import_book.drawio</a> · <a href="svg/SQ06_import_book.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 10 names</span></p>
+</article>
+<article id="en-SQ07_generate_game">
+<h3><span class="id" dir="ltr">SQ07_generate_game</span> Generating a language game</h3>
+<p>Checks first (AI on, plan active, item eligible, daily limit), then up to two calls to the model until validateGame() is happy, then a draft. Approving archives the old game and notifies the family.</p>
+<a class="img" href="png/SQ07_generate_game.png" target="_blank"><img loading="lazy" src="png/SQ07_generate_game.png" alt="Generating a language game"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ07_generate_game.drawio" download>SQ07_generate_game.drawio</a> · <a href="svg/SQ07_generate_game.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 14 names</span></p>
+</article>
+<article id="en-SQ08_guide_job">
+<h3><span class="id" dir="ltr">SQ08_guide_job</span> The guide run</h3>
+<p>startJob() inserts a running job and starts run() without waiting (202). Two workers write guides one by one while the job is still running; Stop flips the status and the workers end.</p>
+<a class="img" href="png/SQ08_guide_job.png" target="_blank"><img loading="lazy" src="png/SQ08_guide_job.png" alt="The guide run"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ08_guide_job.drawio" download>SQ08_guide_job.drawio</a> · <a href="svg/SQ08_guide_job.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 12 names</span></p>
+</article>
+<article id="en-SQ09_notifications">
+<h3><span class="id" dir="ltr">SQ09_notifications</span> How a notification arrives</h3>
+<p>A service writes the notification in its own transaction, merging it with an unread one about the same thing; the app checks the unread count every minute, lists items when the bell opens and marks them read.</p>
+<a class="img" href="png/SQ09_notifications.png" target="_blank"><img loading="lazy" src="png/SQ09_notifications.png" alt="How a notification arrives"></a>
+<p class="meta" dir="ltr"><a href="drawio/SQ09_notifications.drawio" download>SQ09_notifications.drawio</a> · <a href="svg/SQ09_notifications.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 9 names</span></p>
+</article>
+<h2 id="en-AC">Activity diagrams <span class="n">6</span></h2>
+<article id="en-AC01_domain_assessment">
+<h3><span class="id" dir="ltr">AC01_domain_assessment</span> Assessing one domain</h3>
+<p>Items in book order from the child&#x27;s age; passes from last time are carried over; a fail adds to the run of fails, and the domain stops when the run reaches stop_after_fails, otherwise completes when no items are left.</p>
+<a class="img" href="png/AC01_domain_assessment.png" target="_blank"><img loading="lazy" src="png/AC01_domain_assessment.png" alt="Assessing one domain"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC01_domain_assessment.drawio" download>AC01_domain_assessment.drawio</a> · <a href="svg/AC01_domain_assessment.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 2 names</span></p>
+</article>
+<article id="en-AC02_full_cycle">
+<h3><span class="id" dir="ltr">AC02_full_cycle</span> The full cycle</h3>
+<p>Swimlanes for the specialist, the server and the family: assessment, 8 sessions, weekly plan, a fork into the family&#x27;s home practice and the optional AI game, joined again for the weekly re-test, until 8 weeks pass and the child is re-assessed.</p>
+<a class="img" href="png/AC02_full_cycle.png" target="_blank"><img loading="lazy" src="png/AC02_full_cycle.png" alt="The full cycle"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC02_full_cycle.drawio" download>AC02_full_cycle.drawio</a> · <a href="svg/AC02_full_cycle.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 2 names</span></p>
+</article>
+<article id="en-AC03_errors_to_plan">
+<h3><span class="id" dir="ltr">AC03_errors_to_plan</span> From the errors report to a plan</h3>
+<p>Two decisions guard the plan: the assessment must be completed (409 otherwise) and every chosen item must be failed in it (400 otherwise); then the old plan is archived, the new one inserted and the family notified, in one transaction.</p>
+<a class="img" href="png/AC03_errors_to_plan.png" target="_blank"><img loading="lazy" src="png/AC03_errors_to_plan.png" alt="From the errors report to a plan"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC03_errors_to_plan.drawio" download>AC03_errors_to_plan.drawio</a> · <a href="svg/AC03_errors_to_plan.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 5 names</span></p>
+</article>
+<article id="en-AC04_account_creation">
+<h3><span class="id" dir="ltr">AC04_account_creation</span> Who creates which account</h3>
+<p>The owner creates centers and their main admin, the admin creates specialists, the specialist adds children; the server validates every request the same way and returns a sign-in card or field errors.</p>
+<a class="img" href="png/AC04_account_creation.png" target="_blank"><img loading="lazy" src="png/AC04_account_creation.png" alt="Who creates which account"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC04_account_creation.drawio" download>AC04_account_creation.drawio</a> · <a href="svg/AC04_account_creation.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 0 names</span></p>
+</article>
+<article id="en-AC05_import_book">
+<h3><span class="id" dir="ltr">AC05_import_book</span> Importing the book</h3>
+<p>Problems in the file are shown per row and nothing is saved; otherwise the owner chooses replace (soft-delete missing activities) or merge, and every import becomes a new version.</p>
+<a class="img" href="png/AC05_import_book.png" target="_blank"><img loading="lazy" src="png/AC05_import_book.png" alt="Importing the book"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC05_import_book.drawio" download>AC05_import_book.drawio</a> · <a href="svg/AC05_import_book.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 3 names</span></p>
+</article>
+<article id="en-AC06_ai_review">
+<h3><span class="id" dir="ltr">AC06_ai_review</span> AI output needs a person</h3>
+<p>Lanes for the specialist, the server and the AI provider: checks, a call, validation with one retry, then a draft that the specialist edits, approves or deletes. Errors end the flow early.</p>
+<a class="img" href="png/AC06_ai_review.png" target="_blank"><img loading="lazy" src="png/AC06_ai_review.png" alt="AI output needs a person"></a>
+<p class="meta" dir="ltr"><a href="drawio/AC06_ai_review.drawio" download>AC06_ai_review.drawio</a> · <a href="svg/AC06_ai_review.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 3 names</span></p>
+</article>
+<h2 id="en-ST">State machine diagrams <span class="n">7</span></h2>
+<article id="en-ST01_assessment">
+<h3><span class="id" dir="ltr">ST01_assessment</span> Assessment states</h3>
+<p>in_progress → completed (when every domain is completed or stopped; the cycle&#x27;s sessions are created) or cancelled. A closed assessment answers 409 ASSESSMENT_LOCKED.</p>
+<a class="img" href="png/ST01_assessment.png" target="_blank"><img loading="lazy" src="png/ST01_assessment.png" alt="Assessment states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST01_assessment.drawio" download>ST01_assessment.drawio</a> · <a href="svg/ST01_assessment.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 7 names</span></p>
+</article>
+<article id="en-ST02_assessment_domain">
+<h3><span class="id" dir="ltr">ST02_assessment_domain</span> Domain states</h3>
+<p>pending → in_progress → stopped (N fails in a row) or completed; undoing the last answer can move it back. The state is computed by evaluateDomain() from the results.</p>
+<a class="img" href="png/ST02_assessment_domain.png" target="_blank"><img loading="lazy" src="png/ST02_assessment_domain.png" alt="Domain states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST02_assessment_domain.drawio" download>ST02_assessment_domain.drawio</a> · <a href="svg/ST02_assessment_domain.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 3 names</span></p>
+</article>
+<article id="en-ST03_weekly_plan_item">
+<h3><span class="id" dir="ltr">ST03_weekly_plan_item</span> Plan and item states</h3>
+<p>Three parallel machines: the plan (active → archived when a newer plan is created), the family&#x27;s home mark and the specialist&#x27;s re-test (mastered acquires a skill, clearing removes it).</p>
+<a class="img" href="png/ST03_weekly_plan_item.png" target="_blank"><img loading="lazy" src="png/ST03_weekly_plan_item.png" alt="Plan and item states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST03_weekly_plan_item.drawio" download>ST03_weekly_plan_item.drawio</a> · <a href="svg/ST03_weekly_plan_item.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 7 names</span></p>
+</article>
+<article id="en-ST04_therapy_session">
+<h3><span class="id" dir="ltr">ST04_therapy_session</span> Session states</h3>
+<p>scheduled → done or missed (only on its day or after), or cancelled; moving the date keeps it scheduled and notifies the family; done and missed can be reset.</p>
+<a class="img" href="png/ST04_therapy_session.png" target="_blank"><img loading="lazy" src="png/ST04_therapy_session.png" alt="Session states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST04_therapy_session.drawio" download>ST04_therapy_session.drawio</a> · <a href="svg/ST04_therapy_session.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 6 names</span></p>
+</article>
+<article id="en-ST05_language_game">
+<h3><span class="id" dir="ltr">ST05_language_game</span> Language game states</h3>
+<p>draft → approved → archived. Editing an approved game returns it to draft; approving another game for the same item archives this one. The child sees only approved games.</p>
+<a class="img" href="png/ST05_language_game.png" target="_blank"><img loading="lazy" src="png/ST05_language_game.png" alt="Language game states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST05_language_game.drawio" download>ST05_language_game.drawio</a> · <a href="svg/ST05_language_game.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 5 names</span></p>
+</article>
+<article id="en-ST06_guide_job_and_guide">
+<h3><span class="id" dir="ltr">ST06_guide_job_and_guide</span> Guide run and guide states</h3>
+<p>A run is running until done, failed (nothing written) or stopped. A guide is current until regenerated (replaced); a center sees it only after approving its copy.</p>
+<a class="img" href="png/ST06_guide_job_and_guide.png" target="_blank"><img loading="lazy" src="png/ST06_guide_job_and_guide.png" alt="Guide run and guide states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST06_guide_job_and_guide.drawio" download>ST06_guide_job_and_guide.drawio</a> · <a href="svg/ST06_guide_job_and_guide.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 6 names</span></p>
+</article>
+<article id="en-ST07_account_and_center">
+<h3><span class="id" dir="ltr">ST07_account_and_center</span> Account and center states</h3>
+<p>An account is active or disabled (disabling signs out every device); &#x27;locked&#x27; is active with locked_until in the future. A suspended center blocks its members with 403 CENTER_SUSPENDED.</p>
+<a class="img" href="png/ST07_account_and_center.png" target="_blank"><img loading="lazy" src="png/ST07_account_and_center.png" alt="Account and center states"></a>
+<p class="meta" dir="ltr"><a href="drawio/ST07_account_and_center.drawio" download>ST07_account_and_center.drawio</a> · <a href="svg/ST07_account_and_center.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 6 names</span></p>
+</article>
+<h2 id="en-ERD">Entity relationship diagrams <span class="n">6</span></h2>
+<article id="en-ERD01_identity_centers">
+<h3><span class="id" dir="ltr">ERD01_identity_centers</span> Centers, accounts and children</h3>
+<p>Generated from the migrations. Users belong to a center; children reference users twice (the child account and the specialist) through composite keys (center_id, …) so a row cannot point into another center.</p>
+<a class="img" href="png/ERD01_identity_centers.png" target="_blank"><img loading="lazy" src="png/ERD01_identity_centers.png" alt="Centers, accounts and children"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD01_identity_centers.drawio" download>ERD01_identity_centers.drawio</a> · <a href="svg/ERD01_identity_centers.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 28 names</span></p>
+</article>
+<article id="en-ERD02_catalog">
+<h3><span class="id" dir="ltr">ERD02_catalog</span> The activities book</h3>
+<p>Domains (text ids) contain activities; every import is kept in catalog_versions.</p>
+<a class="img" href="png/ERD02_catalog.png" target="_blank"><img loading="lazy" src="png/ERD02_catalog.png" alt="The activities book"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD02_catalog.drawio" download>ERD02_catalog.drawio</a> · <a href="svg/ERD02_catalog.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 18 names</span></p>
+</article>
+<article id="en-ERD03_assessment">
+<h3><span class="id" dir="ltr">ERD03_assessment</span> Assessment and verified skills</h3>
+<p>assessment_domains has a composite primary key (assessment, domain); assessment_items copy the activity; skill_acquisitions is 1:1 with the item it verifies.</p>
+<a class="img" href="png/ERD03_assessment.png" target="_blank"><img loading="lazy" src="png/ERD03_assessment.png" alt="Assessment and verified skills"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD03_assessment.drawio" download>ERD03_assessment.drawio</a> · <a href="svg/ERD03_assessment.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 33 names</span></p>
+</article>
+<article id="en-ERD04_plans_cycle">
+<h3><span class="id" dir="ltr">ERD04_plans_cycle</span> Plans and sessions</h3>
+<p>weekly_plans belong to an assessment and a child; weekly_plan_items point at the failed assessment item; therapy_sessions belong to the assessment&#x27;s cycle.</p>
+<a class="img" href="png/ERD04_plans_cycle.png" target="_blank"><img loading="lazy" src="png/ERD04_plans_cycle.png" alt="Plans and sessions"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD04_plans_cycle.drawio" download>ERD04_plans_cycle.drawio</a> · <a href="svg/ERD04_plans_cycle.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 26 names</span></p>
+</article>
+<article id="en-ERD05_notifications_audit_team">
+<h3><span class="id" dir="ltr">ERD05_notifications_audit_team</span> Notifications, audit and team</h3>
+<p>notifications belong to a user (composite key with center_id); audit_logs keep no foreign keys so history survives deletions; the team page has its own two tables.</p>
+<a class="img" href="png/ERD05_notifications_audit_team.png" target="_blank"><img loading="lazy" src="png/ERD05_notifications_audit_team.png" alt="Notifications, audit and team"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD05_notifications_audit_team.drawio" download>ERD05_notifications_audit_team.drawio</a> · <a href="svg/ERD05_notifications_audit_team.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 12 names</span></p>
+</article>
+<article id="en-ERD06_ai">
+<h3><span class="id" dir="ltr">ERD06_ai</span> Generative AI tables</h3>
+<p>language_games belong to a plan item and a child, with attempts; activity_guides belong to a domain; center_guides is the center&#x27;s approved copy (primary key center + guide key); guide_jobs track runs.</p>
+<a class="img" href="png/ERD06_ai.png" target="_blank"><img loading="lazy" src="png/ERD06_ai.png" alt="Generative AI tables"></a>
+<p class="meta" dir="ltr"><a href="drawio/ERD06_ai.drawio" download>ERD06_ai.drawio</a> · <a href="svg/ERD06_ai.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 30 names</span></p>
+</article>
+<h2 id="en-AR">Architecture diagrams <span class="n">6</span></h2>
+<article id="en-AR01_context">
+<h3><span class="id" dir="ltr">AR01_context</span> System context</h3>
+<p>Trisomy as one box: five kinds of users and one external system, the Claude API, which is optional.</p>
+<a class="img" href="png/AR01_context.png" target="_blank"><img loading="lazy" src="png/AR01_context.png" alt="System context"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR01_context.drawio" download>AR01_context.drawio</a> · <a href="svg/AR01_context.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 1 names</span></p>
+</article>
+<article id="en-AR02_backend_layers">
+<h3><span class="id" dir="ltr">AR02_backend_layers</span> Server layers</h3>
+<p>Guards → controllers → services → pure rules and DbService → PostgreSQL; AiProvider for the model; AllExceptionsFilter turns every error into one stable JSON shape.</p>
+<a class="img" href="png/AR02_backend_layers.png" target="_blank"><img loading="lazy" src="png/AR02_backend_layers.png" alt="Server layers"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR02_backend_layers.drawio" download>AR02_backend_layers.drawio</a> · <a href="svg/AR02_backend_layers.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 8 names</span></p>
+</article>
+<article id="en-AR03_flutter_layers">
+<h3><span class="id" dir="ltr">AR03_flutter_layers</span> Client layers</h3>
+<p>Pages use cubits and repositories; repositories use ApiClient (dio) and return Either&lt;Failure, T&gt;; get_it creates them; SessionStore keeps the token in secure storage.</p>
+<a class="img" href="png/AR03_flutter_layers.png" target="_blank"><img loading="lazy" src="png/AR03_flutter_layers.png" alt="Client layers"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR03_flutter_layers.drawio" download>AR03_flutter_layers.drawio</a> · <a href="svg/AR03_flutter_layers.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 6 names</span></p>
+</article>
+<article id="en-AR04_deployment">
+<h3><span class="id" dir="ltr">AR04_deployment</span> Deployment</h3>
+<p>Oracle Cloud VM with Docker Compose: the shared Caddy terminates HTTPS and routes /api/* to portage-api and the rest to portage-web; the database sits on an internal network with its own volume.</p>
+<a class="img" href="png/AR04_deployment.png" target="_blank"><img loading="lazy" src="png/AR04_deployment.png" alt="Deployment"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR04_deployment.drawio" download>AR04_deployment.drawio</a> · <a href="svg/AR04_deployment.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 2 names</span></p>
+</article>
+<article id="en-AR05_tenant_isolation">
+<h3><span class="id" dir="ltr">AR05_tenant_isolation</span> Isolation between centers</h3>
+<p>The guard reloads user, session and center from the database (never trusting the token), services check access to the child, and SQL plus composite foreign keys keep every row inside its center; other centers get 404.</p>
+<a class="img" href="png/AR05_tenant_isolation.png" target="_blank"><img loading="lazy" src="png/AR05_tenant_isolation.png" alt="Isolation between centers"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR05_tenant_isolation.drawio" download>AR05_tenant_isolation.drawio</a> · <a href="svg/AR05_tenant_isolation.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 8 names</span></p>
+</article>
+<article id="en-AR06_ai_architecture">
+<h3><span class="id" dir="ltr">AR06_ai_architecture</span> AI with limits and a person</h3>
+<p>Checks and daily limits before a call; AiProvider picks fake or the Claude API; validators check the answer; the result is stored as a draft (with the model and prompt version) until a person approves.</p>
+<a class="img" href="png/AR06_ai_architecture.png" target="_blank"><img loading="lazy" src="png/AR06_ai_architecture.png" alt="AI with limits and a person"></a>
+<p class="meta" dir="ltr"><a href="drawio/AR06_ai_architecture.drawio" download>AR06_ai_architecture.drawio</a> · <a href="svg/AR06_ai_architecture.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 15 names</span></p>
+</article>
+<h2 id="en-DFD">Data flow diagrams <span class="n">3</span></h2>
+<article id="en-DFD0_context">
+<h3><span class="id" dir="ltr">DFD0_context</span> DFD level 0</h3>
+<p>The whole system as process 0 with four external entities and the data each sends and receives.</p>
+<a class="img" href="png/DFD0_context.png" target="_blank"><img loading="lazy" src="png/DFD0_context.png" alt="DFD level 0"></a>
+<p class="meta" dir="ltr"><a href="drawio/DFD0_context.drawio" download>DFD0_context.drawio</a> · <a href="svg/DFD0_context.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 0 names</span></p>
+</article>
+<article id="en-DFD1_level1">
+<h3><span class="id" dir="ltr">DFD1_level1</span> DFD level 1</h3>
+<p>Six processes (sign in and accounts, book, assess, plan and follow up, AI content, notify) and six data stores; failed items flow from assessments into plans, plan items into AI content, and events into notifications.</p>
+<a class="img" href="png/DFD1_level1.png" target="_blank"><img loading="lazy" src="png/DFD1_level1.png" alt="DFD level 1"></a>
+<p class="meta" dir="ltr"><a href="drawio/DFD1_level1.drawio" download>DFD1_level1.drawio</a> · <a href="svg/DFD1_level1.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 0 names</span></p>
+</article>
+<article id="en-DFD2_plan_follow_up">
+<h3><span class="id" dir="ltr">DFD2_plan_follow_up</span> DFD level 2: plan and follow up</h3>
+<p>Process 4 opened: build the plan, mark at home, re-test and record the skill, schedule sessions; each writes its own store and sends its notification.</p>
+<a class="img" href="png/DFD2_plan_follow_up.png" target="_blank"><img loading="lazy" src="png/DFD2_plan_follow_up.png" alt="DFD level 2: plan and follow up"></a>
+<p class="meta" dir="ltr"><a href="drawio/DFD2_plan_follow_up.drawio" download>DFD2_plan_follow_up.drawio</a> · <a href="svg/DFD2_plan_follow_up.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 9 names</span></p>
+</article>
+<h2 id="en-PT">Design patterns <span class="n">3</span></h2>
+<article id="en-PT01_ai_provider_strategy">
+<h3><span class="id" dir="ltr">PT01_ai_provider_strategy</span> One gateway for AI</h3>
+<p>A strategy chosen by configuration inside one class: the services call ai.json(); AiProvider reads AppEnv.ai and answers with fakeGame() or the Claude Messages API.</p>
+<a class="img" href="png/PT01_ai_provider_strategy.png" target="_blank"><img loading="lazy" src="png/PT01_ai_provider_strategy.png" alt="One gateway for AI"></a>
+<p class="meta" dir="ltr"><a href="drawio/PT01_ai_provider_strategy.drawio" download>PT01_ai_provider_strategy.drawio</a> · <a href="svg/PT01_ai_provider_strategy.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 9 names</span></p>
+</article>
+<article id="en-PT02_repository_either">
+<h3><span class="id" dir="ltr">PT02_repository_either</span> Repository and Either</h3>
+<p>Pages never call dio: they call a repository that returns Either&lt;Failure, T&gt;, and fold it into an error or the data. get_it creates each repository once.</p>
+<a class="img" href="png/PT02_repository_either.png" target="_blank"><img loading="lazy" src="png/PT02_repository_either.png" alt="Repository and Either"></a>
+<p class="meta" dir="ltr"><a href="drawio/PT02_repository_either.drawio" download>PT02_repository_either.drawio</a> · <a href="svg/PT02_repository_either.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 12 names</span></p>
+</article>
+<article id="en-PT03_request_pipeline">
+<h3><span class="id" dir="ltr">PT03_request_pipeline</span> The request pipeline</h3>
+<p>A chain of responsibility: throttler, auth guard, role checks and the validation pipe each may stop the request; the filter turns any error into the stable error shape.</p>
+<a class="img" href="png/PT03_request_pipeline.png" target="_blank"><img loading="lazy" src="png/PT03_request_pipeline.png" alt="The request pipeline"></a>
+<p class="meta" dir="ltr"><a href="drawio/PT03_request_pipeline.drawio" download>PT03_request_pipeline.drawio</a> · <a href="svg/PT03_request_pipeline.svg" target="_blank">SVG</a> · <span class="ok">checked against the code: 7 names</span></p>
+</article><h2 id="en-status">Status table</h2><div class="tw"><table><tr><th>Diagram</th><th>Type</th><th>Status</th><th>Matches the code?</th></tr><tr><td dir='ltr'>AC01_domain_assessment</td><td>Activity</td><td>drawn, rendered, opened and reviewed</td><td>yes (2 names checked)</td></tr><tr><td dir='ltr'>AC02_full_cycle</td><td>Activity</td><td>drawn, rendered, opened and reviewed</td><td>yes (2 names checked)</td></tr><tr><td dir='ltr'>AC03_errors_to_plan</td><td>Activity</td><td>drawn, rendered, opened and reviewed</td><td>yes (5 names checked)</td></tr><tr><td dir='ltr'>AC04_account_creation</td><td>Activity</td><td>drawn, rendered, opened and reviewed</td><td>yes (0 names checked)</td></tr><tr><td dir='ltr'>AC05_import_book</td><td>Activity</td><td>drawn, rendered, opened and reviewed</td><td>yes (3 names checked)</td></tr><tr><td dir='ltr'>AC06_ai_review</td><td>Activity</td><td>drawn, rendered, opened and reviewed</td><td>yes (3 names checked)</td></tr><tr><td dir='ltr'>AR01_context</td><td>Architecture</td><td>drawn, rendered, opened and reviewed</td><td>yes (1 names checked)</td></tr><tr><td dir='ltr'>AR02_backend_layers</td><td>Architecture</td><td>drawn, rendered, opened and reviewed</td><td>yes (8 names checked)</td></tr><tr><td dir='ltr'>AR03_flutter_layers</td><td>Architecture</td><td>drawn, rendered, opened and reviewed</td><td>yes (6 names checked)</td></tr><tr><td dir='ltr'>AR04_deployment</td><td>Architecture</td><td>drawn, rendered, opened and reviewed</td><td>yes (2 names checked)</td></tr><tr><td dir='ltr'>AR05_tenant_isolation</td><td>Architecture</td><td>drawn, rendered, opened and reviewed</td><td>yes (8 names checked)</td></tr><tr><td dir='ltr'>AR06_ai_architecture</td><td>Architecture</td><td>drawn, rendered, opened and reviewed</td><td>yes (15 names checked)</td></tr><tr><td dir='ltr'>CL01_identity_centers</td><td>Class</td><td>drawn, rendered, opened and reviewed</td><td>yes (8 names checked)</td></tr><tr><td dir='ltr'>CL02_catalog</td><td>Class</td><td>drawn, rendered, opened and reviewed</td><td>yes (10 names checked)</td></tr><tr><td dir='ltr'>CL03_assessment</td><td>Class</td><td>drawn, rendered, opened and reviewed</td><td>yes (14 names checked)</td></tr><tr><td dir='ltr'>CL04_plans_sessions</td><td>Class</td><td>drawn, rendered, opened and reviewed</td><td>yes (12 names checked)</td></tr><tr><td dir='ltr'>CL05_notifications_audit_team</td><td>Class</td><td>drawn, rendered, opened and reviewed</td><td>yes (18 names checked)</td></tr><tr><td dir='ltr'>CL06_ai</td><td>Class</td><td>drawn, rendered, opened and reviewed</td><td>yes (22 names checked)</td></tr><tr><td dir='ltr'>CL07_service_dependencies</td><td>Class</td><td>drawn, rendered, opened and reviewed</td><td>yes (12 names checked)</td></tr><tr><td dir='ltr'>DFD0_context</td><td>DFD</td><td>drawn, rendered, opened and reviewed</td><td>yes (0 names checked)</td></tr><tr><td dir='ltr'>DFD1_level1</td><td>DFD</td><td>drawn, rendered, opened and reviewed</td><td>yes (0 names checked)</td></tr><tr><td dir='ltr'>DFD2_plan_follow_up</td><td>DFD</td><td>drawn, rendered, opened and reviewed</td><td>yes (9 names checked)</td></tr><tr><td dir='ltr'>ERD01_identity_centers</td><td>ERD</td><td>drawn, rendered, opened and reviewed</td><td>yes (28 names checked)</td></tr><tr><td dir='ltr'>ERD02_catalog</td><td>ERD</td><td>drawn, rendered, opened and reviewed</td><td>yes (18 names checked)</td></tr><tr><td dir='ltr'>ERD03_assessment</td><td>ERD</td><td>drawn, rendered, opened and reviewed</td><td>yes (33 names checked)</td></tr><tr><td dir='ltr'>ERD04_plans_cycle</td><td>ERD</td><td>drawn, rendered, opened and reviewed</td><td>yes (26 names checked)</td></tr><tr><td dir='ltr'>ERD05_notifications_audit_team</td><td>ERD</td><td>drawn, rendered, opened and reviewed</td><td>yes (12 names checked)</td></tr><tr><td dir='ltr'>ERD06_ai</td><td>ERD</td><td>drawn, rendered, opened and reviewed</td><td>yes (30 names checked)</td></tr><tr><td dir='ltr'>PT01_ai_provider_strategy</td><td>Pattern</td><td>drawn, rendered, opened and reviewed</td><td>yes (9 names checked)</td></tr><tr><td dir='ltr'>PT02_repository_either</td><td>Pattern</td><td>drawn, rendered, opened and reviewed</td><td>yes (12 names checked)</td></tr><tr><td dir='ltr'>PT03_request_pipeline</td><td>Pattern</td><td>drawn, rendered, opened and reviewed</td><td>yes (7 names checked)</td></tr><tr><td dir='ltr'>SQ01_sign_in</td><td>Sequence</td><td>drawn, rendered, opened and reviewed</td><td>yes (13 names checked)</td></tr><tr><td dir='ltr'>SQ02_create_child</td><td>Sequence</td><td>drawn, rendered, opened and reviewed</td><td>yes (14 names checked)</td></tr><tr><td dir='ltr'>SQ03_answer_item</td><td>Sequence</td><td>drawn, rendered, opened and reviewed</td><td>yes (15 names checked)</td></tr><tr><td dir='ltr'>SQ04_weekly_plan</td><td>Sequence</td><td>drawn, rendered, opened and reviewed</td><td>yes (13 names checked)</td></tr><tr><td dir='ltr'>SQ05_home_and_recheck</td><td>Sequence</td><td>drawn, rendered, opened and reviewed</td><td>yes (16 names checked)</td></tr><tr><td dir='ltr'>SQ06_import_book</td><td>Sequence</td><td>drawn, rendered, opened and reviewed</td><td>yes (10 names checked)</td></tr><tr><td dir='ltr'>SQ07_generate_game</td><td>Sequence</td><td>drawn, rendered, opened and reviewed</td><td>yes (14 names checked)</td></tr><tr><td dir='ltr'>SQ08_guide_job</td><td>Sequence</td><td>drawn, rendered, opened and reviewed</td><td>yes (12 names checked)</td></tr><tr><td dir='ltr'>SQ09_notifications</td><td>Sequence</td><td>drawn, rendered, opened and reviewed</td><td>yes (9 names checked)</td></tr><tr><td dir='ltr'>ST01_assessment</td><td>State</td><td>drawn, rendered, opened and reviewed</td><td>yes (7 names checked)</td></tr><tr><td dir='ltr'>ST02_assessment_domain</td><td>State</td><td>drawn, rendered, opened and reviewed</td><td>yes (3 names checked)</td></tr><tr><td dir='ltr'>ST03_weekly_plan_item</td><td>State</td><td>drawn, rendered, opened and reviewed</td><td>yes (7 names checked)</td></tr><tr><td dir='ltr'>ST04_therapy_session</td><td>State</td><td>drawn, rendered, opened and reviewed</td><td>yes (6 names checked)</td></tr><tr><td dir='ltr'>ST05_language_game</td><td>State</td><td>drawn, rendered, opened and reviewed</td><td>yes (5 names checked)</td></tr><tr><td dir='ltr'>ST06_guide_job_and_guide</td><td>State</td><td>drawn, rendered, opened and reviewed</td><td>yes (6 names checked)</td></tr><tr><td dir='ltr'>ST07_account_and_center</td><td>State</td><td>drawn, rendered, opened and reviewed</td><td>yes (6 names checked)</td></tr><tr><td dir='ltr'>UC00_overview</td><td>Use case</td><td>drawn, rendered, opened and reviewed</td><td>yes (0 names checked)</td></tr><tr><td dir='ltr'>UC01_platform_owner</td><td>Use case</td><td>drawn, rendered, opened and reviewed</td><td>yes (1 names checked)</td></tr><tr><td dir='ltr'>UC02_center_admin</td><td>Use case</td><td>drawn, rendered, opened and reviewed</td><td>yes (1 names checked)</td></tr><tr><td dir='ltr'>UC03_specialist_children_assessment</td><td>Use case</td><td>drawn, rendered, opened and reviewed</td><td>yes (1 names checked)</td></tr><tr><td dir='ltr'>UC04_specialist_plans_sessions_ai</td><td>Use case</td><td>drawn, rendered, opened and reviewed</td><td>yes (0 names checked)</td></tr><tr><td dir='ltr'>UC05_child_family</td><td>Use case</td><td>drawn, rendered, opened and reviewed</td><td>yes (0 names checked)</td></tr></table></div></main></div></section>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('section[data-lang]').forEach(s=>s.hidden=s.dataset.lang!==b.dataset.l);
+ document.documentElement.dir=b.dataset.l==='ar'?'rtl':'ltr';document.documentElement.lang=b.dataset.l;}));
+</script></body></html>

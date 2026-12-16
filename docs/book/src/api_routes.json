@@ -1,53 +1,93 @@
 [
  [
   "GET",
-  "/api/accounts/:id/photo",
+  "/api",
   "signed in"
  ],
  [
   "GET",
+  "/api/activity-guides",
+  "center admin, specialist"
+ ],
+ [
+  "DELETE",
+  "/api/activity-guides/:id/approval",
+  "center admin, specialist"
+ ],
+ [
+  "PUT",
+  "/api/activity-guides/:id/approval",
+  "center admin, specialist"
+ ],
+ [
+  "POST",
+  "/api/activity-guides/activities/:activityId/regenerate",
+  "center admin, specialist"
+ ],
+ [
+  "POST",
+  "/api/activity-guides/generate",
+  "owner, center admin, specialist"
+ ],
+ [
+  "GET",
+  "/api/activity-guides/job",
+  "owner, center admin, specialist"
+ ],
+ [
+  "POST",
+  "/api/activity-guides/job/stop",
+  "owner, center admin, specialist"
+ ],
+ [
+  "GET",
   "/api/activity-log",
-  "owner, center admin"
+  "owner, center admin, specialist"
  ],
  [
   "GET",
   "/api/assessments/:id",
-  "owner, center admin, specialist"
+  "signed in"
  ],
  [
   "POST",
   "/api/assessments/:id/cancel",
-  "owner, center admin, specialist"
+  "signed in"
  ],
  [
   "GET",
   "/api/assessments/:id/domains/:domainId/items",
-  "owner, center admin, specialist"
+  "signed in"
+ ],
+ [
+  "POST",
+  "/api/assessments/:id/domains/:domainId/skip-stage",
+  "signed in"
  ],
  [
   "GET",
   "/api/assessments/:id/errors",
-  "owner, center admin, specialist"
+  "signed in"
  ],
  [
   "POST",
   "/api/assessments/:id/finish",
-  "owner, center admin, specialist"
+  "signed in"
  ],
  [
   "PUT",
   "/api/assessments/:id/items/:itemId",
-  "owner, center admin, specialist"
+  "signed in"
  ],
  [
   "POST",
   "/api/assessments/:id/sessions",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "POST",
   "/api/assessments/:id/weekly-plans",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "POST",
@@ -95,21 +135,6 @@
   "owner, center admin, specialist"
  ],
  [
-  "POST",
-  "/api/catalog/activities",
-  "owner"
- ],
- [
-  "DELETE",
-  "/api/catalog/activities/:id",
-  "owner"
- ],
- [
-  "PATCH",
-  "/api/catalog/activities/:id",
-  "owner"
- ],
- [
   "GET",
   "/api/catalog/domains",
   "owner, center admin, specialist"
@@ -118,11 +143,6 @@
   "PATCH",
   "/api/catalog/domains/:id",
   "owner"
- ],
- [
-  "GET",
-  "/api/catalog/export",
-  "owner, center admin, specialist"
  ],
  [
   "POST",
@@ -136,43 +156,53 @@
  ],
  [
   "GET",
-  "/api/catalog/template",
-  "owner, center admin, specialist"
+  "/api/catalog/versions",
+  "owner"
+ ],
+ [
+  "POST",
+  "/api/catalog/versions/:id/restore",
+  "owner"
+ ],
+ [
+  "POST",
+  "/api/catalog/versions/default/restore",
+  "owner"
  ],
  [
   "GET",
   "/api/children",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "POST",
   "/api/children",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "GET",
   "/api/children/:id",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "GET",
   "/api/children/:id/assessments",
-  "owner, center admin, specialist"
+  "signed in"
  ],
  [
   "POST",
   "/api/children/:id/assessments",
-  "owner, center admin, specialist"
+  "signed in"
  ],
  [
   "PUT",
   "/api/children/:id/contacts",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "GET",
   "/api/children/:id/cycle",
-  "owner, center admin, specialist, the child"
+  "center admin, specialist, child"
  ],
  [
   "GET",
@@ -182,52 +212,82 @@
  [
   "POST",
   "/api/children/:id/photo",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "PATCH",
   "/api/children/:id/profile",
-  "owner, center admin, specialist"
+  "center admin, specialist"
+ ],
+ [
+  "GET",
+  "/api/children/:id/progress",
+  "signed in"
  ],
  [
   "POST",
   "/api/children/:id/reset-password",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "GET",
   "/api/children/:id/sessions",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "DELETE",
   "/api/children/:id/sessions/:sessionId",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "POST",
   "/api/children/:id/sessions/revoke-all",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "PATCH",
   "/api/children/:id/specialist",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "GET",
   "/api/children/:id/weekly-plans",
-  "owner, center admin, specialist, the child"
+  "center admin, specialist, child"
  ],
  [
   "GET",
   "/api/dashboard",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "PUT",
   "/api/dashboard/layout",
-  "owner, center admin, specialist"
+  "center admin, specialist"
+ ],
+ [
+  "GET",
+  "/api/dev-team",
+  "public"
+ ],
+ [
+  "PUT",
+  "/api/dev-team",
+  "owner"
+ ],
+ [
+  "DELETE",
+  "/api/dev-team/members/:memberId/photo",
+  "owner"
+ ],
+ [
+  "GET",
+  "/api/dev-team/members/:memberId/photo",
+  "public"
+ ],
+ [
+  "POST",
+  "/api/dev-team/members/:memberId/photo",
+  "owner"
  ],
  [
   "GET",
@@ -235,23 +295,33 @@
   "public"
  ],
  [
+  "DELETE",
+  "/api/language-games/:id",
+  "center admin, specialist"
+ ],
+ [
   "GET",
-  "/api/notifications",
-  "signed in"
+  "/api/language-games/:id",
+  "center admin, specialist, child"
+ ],
+ [
+  "PUT",
+  "/api/language-games/:id",
+  "center admin, specialist"
  ],
  [
   "POST",
-  "/api/notifications/read",
-  "signed in"
+  "/api/language-games/:id/approve",
+  "center admin, specialist"
+ ],
+ [
+  "POST",
+  "/api/language-games/:id/attempts",
+  "child"
  ],
  [
   "GET",
   "/api/platform/accounts",
-  "owner"
- ],
- [
-  "PATCH",
-  "/api/platform/accounts/:id/move",
   "owner"
  ],
  [
@@ -286,12 +356,22 @@
  ],
  [
   "GET",
+  "/api/platform/overview",
+  "owner"
+ ],
+ [
+  "GET",
   "/api/profile",
   "signed in"
  ],
  [
   "PATCH",
   "/api/profile",
+  "signed in"
+ ],
+ [
+  "GET",
+  "/api/profile/:id/photo",
   "signed in"
  ],
  [
@@ -310,83 +390,98 @@
   "signed in"
  ],
  [
+  "POST",
+  "/api/read",
+  "signed in"
+ ],
+ [
   "GET",
   "/api/sessions",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "PATCH",
   "/api/sessions/:id",
-  "owner, center admin, specialist"
+  "center admin, specialist"
  ],
  [
   "GET",
   "/api/staff",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "POST",
   "/api/staff",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "DELETE",
   "/api/staff/:id",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "GET",
   "/api/staff/:id",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "DELETE",
   "/api/staff/:id/admin",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "POST",
   "/api/staff/:id/admin",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "PUT",
   "/api/staff/:id/contacts",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "PATCH",
   "/api/staff/:id/profile",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "POST",
   "/api/staff/:id/reset-password",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "GET",
   "/api/staff/:id/sessions",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "POST",
   "/api/staff/:id/sessions/revoke-all",
-  "owner, center admin, specialist (admins only)"
+  "owner, center admin"
  ],
  [
   "GET",
   "/api/weekly-plans/:id",
-  "owner, center admin, specialist, the child"
+  "center admin, specialist, child"
+ ],
+ [
+  "GET",
+  "/api/weekly-plans/:id/games",
+  "center admin, specialist, child"
  ],
  [
   "PUT",
   "/api/weekly-plans/:id/items/:itemId/check",
-  "owner, center admin, specialist"
+  "center admin, specialist"
+ ],
+ [
+  "POST",
+  "/api/weekly-plans/:id/items/:itemId/games",
+  "center admin, specialist"
  ],
  [
   "PUT",
   "/api/weekly-plans/:id/items/:itemId/home",
-  "the child account (own active plan)"
+  "child"
  ]
 ]

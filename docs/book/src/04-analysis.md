@@ -63,6 +63,12 @@ TABLE: Functional requirements
 | FR-48 | Center admins and the platform owner read the activity log with filters; staff read the history of a child they manage. |
 | FR-49 | Staff search children by name, username or phone (Arabic spelling variants match), and admins search specialists. |
 | FR-50 | Enter moves to the next field of a dialog and confirms it; Esc goes back; create forms keep an unsaved draft; each section shows a one-line tip that can be hidden. |
+| FR-51 | The platform owner keeps versions of the activities book: the default book is version 1, every import is a new version and any version can be restored. The owner does not open children's clinical data. |
+| FR-52 | A mastery confirmed by the specialist is stored as a verified skill; a reassessment carries the last passes and shows each item's previous result. |
+| FR-53 | The platform owner edits the development team page (names, roles, photos). |
+| FR-54 | For a plan item of a child aged 3 to 6, a specialist can ask the AI for a language game of one of six types; it stays a draft until the specialist reviews, edits and approves it, then the child can play it and each play is recorded. |
+| FR-55 | The platform can generate a how-to guide for every activity in the background (with progress and a stop button); a center approves and may edit its own copy, and families see only the approved copy. |
+| FR-56 | AI use is limited per day (games per center, guides for the platform) and is switched off when no provider is configured. |
 
 ### 4.1.3 Non-Functional Requirements
 
@@ -158,71 +164,72 @@ TABLE: User stories by epic
 
 ## 4.2 System Models
 
-The models below are drawn from the code of the current version (branch `phase-2-assessment`). Use-case diagrams show what each role can do; class diagrams show the data and the main services; sequence, activity and state diagrams show behaviour; data flow diagrams show how information moves; the entity relationship diagrams and the data dictionary describe the database; and the last diagrams show the architecture and deployment.
+The models below were redrawn for this version (phases 1 to 9b, measured on 16 December 2026) straight from the code. Every name in them (tables, columns, classes, methods, routes, error codes) was checked against the source by a script (`docs/diagrams/sources/verify.py`: 53 diagrams, 494 names, none missing), and the ERDs are generated from the migrations rather than drawn by hand. Each diagram also exists as an editable draw.io file in `docs/diagrams/drawio`.
 
 ### 4.2.1 Use-Case Diagrams
 
-FIG: Figure_4.02_usecase_platform_owner | Use-case diagram: platform owner
+Diagram 0 gives the overview. A signed-in user is the parent actor: the platform owner, the specialist and the child account inherit from it, the center admin inherits from the specialist (an admin can do everything a specialist does), and the guest is a read-only specialist in the showcase center. The other diagrams take one role each, with «include» for steps that always happen and «extend» for optional ones.
 
-FIG: Figure_4.03_usecase_center_admin | Use-case diagram: center admin
-
-FIG: Figure_4.04_usecase_specialist | Use-case diagram: specialist
-
-FIG: Figure_4.05_usecase_child_guest | Use-case diagram: guardian (child account) and guest
+FIG: Figure_4.02_UC00_overview | Use-case diagram 0: overview of actors and goals
+FIG: Figure_4.03_UC01_platform_owner | Use-case diagram 1: platform owner
+FIG: Figure_4.04_UC02_center_admin | Use-case diagram 2: center admin
+FIG: Figure_4.05_UC03_specialist_children_assessment | Use-case diagram 3: specialist, children and assessment
+FIG: Figure_4.06_UC04_specialist_plans_sessions_ai | Use-case diagram 4: specialist, plans, sessions and AI review
+FIG: Figure_4.07_UC05_child_family | Use-case diagram 5: child and family
 
 ### 4.2.2 Class Diagrams (Structural Perspective)
 
-The domain model mirrors the database tables. A user belongs to at most one center (the platform owner belongs to none). A child is a user with an extra profile row and exactly one specialist. An assessment belongs to one child and holds one row per domain and one row per activity copied at the start.
+The domain classes mirror the tables: every attribute shown is read from the migrations, so the diagram cannot drift from the database. Composition (filled diamond) is used where the part cannot live without the whole (an assessment's domains and items, a plan's items), association where both sides live on their own. The last diagram is a dependency matrix read from each service's constructor.
 
-FIG: Figure_4.06_class_domain_model | Class diagram: domain model
-
-FIG: Figure_4.07_class_server_services | Class diagram: main server services
-
-FIG: Figure_4.08_class_client | Class diagram: client repositories, cubits and pages
+FIG: Figure_4.08_CL01_identity_centers | Class diagram 1: centers, accounts and children
+FIG: Figure_4.09_CL02_catalog | Class diagram 2: the Portage activities book
+FIG: Figure_4.10_CL03_assessment | Class diagram 3: assessment of a child
+FIG: Figure_4.11_CL04_plans_sessions | Class diagram 4: weekly plans, follow-up and the cycle
+FIG: Figure_4.12_CL05_notifications_audit_team | Class diagram 5: notifications, audit log and the team page
+FIG: Figure_4.13_CL06_ai | Class diagram 6: generative AI (guides and language games)
+FIG: Figure_4.14_CL07_service_dependencies | Class diagram 7: service dependencies (from the constructors)
 
 ### 4.2.3 Sequence Diagrams (Interaction Perspective)
 
-FIG: Figure_4.09_sequence_sign_in | Sequence diagram: sign in
+Each sequence goes through the real layers: the Flutter screen, its repository or cubit, the API route, the service and PostgreSQL. Messages are numbered; «alt» frames show the error answers, «opt» an optional step and «loop» a repetition.
 
-FIG: Figure_4.10_sequence_create_child | Sequence diagram: create a child account
-
-FIG: Figure_4.11_sequence_answer_item | Sequence diagram: answer an assessment activity
-
-FIG: Figure_4.12_sequence_import_catalog | Sequence diagram: import the activities catalog
-
-FIG: Figure_4.13_sequence_guest | Sequence diagram: guest sign-in and the read-only rule
+FIG: Figure_4.15_SQ01_sign_in | Sequence diagram 1: signing in and an expired session
+FIG: Figure_4.16_SQ02_create_child | Sequence diagram 2: a specialist adds a child
+FIG: Figure_4.17_SQ03_answer_item | Sequence diagram 3: answering an item and the stop rule
+FIG: Figure_4.18_SQ06_import_book | Sequence diagram 4: importing the activities book
 
 ### 4.2.4 Activity Diagrams (Behavioral Perspective)
 
-FIG: Figure_4.14_activity_domain_assessment | Activity diagram: assessing one domain
-
-FIG: Figure_4.15_activity_child_account | Activity diagram: life of a child account
-
-FIG: Figure_4.16_activity_import | Activity diagram: importing activities
+FIG: Figure_4.19_AC01_domain_assessment | Activity diagram 1: assessing one domain
+FIG: Figure_4.20_AC04_account_creation | Activity diagram 2: who creates which account
+FIG: Figure_4.21_AC05_import_book | Activity diagram 3: importing the activities book
 
 ### 4.2.5 State Diagrams
 
-FIG: Figure_4.17_state_assessment | State diagram: assessment
+The states are the values allowed by the database CHECK constraints; the transitions are the updates the services make.
 
-FIG: Figure_4.18_state_domain | State diagram: one domain of an assessment
-
-FIG: Figure_4.19_state_account | State diagram: account
+FIG: Figure_4.22_ST01_assessment | State diagram 1: an assessment
+FIG: Figure_4.23_ST02_assessment_domain | State diagram 2: one domain inside an assessment
+FIG: Figure_4.24_ST07_account_and_center | State diagram 3: an account and a center
 
 ### 4.2.6 Data Flow Diagrams
 
-The context diagram treats the whole system as one process. Level 1 splits it into five processes and six data stores; level 2 opens process 5.0 (assessments).
+The context diagram treats the whole system as one process. Level 1 splits it into six processes and six data stores; level 2 opens process 4 (plan and follow up).
 
-FIG: Figure_4.20_dfd_level0 | Data flow diagram, level 0 (context)
-
-FIG: Figure_4.21_dfd_level1 | Data flow diagram, level 1
-
-FIG: Figure_4.22_dfd_level2_assessment | Data flow diagram, level 2 (process 5.0, assessments)
+FIG: Figure_4.25_DFD0_context | Data flow diagram, level 0 (context)
+FIG: Figure_4.26_DFD1_level1 | Data flow diagram, level 1
+FIG: Figure_4.27_DFD2_plan_follow_up | Data flow diagram, level 2 (process 4)
 
 ### 4.2.7 Entity Relationship Diagrams and Data Dictionary
 
-FIG: Figure_4.23_erd_accounts | ERD: centers, users, children, contacts, sessions and audit
+The six ERDs are generated by `schema_from_sql.py`, which reads the ten migrations; its result was compared with a database migrated from the same files (277 columns and 53 foreign keys, no difference). Grey boxes are tables drawn in another ERD.
 
-FIG: Figure_4.24_erd_assessment | ERD: activities catalog and assessments
+FIG: Figure_4.28_ERD01_identity_centers | ERD 1: centers, accounts and children
+FIG: Figure_4.29_ERD02_catalog | ERD 2: the activities book
+FIG: Figure_4.30_ERD03_assessment | ERD 3: assessment and verified skills
+FIG: Figure_4.31_ERD04_plans_cycle | ERD 4: weekly plans and sessions
+FIG: Figure_4.32_ERD05_notifications_audit_team | ERD 5: notifications, audit log and the team page
+FIG: Figure_4.33_ERD06_ai | ERD 6: generative AI
 
 TABLE: Data dictionary (main tables)
 | Table | Key columns | Rules |
@@ -244,50 +251,60 @@ TABLE: Data dictionary (main tables)
 | therapy_sessions | id, center_id, child_id, assessment_id, specialist_id, session_no, scheduled_at, duration_min, status, notes, marked_at | eight per cycle, unique (assessment_id, session_no); status scheduled, done, missed or cancelled; composite foreign keys to the child, the specialist and the assessment |
 | notifications | id, center_id, user_id, kind, entity, entity_id, child_id, data, count, read_at | one unread row per (recipient, kind, thing): repeated events add to count; composite foreign key to the recipient |
 | users (phase 5 column) | dashboard_layout | the account's card order and hidden cards |
+| dev_team, dev_team_photos | id, members (jsonb), version; member_id, photo_path | the editable team page; only the platform owner writes |
+| catalog_versions | id, kind, label, rows, activity_count, is_default | version 1 is the default book; every import is kept and can be restored |
+| skill_acquisitions | assessment_item_id, center_id, child_id, domain_id, item_no, plan_id, acquired_by, acquired_at | one row per skill the specialist verified; removed if the re-test is cleared |
+| language_games, language_game_attempts | id, child_id, plan_id, plan_item_id, game_type, content, status, source_model, prompt_version; total, correct, duration_sec | status draft, approved or archived; one approved game per plan item; attempts are not mastery |
+| activity_guides, center_guides, guide_jobs | guide_key, item_no, content, status (current, replaced), source_model; a center's approved copy; status running, done, stopped or failed | families see only a center's approved copy |
 
 ### 4.2.8 System Design
 
-FIG: Figure_4.25_architecture | System architecture
-
-FIG: Figure_4.26_server_layers | Layers of the server
-
-FIG: Figure_4.27_client_architecture | Client architecture (feature-first, Cubit and repositories)
-
-FIG: Figure_4.28_deployment | Deployment: current developer setup and planned production
-
-FIG: Figure_4.29_multi_center_isolation | Multi-center isolation of every request
+FIG: Figure_4.34_AR01_context | System context
+FIG: Figure_4.35_AR02_backend_layers | Layers of the server
+FIG: Figure_4.36_AR03_flutter_layers | Client architecture
+FIG: Figure_4.37_AR04_deployment | Deployment on the Oracle Cloud server
+FIG: Figure_4.38_AR05_tenant_isolation | Multi-center isolation of every request
+FIG: Figure_4.39_PT03_request_pipeline | Design pattern: the request pipeline
+FIG: Figure_4.40_PT02_repository_either | Design pattern: Repository and Either on the client
 
 ### 4.2.9 Errors Report and Weekly Plan
 
-When a domain stops, the specialist continues with the next domain; after the last one the assessment is finished and the errors report opens. The report shows one section per domain; the specialist ticks the activities for this week and sends them to the weekly plan, which the guardian then sees at home.
+When a domain stops, the specialist continues with the next domain; after the last one the assessment is finished and the errors report opens. Since phase 8 the report shows each item's previous result, ticks the open items in advance and carries an editable explanation per item (taken from the approved how-to guide when one exists). The chosen items become the child's weekly plan; the previous plan is archived in the same transaction.
 
-FIG: Figure_4.30_sequence_weekly_plan | Sequence diagram: from the errors report to the weekly plan
-
-FIG: Figure_4.31_activity_errors_report | Activity diagram: assessment to errors report to weekly plan
+FIG: Figure_4.41_SQ04_weekly_plan | Sequence diagram 5: from the errors report to the weekly plan
+FIG: Figure_4.42_AC03_errors_to_plan | Activity diagram 4: from the errors report to a weekly plan
 
 ### 4.2.10 Following the Weekly Plan
 
-During the week the guardian marks each activity of the active plan as done or not done at home. In the next session the specialist re-tests the activities, starting with the ones marked done, and records mastered or not yet. A mastered activity leaves the errors and is shown with a check on the assessment; the original answer of the session is kept.
+During the week the guardian marks each activity as done or not done at home. In the next session the specialist re-tests the activities and records mastered or not yet; since phase 8 a mastery is stored as a verified skill (`skill_acquisitions`) and the guardian is told.
 
-FIG: Figure_4.32_sequence_plan_follow_up | Sequence diagram: marking at home and confirming mastery
-
-FIG: Figure_4.33_state_plan_activity | State diagram: one activity of a weekly plan
+FIG: Figure_4.43_SQ05_home_and_recheck | Sequence diagram 6: marking at home and re-testing
+FIG: Figure_4.44_ST03_weekly_plan_item | State diagram 4: a weekly plan and its items
 
 ### 4.2.11 The Assessment Cycle and Weekly Sessions
 
-The agreed scenario covers children from 2 months to 3 years. A child is assessed on entry and then every two months; between two assessments there is one session a week, so a cycle is eight weeks and eight sessions, and the eighth session is the day the next assessment is due. The server refuses an assessment outside the ages or before its window opens, except for a center admin who gives a reason.
+A child is assessed on entry and then every eight weeks; between two assessments there is one session a week. Finishing an assessment creates the eight sessions in the same transaction.
 
-FIG: Figure_4.34_activity_cycle | Activity diagram: the two-month cycle
-
-FIG: Figure_4.35_state_session | State diagram: a weekly session
-
-FIG: Figure_4.36_erd_cycle_notifications | ERD: sessions, notifications and the dashboard layout
+FIG: Figure_4.45_AC02_full_cycle | Activity diagram 5: the full two-month cycle
+FIG: Figure_4.46_ST04_therapy_session | State diagram 5: a weekly session
 
 ### 4.2.12 Notifications and the Activity Log
 
-A notification is written by the service that performs the event, inside the same transaction, and merged with an unread one about the same thing. The application checks the unread count every minute while it is open. The activity log reads the append-only audit table.
+A notification is written by the service that performs the event, inside the same transaction, and merged with an unread one about the same thing. The application checks the unread count every minute while it is open.
 
-FIG: Figure_4.37_sequence_notifications | Sequence diagram: a notification from the event to the reader
+FIG: Figure_4.47_SQ09_notifications | Sequence diagram 7: a notification from the event to the reader
+
+### 4.2.13 Generative AI: Language Games and How-to Guides
+
+Phase 9 added two uses of a large language model (Claude Sonnet 5.5 through the Anthropic Messages API), both on the server only and both behind a person: a language game stays a draft until the child's specialist approves it, and a how-to guide reaches families only after a center approves its copy. The provider is chosen by configuration (`AI_PROVIDER`); when it is not set the features are hidden. Daily limits protect the cost, every answer is checked against a JSON schema and by a validator before it is saved, and nothing that identifies a child is sent.
+
+FIG: Figure_4.48_AR06_ai_architecture | Generative AI with limits and a person in the loop
+FIG: Figure_4.49_PT01_ai_provider_strategy | Design pattern: one gateway for AI
+FIG: Figure_4.50_SQ07_generate_game | Sequence diagram 8: generating and approving a language game
+FIG: Figure_4.51_SQ08_guide_job | Sequence diagram 9: the background run that writes guides
+FIG: Figure_4.52_AC06_ai_review | Activity diagram 6: AI content is a draft until a person approves it
+FIG: Figure_4.53_ST05_language_game | State diagram 6: a language game
+FIG: Figure_4.54_ST06_guide_job_and_guide | State diagram 7: a guide run and a guide
 
 ## 4.3 Requirements Traceability
 
@@ -306,3 +323,5 @@ TABLE: Requirements and where they are implemented
 | FR-36 to FR-39 | weekly-plans module (home, check), plan rules (progress, mastery change), assessments (mastered) | weekly plan follow-up, plan badges, errors report, domain page |
 | FR-40 to FR-46 | cycles module, cycle rules, session schedule, assessments (start lock) | cycles feature (cycle card, sessions page, dashboard), assessment entry |
 | FR-47 to FR-50 | notifications and activity-log modules | notifications, activity log and search features; keyboard scope, drafts, section tips |
+| FR-51 to FR-53 | catalog versions, weekly-plans (skill acquisitions), platform overview, dev-team module | book versions sheet, errors report, child home, owner overview, team page |
+| FR-54 to FR-56 | language-games and activity-guides modules, AiProvider | games feature (review, player), guides feature (job panel, guide view) |

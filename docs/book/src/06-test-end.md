@@ -101,11 +101,13 @@ TABLE: Test cases: system (manual)
 
 ## 6.3 Results
 
-The 38 unit tests run and pass (6 for the weekly plan selection, 3 for the plan follow-up and 5 for the cycle rules). Every migration up to 0006 was applied to PostgreSQL 16 in the development environment, the new queries of increments 5 and 6 were prepared against the migrated schema, and the merging of notifications was checked on real rows (T-67). The server was built and started on a team member's Ubuntu machine and answered the health check with the database connected; the first real run found two port clashes with another project's containers (5432 and 8080), which led to the current ports (5433 and 8090) and to a clearer start-up error. The Flutter analyser reported three findings in the second increment (two unused imports and one text called with an argument it did not take); they were fixed, and the localisation check now detects the last kind automatically. The end-to-end specifications are written and will be run once the packages are installed on a machine with a test database.
+The 54 unit tests run and pass (16 December 2026). All ten migrations were applied in order to PostgreSQL 16 in the development environment, and the schema that results was compared, column by column and key by key, with the one the diagrams are generated from (277 columns, 53 foreign keys, no difference). Every one of the 53 diagrams in this book was checked against the code by a script (494 names: tables, columns, classes, methods, routes and error codes; none missing). The server was built, migrated and started on a team member's Ubuntu machine, and the system was deployed in phase 8 on the Oracle Cloud server, where it answers at `https://portage.80-225-67-203.sslip.io`. The AI features were exercised with the `fake` provider; the real Claude API has not been called yet. The end-to-end specifications are written but were not run in this environment (the packages could not be installed), and the Flutter analyser and tests were not run here (no Flutter SDK); both are run on the team's machines.
 
 ## 6.4 Known Limitations
 
-- End-to-end tests have not been executed yet; their results will be added in the next revision of this book.
+- End-to-end tests and the Flutter analyser and tests were not run in the documentation environment; their results will be added in the next revision of this book.
+- The AI features have been tried only with the fake provider; the quality of real generated games and guides must be reviewed with specialists before a pilot.
+- The language games target ages 3 to 6, while the assessment covers Part 1 of the guide (up to 36 months); extending the limit (`PORTAGE_MAX_MONTHS`) is a decision for the supervisors.
 - The full user journeys (T-43 to T-45, T-53, T-65 and T-66) have not been performed on a device yet, and the client code of increments 4 to 6 has not been analysed by the Flutter tools yet.
 - Notifications arrive while the application is open (checked every minute); there is no push service and no session reminder yet.
 - Days (today, weeks of the dashboard) are counted in UTC on the server; Egypt is two hours ahead.
@@ -131,6 +133,9 @@ Smart Portage turns the Portage checklist into a multi-center, bilingual platfor
 - The two-month cycle with eight sessions created automatically, attendance, and an assessment lock with an audited exception.
 - A dashboard for a specialist, a center or the platform, arranged by each account; notifications, an activity log and search.
 - A guest mode that lets visitors explore real screens with sample data and no risk.
+- Versions of the activities book, verified skills that carry into the next assessment, and an owner who manages the platform without seeing children's clinical data.
+- Generative AI that writes language games and how-to guides under daily limits, with every output reviewed and approved by a person.
+- Deployment on a cloud server behind HTTPS with Docker Compose.
 
 ## 7.3 Technical Contributions
 
@@ -148,10 +153,10 @@ The stopping rule is implemented as two pure functions that are independent of t
 
 - **Reminders and push:** session reminders and notifications while the application is closed (needs a push service, after approval).
 - **Per-center cycle settings:** cycle length and sessions per week chosen by each center, and day boundaries in the center's time zone.
-- **Part 2 of the guide** (above three years), with AI-assisted suggestions as described in the project brief.
+- **Part 2 of the guide** (above three years), building on the language games that already target ages 3 to 6.
 - PDF import and native file picking after the two packages are approved.
 - Phone and e-mail verification and self-service password recovery.
-- Production hosting, backups and a deployment guide, followed by a pilot with a real center.
+- Automatic backups of the production database and monitoring, followed by a pilot with a real center.
 - Running the end-to-end tests in continuous integration.
 
 ## 7.6 Final Remarks

@@ -1,126 +1,126 @@
 {
-  "acknowledgment": [
-    "Both scientifically and practically, we have put a great deal of effort into this project. None of it would have been possible without the grace of Allah and the support of our doctors, teaching assistants and team members.",
-    "We would like to extend our gratitude to the Dean of the Faculty, Prof. Dr. Nabila Mohamed Hassan, for her leadership and for the academic environment in which this project was built.",
-    "We have special thanks for Dr. Reham Hussein Gabr, our supervisor, for her guidance, her constant follow-up and the knowledge she shared with us throughout the project.",
-    "We also thank Eng. Mahmoud Hammad and Eng. Shaimaa Anwar, our co-supervisors, for their continuous support, their comments and their encouragement, which helped us complete this work.",
-    "We thank the specialists who work every day with children with Down syndrome and their families; their method and their needs shaped every screen of this system, and October 6 University for the facilities it provided.",
-    "Finally, we thank our families and friends for their patience and constant encouragement throughout our studies."
+ "acknowledgment": [
+  "Both scientifically and practically, we have put a great deal of effort into this project. None of it would have been possible without the grace of Allah and the support of our doctors, teaching assistants and team members.",
+  "We would like to extend our gratitude to the Dean of the Faculty, Prof. Dr. Nabila Mohamed Hassan, for her leadership and for the academic environment in which this project was built.",
+  "We have special thanks for Dr. Reham Hussein Gabr, our supervisor, for her guidance, her constant follow-up and the knowledge she shared with us throughout the project.",
+  "We also thank Eng. Mahmoud Hammad and Eng. Shaimaa Anwar, our co-supervisors, for their continuous support, their comments and their encouragement, which helped us complete this work.",
+  "We thank the specialists who work every day with children with Down syndrome and their families; their method and their needs shaped every screen of this system, and October 6 University for the facilities it provided.",
+  "Finally, we thank our families and friends for their patience and constant encouragement throughout our studies."
+ ],
+ "abstract": [
+  "Children with Down syndrome benefit from early intervention that starts in the first months of life and continues at home. Many Egyptian rehabilitation centers follow the Portage method, a home-based program that lists developmental activities by domain and age, but they still apply it with printed checklists and spreadsheets: assessments are counted by hand, the rule that stops a domain after ten failures in a row is applied by eye, and the results are hard to share with families.",
+  "Smart Portage (the application Trisomy) is a multi-center platform that supports this work. A Flutter application (Android, iOS, web and Windows; Arabic by default and English) talks to a Node.js server written with NestJS and PostgreSQL. The platform owner creates centers; each center manages its specialists; specialists create child accounts that guardians use at home. The Portage activities are stored as structured data that the platform owner imports from Excel, CSV or PDF through a review screen, edits and exports. A specialist assesses a child on a frozen copy of the activities up to the child's age (Part 1, up to 36 months); the server accepts answers in the order of the guide, stops a domain after ten failures in a row and opens an errors report from which the specialist picks the activities of the child's weekly home plan; the guardian marks what the child did at home and the specialist confirms the mastered activities in the next session. Children from 2 to 36 months are reassessed every two months, with eight weekly sessions created automatically between two assessments; staff see a dashboard of the day, and notifications and an activity log keep everyone informed.",
+  "Security and privacy are part of the design: server-side sessions per device, lockout after repeated failures, roles read from the database on every request, an append-only audit log, and isolation between centers enforced by composite foreign keys and by answering 404 for any data outside the caller's center. The current version has 97 API routes, 24 database tables, 16 client feature modules and 806 interface texts in two languages, and uses generative AI (always reviewed by a specialist) for language games and how-to guides. Its 38 unit tests pass, every database migration was applied to PostgreSQL, and the system was run on a developer machine; the end-to-end tests are written and pending execution. Reminders and push notifications are the next step."
+ ],
+ "keywords": "Down syndrome, Portage method, early intervention, multi-tenant platform, assessment cycle, home plan, Flutter, NestJS, PostgreSQL, bilingual interface",
+ "abbreviations": [
+  [
+   "API",
+   "Application Programming Interface"
   ],
-  "abstract": [
-    "Children with Down syndrome benefit from early intervention that starts in the first months of life and continues at home. Many Egyptian rehabilitation centers follow the Portage method, a home-based program that lists developmental activities by domain and age, but they still apply it with printed checklists and spreadsheets: assessments are counted by hand, the rule that stops a domain after ten failures in a row is applied by eye, and the results are hard to share with families.",
-    "Smart Portage is a multi-center platform that supports this work. A Flutter application (Android, iOS, web and Windows; Arabic by default and English) talks to a Node.js server written with NestJS and PostgreSQL. The platform owner creates centers; each center manages its specialists; specialists create child accounts that guardians use at home. The Portage activities are stored as structured data that the platform owner imports from Excel, CSV or PDF through a review screen, edits and exports. A specialist assesses a child on a frozen copy of the activities up to the child's age (Part 1, up to 36 months); the server accepts answers in the order of the guide, stops a domain after ten failures in a row and opens an errors report from which the specialist picks the activities of the child's weekly home plan; the guardian marks what the child did at home and the specialist confirms the mastered activities in the next session. Children from 2 to 36 months are reassessed every two months, with eight weekly sessions created automatically between two assessments; staff see a dashboard of the day, and notifications and an activity log keep everyone informed.",
-    "Security and privacy are part of the design: server-side sessions per device, lockout after repeated failures, roles read from the database on every request, an append-only audit log, and isolation between centers enforced by composite foreign keys and by answering 404 for any data outside the caller's center. The current version has 78 API routes, 15 database tables, 14 client feature modules and 600 interface texts in two languages. Its 38 unit tests pass, every database migration was applied to PostgreSQL, and the system was run on a developer machine; the end-to-end tests are written and pending execution. Reminders and push notifications are the next step."
+  [
+   "CORS",
+   "Cross-Origin Resource Sharing"
   ],
-  "keywords": "Down syndrome, Portage method, early intervention, multi-tenant platform, assessment cycle, home plan, Flutter, NestJS, PostgreSQL, bilingual interface",
-  "abbreviations": [
-    [
-      "API",
-      "Application Programming Interface"
-    ],
-    [
-      "CORS",
-      "Cross-Origin Resource Sharing"
-    ],
-    [
-      "CRC",
-      "Cyclic Redundancy Check"
-    ],
-    [
-      "CSV",
-      "Comma-Separated Values"
-    ],
-    [
-      "DFD",
-      "Data Flow Diagram"
-    ],
-    [
-      "DI",
-      "Dependency Injection"
-    ],
-    [
-      "DS",
-      "Down Syndrome"
-    ],
-    [
-      "DTO",
-      "Data Transfer Object"
-    ],
-    [
-      "ERD",
-      "Entity Relationship Diagram"
-    ],
-    [
-      "FK",
-      "Foreign Key"
-    ],
-    [
-      "FR",
-      "Functional Requirement"
-    ],
-    [
-      "HTTP",
-      "Hypertext Transfer Protocol"
-    ],
-    [
-      "JSON",
-      "JavaScript Object Notation"
-    ],
-    [
-      "JWT",
-      "JSON Web Token"
-    ],
-    [
-      "KPI",
-      "Key Performance Indicator"
-    ],
-    [
-      "NFR",
-      "Non-Functional Requirement"
-    ],
-    [
-      "ORM",
-      "Object-Relational Mapping"
-    ],
-    [
-      "OWASP",
-      "Open Worldwide Application Security Project"
-    ],
-    [
-      "PDF",
-      "Portable Document Format"
-    ],
-    [
-      "PK",
-      "Primary Key"
-    ],
-    [
-      "REST",
-      "Representational State Transfer"
-    ],
-    [
-      "RTL",
-      "Right to Left"
-    ],
-    [
-      "SQL",
-      "Structured Query Language"
-    ],
-    [
-      "SWOT",
-      "Strengths, Weaknesses, Opportunities, Threats"
-    ],
-    [
-      "UI",
-      "User Interface"
-    ],
-    [
-      "UUID",
-      "Universally Unique Identifier"
-    ],
-    [
-      "XLSX",
-      "Office Open XML Spreadsheet"
-    ]
+  [
+   "CRC",
+   "Cyclic Redundancy Check"
+  ],
+  [
+   "CSV",
+   "Comma-Separated Values"
+  ],
+  [
+   "DFD",
+   "Data Flow Diagram"
+  ],
+  [
+   "DI",
+   "Dependency Injection"
+  ],
+  [
+   "DS",
+   "Down Syndrome"
+  ],
+  [
+   "DTO",
+   "Data Transfer Object"
+  ],
+  [
+   "ERD",
+   "Entity Relationship Diagram"
+  ],
+  [
+   "FK",
+   "Foreign Key"
+  ],
+  [
+   "FR",
+   "Functional Requirement"
+  ],
+  [
+   "HTTP",
+   "Hypertext Transfer Protocol"
+  ],
+  [
+   "JSON",
+   "JavaScript Object Notation"
+  ],
+  [
+   "JWT",
+   "JSON Web Token"
+  ],
+  [
+   "KPI",
+   "Key Performance Indicator"
+  ],
+  [
+   "NFR",
+   "Non-Functional Requirement"
+  ],
+  [
+   "ORM",
+   "Object-Relational Mapping"
+  ],
+  [
+   "OWASP",
+   "Open Worldwide Application Security Project"
+  ],
+  [
+   "PDF",
+   "Portable Document Format"
+  ],
+  [
+   "PK",
+   "Primary Key"
+  ],
+  [
+   "REST",
+   "Representational State Transfer"
+  ],
+  [
+   "RTL",
+   "Right to Left"
+  ],
+  [
+   "SQL",
+   "Structured Query Language"
+  ],
+  [
+   "SWOT",
+   "Strengths, Weaknesses, Opportunities, Threats"
+  ],
+  [
+   "UI",
+   "User Interface"
+  ],
+  [
+   "UUID",
+   "Universally Unique Identifier"
+  ],
+  [
+   "XLSX",
+   "Office Open XML Spreadsheet"
   ]
+ ]
 }

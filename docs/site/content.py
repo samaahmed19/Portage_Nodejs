@@ -11,11 +11,11 @@ Smart Portage is one Flutter code base for **Android, iOS, Web and Windows**. Ar
 
 | Item | Value |
 |---|---|
-| Dart files in `lib` (without generated l10n) | 92 |
-| Lines | 11,108 |
-| Feature modules | 14 |
-| Pages / dialogs / bottom sheets | 29 / 2 / 2 |
-| Interface texts (AR + EN) | 600 |
+| Dart files in `lib` (without generated l10n) | 119 |
+| Lines | 15,993 |
+| Feature modules | 16 |
+| Pages | 33 |
+| Interface texts (AR + EN) | 806 |
 """),
  ("arch", "Architecture", """
 Feature-first. Each feature has `data/` (repository + models) and `presentation/` (pages, widgets). `core/` holds what every feature shares.
@@ -72,6 +72,16 @@ flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json
 ```
 The API must run on `http://localhost:5000`. Open `http://localhost:8090`.
 """),
+
+ ("phases789", "Phases 7 to 9b in the app", """
+- **Phase 7:** password bear fixed; sounds and celebrations (respect the reduced-motion setting); the development team page with 3D flip cards, edited by the owner.
+- **Phase 8:** the name **Trisomy**, new palette (blue `#3557C9`, sun, coral, mint, sky, lilac) and icon; the owner sees an overview instead of children's clinical data; book versions sheet; errors report with previous result, pre-ticked open items and an editable explanation; redesigned child home.
+- **Phase 9 (`games` feature):** `PlanGamesCard` on a plan item (ages 3 to 6) → choose a game type → draft → `GameReviewPage` (edit, approve, delete) → the child plays approved games in `GamePlayerPage`; each play is an attempt.
+- **Phase 9b (`guides` feature):** `GuideJobPanel` (progress + stop) for the background run; `ActivityGuideTile` with approve, edit (`GuideEditPage`) and withdraw; the family sees the approved guide inside the weekly plan.
+"""),
+ ("diagrams", "Diagrams", """
+53 UML diagrams drawn from the code live in the backend repo under `docs/diagrams` (draw.io files, SVG, PNG and the Python sources). `docs/diagrams/Trisomy_Diagrams_Explained.html` explains each one in Arabic and English.
+"""),
 ]
 FE_AR = [
  ("what", "التطبيق ده إيه", """
@@ -79,7 +89,7 @@ FE_AR = [
 
 - 72 ملف Dart، و 7,343 سطر.
 - 8 أجزاء (features)، و 21 شاشة، و 2 dialog.
-- 600 نص في الواجهة، كل نص بالعربي والإنجليزي.
+- 806 نص في الواجهة، كل نص بالعربي والإنجليزي.
 """),
  ("arch", "التقسيمة", """
 كل جزء ليه فولدر `data` (الكلام مع السيرفر) وفولدر `presentation` (الشاشات).
@@ -112,6 +122,16 @@ flutter gen-l10n
 flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json
 ```
 لازم السيرفر يكون شغال على 5000. افتح `http://localhost:8090`.
+"""),
+
+ ("phases789", "المراحل 7 لـ 9b في التطبيق", """
+- **مرحلة 7:** تصليح الدبدوب في الباسورد، أصوات واحتفالات (بتحترم إعداد تقليل الحركة)، وصفحة فريق التطوير بكروت بتتقلب، والمالك بيعدلها.
+- **مرحلة 8:** الاسم بقى **Trisomy**، ألوان وأيقونة جديدة؛ المالك بيشوف نظرة عامة بدل بيانات الأطفال؛ نسخ كتاب الأنشطة؛ تقرير الأخطاء بالنتيجة السابقة وشرح لكل بند؛ صفحة الطفل اتعملت من جديد.
+- **مرحلة 9 (الألعاب):** الأخصائي يطلب لعبة لبند في الخطة (3 لـ 6 سنين) ← مسودة ← يراجعها ويعدلها ويوافق ← الطفل يلعب، وكل لعبة بتتسجل محاولة.
+- **مرحلة 9b (الأدلة):** تشغيل في الخلفية بيكتب دليل "إزاي أعمل النشاط" لكل نشاط، بزرار إيقاف؛ المركز يوافق على نسخته ويعدلها، والأهل بيشوفوا النسخة الموافق عليها بس.
+"""),
+ ("diagrams", "الديجرامز", """
+53 ديجرام UML متطلعين من الكود، في ريبو الباك تحت `docs/diagrams` (ملفات draw.io وصور وسورس بايثون). الشرح بالعربي والإنجليزي في `docs/diagrams/Trisomy_Diagrams_Explained.html`.
 """),
 ]
 
@@ -192,11 +212,11 @@ Node.js 22 + **NestJS 11** + **PostgreSQL 16** through the `pg` driver with para
 
 | Item | Value |
 |---|---|
-| TypeScript files in `src` / lines | 76 / 6,725 |
-| Controllers / routes | 13 (12 files) / 78 |
-| Migrations / tables | 6 / 15 |
-| Stable error codes | 35 |
-| Unit tests | 38 (all pass) |
+| TypeScript files in `src` / lines | 94 / 8,709 |
+| Controllers / services / routes | 15 / 20 / 97 |
+| Migrations / tables | 10 / 24 |
+| Stable error codes | 43 |
+| Unit tests | 54 in 8 files (all pass, 2026-12-16) |
 """),
  ("layers", "Layers", """
 - `configure-app.ts`: `/api` prefix, helmet, CORS from `CLIENT_URL`, `ValidationPipe` (whitelist + transform), `AllExceptionsFilter`. Used by `main.ts` **and** the e2e tests.
@@ -244,10 +264,25 @@ Node.js 22 + **NestJS 11** + **PostgreSQL 16** through the `pg` driver with para
 | Audit | append-only table (trigger) |
 | Secrets | env vars only; `.env` git-ignored; licensed CSV in `seed-private/` |
 """),
+
+ ("phases789", "Phases 7 to 9b on the server", """
+- **0007_dev_team:** `dev_team`, `dev_team_photos`; module `dev-team` (5 routes, read public, write owner).
+- **0008:** `catalog_versions` (every import kept, restore any version), `skill_acquisitions` (specialist-verified mastery), reassessment fields; `GET /platform/overview`; the owner no longer reaches children's clinical routes.
+- **0009_language_games:** `language_games` (draft / approved / archived), `language_game_attempts`, notification `game_ready`; module `language-games` (7 routes).
+- **0010_activity_guides:** `activity_guides` (current / replaced), `center_guides`, `guide_jobs` (running / done / stopped / failed); module `activity-guides` (7 routes).
+"""),
+ ("ai", "Generative AI", """
+- `AiProvider` (`src/ai/ai.provider.ts`) is the only door to a model: plain `fetch` to the Anthropic Messages API, JSON-schema answers; `AI_PROVIDER` = `anthropic` | `fake` (refused in production) | empty (features hidden, `503 AI_UNAVAILABLE`).
+- Settings: `AI_API_KEY`, `AI_MODEL` (default `claude-sonnet-5-5`), `AI_API_VERSION`, `AI_BASE_URL`, `AI_DAILY_LIMIT` (40 games per center per day), `AI_GUIDES_DAILY_LIMIT` (300 guides per day).
+- Every answer goes through `validateGame()` / `validateGuide()` and is saved as a draft; a person approves before a family sees it. Only activity text, age stage and game type (and the child's age in months) are sent.
+"""),
+ ("deploy", "Deployment", """
+Oracle Cloud VM (ARM64), Docker Compose in `deploy/oracle`: `portage-db` (postgres:16-alpine), `portage-api` (node:22-alpine, :5000), `portage-web` (Caddy with the Flutter web build). The existing shared Caddy terminates HTTPS and routes `/api/*` to the API. Public address: `https://portage.80-225-67-203.sslip.io`.
+"""),
 ]
 BE_AR = [
  ("what", "نظرة عامة", """
-السيرفر مكتوب بـ NestJS على Node.js، والداتابيز PostgreSQL. فيه 78 route، و 15 جدول، و 35 كود خطأ ثابت.
+السيرفر مكتوب بـ NestJS على Node.js، والداتابيز PostgreSQL. فيه 97 route، و 24 جدول، و 43 كود خطأ ثابت.
 """),
  ("layers", "الطبقات", """
 - `configureApp`: الإعدادات العامة. هي نفسها في التشغيل الحقيقي وفي الاختبارات.
@@ -268,6 +303,21 @@ BE_AR = [
 - كلمات السر متخزنة بـ bcrypt. بعد 5 محاولات غلط الحساب بيتقفل 10 دقايق.
 - كل جهاز ليه جلسة، وتقدر تخرّجه من بعيد.
 - فيه سجل للعمليات محدش يقدر يعدّل فيه.
+"""),
+
+ ("phases789", "المراحل 7 لـ 9b في السيرفر", """
+- **0007:** جداول فريق التطوير، وموديول `dev-team` (5 routes: القراءة للكل، والتعديل للمالك).
+- **0008:** `catalog_versions` (كل استيراد بيتحفظ نسخة وتقدر ترجعله)، و`skill_acquisitions` (المهارة اللي الأخصائي أكدها)، وبيانات إعادة التقييم؛ والمالك بقى بيشوف نظرة عامة بس.
+- **0009:** الألعاب اللغوية ومحاولات اللعب، وإشعار `game_ready`.
+- **0010:** أدلة الأنشطة، ونسخة كل مركز، وشغلانة التوليد في الخلفية.
+"""),
+ ("ai", "الذكاء الاصطناعي", """
+- كلاس واحد `AiProvider` هو اللي بيكلم الموديل (Claude Sonnet 5.5) بـ `fetch` عادي، والرد لازم يطابق JSON schema.
+- لو `AI_PROVIDER` مش متحدد الميزة بتستخبى؛ و`fake` للتطوير والتيست بس.
+- فيه حد يومي (40 لعبة لكل مركز، 300 دليل للمنصة)، وكل رد بيتراجع بكود وبعدين بإنسان قبل ما يوصل للأهل. ومفيش أسماء أو صور أو تواريخ ميلاد بتتبعت.
+"""),
+ ("deploy", "الرفع على السيرفر", """
+سيرفر Oracle Cloud، و Docker Compose فيه 3 containers: الداتابيز، والـ API، وCaddy بيقدم نسخة الويب. الـ Caddy المشترك بيعمل HTTPS ويبعت `/api/*` للـ API. العنوان: `https://portage.80-225-67-203.sslip.io`.
 """),
 ]
 
@@ -446,7 +496,7 @@ BOOK_AR = [
  ("ch4", "الفصل 4: التحليل والتصميم", """
 ده أكبر فصل، وفيه كل الرسومات.
 
-- **نموذج العمل:** incremental، يعني كل مرحلة feature كاملة وبعدين مراجعة (6 مراحل لحد دلوقتي).
+- **نموذج العمل:** incremental، يعني كل مرحلة feature كاملة وبعدين مراجعة (9 مراحل + 9b لحد دلوقتي).
 - **المتطلبات:** 50 متطلب وظيفي (FR) و14 غير وظيفي (NFR).
 - **المستخدمين والصلاحيات:** جدول بيوضّح مين يقدر يعمل إيه، ومنها علامة البيت والتأكيد والجلسات والبدء بدري ولوحة المتابعة والسجل.
 - **قصص المستخدم:** 32 قصة، وكل واحدة مربوطة بالمتطلب بتاعها.
@@ -458,13 +508,13 @@ BOOK_AR = [
   - DFD بالـ 3 مستويات.
   - ERD (الحسابات، والتقييم والخطط، والجلسات والإشعارات).
   - المعمارية، والطبقات، والنشر، وعزل المراكز.
-- **قاموس البيانات:** شرح الـ 15 جدول.
+- **قاموس البيانات:** شرح الـ 24 جدول.
 - **جدول التتبع:** كل متطلب متنفذ فين في الكود.
 """),
  ("ch5", "الفصل 5: التنفيذ", """
 - **حجم الكود:**
-  - السيرفر: 76 ملف، و6,725 سطر، و78 route.
-  - التطبيق: 92 ملف، و11,108 سطر، و14 feature.
+  - السيرفر: 94 ملف، و8,709 سطر، و97 route.
+  - التطبيق: 119 ملف، و15,993 سطر، و16 feature.
 - **السيرفر:** إزاي بيبدأ، والداتابيز، والدخول والجلسات والـ guards، والحسابات، والكتالوج، ومحرك التقييم، والضيف، والخطة ومتابعتها (masteryChange)، والدورة والجلسات وأقفال البدء، ولوحة المتابعة، والإشعارات والسجل، والأخطاء.
 - **التطبيق:** التقسيمة، والجلسة والتنقل، والفورمز والمشاركة، ودبدوب الجودة، وشاشات الأنشطة والتقييم والتقرير والمتابعة والدورة ولوحة المتابعة والإشعارات والسجل والبحث، والترجمة.
 - **الأمان:** جدول فيه كل تهديد وإزاي اتعالج.
@@ -472,7 +522,7 @@ BOOK_AR = [
 """),
  ("ch6", "الفصل 6: الاختبار", """
 - **67 حالة اختبار (T-01 لحد T-67):**
-  - 37 unit اتشغلوا ونجحوا (38 test في الكود).
+  - 54 unit test اتشغلوا ونجحوا (16-12-2026).
   - 19 e2e متكتبين ولسه ما اتشغلوش.
   - 5 يدوي اتعملوا (منهم الـ migrations وتجميع الإشعارات على PostgreSQL).
   - 6 لسه مخطط ليهم.
@@ -484,7 +534,7 @@ BOOK_AR = [
 - اللي جاي: التذكير والـ push، وإعدادات الدورة لكل مركز، وPart 2 والـ AI، وقراءة PDF، واختيار الملفات على الموبايل، وتأكيد التليفون، والاستضافة، وCI.
 """),
  ("app", "الملاحق والمراجع", """
-- **ملحق A:** كل الـ 78 route وصلاحية كل واحد.
+- **ملحق A:** كل الـ 97 route وصلاحية كل واحد.
 - **ملحق B:** البيانات اللي بتتعمل أوتوماتيك، والإعدادات.
 - **ملحق C:** قاموس المصطلحات.
 - **المراجع:** 15 مرجع بصيغة IEEE، منها مشروع البورتاج، ودراسات متلازمة داون في مصر، وتوثيق التقنيات.

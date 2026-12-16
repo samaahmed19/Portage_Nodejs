@@ -2,20 +2,23 @@
 
 ## 5.1 Project Structure and Size
 
-The project lives in two Git repositories that always carry branches with the same name, one branch per increment (`phase-0-reference`, `phase-1-auth`, `phase-2-assessment`, `phase-3-errors-report`, `phase-4-weekly-plan`, `phase-5-cycles`, `phase-6-from-references`). Nobody pushes to the main branch directly; each increment is reviewed and merged by the team. Every increment ships a change log (`docs/CHANGES-N.md`) that states what was built, which files changed, the database migration, how to try it, the status of each item and the known limits.
+The project lives in two Git repositories that always carry branches with the same name, one branch per increment (`phase-0-reference`, `phase-1-auth`, `phase-2-assessment`, `phase-3-errors-report`, `phase-4-weekly-plan`, `phase-5-cycles`, `phase-6-from-references`, `phase-7-fixes`, `phase-8-roles-and-look`, `phase-9-language-games`, the last one also carrying phase 9b, the how-to guides). Nobody pushes to the main branch directly; each increment is reviewed and merged by the team. Every increment ships a change log (`docs/CHANGES-N.md`) that states what was built, which files changed, the database migration, how to try it, the status of each item and the known limits.
 
-TABLE: Size of the code base (generated files excluded)
+TABLE: Size of the code base (measured 16 December 2026, generated files excluded)
 | Item | Count |
 |---|---|
-| Server TypeScript files in `src` / lines | 76 / 6,725 |
-| Server controllers / routes | 13 (in 12 files) / 78 |
-| Stable error codes | 35 |
-| SQL migrations / tables | 6 / 15 |
-| Server tests | 4 unit test files with 38 tests; 2 end-to-end specifications |
-| Client Dart files in `lib` / lines | 92 / 11,108 |
-| Client feature modules | 14 |
-| Client pages | 29 pages, 2 dialogs and 2 bottom sheets |
-| Interface texts (each in Arabic and English) | 600 |
+| Server TypeScript files in `src` / lines | 94 / 8,709 |
+| Server controllers / services / routes | 15 / 20 / 97 |
+| Stable error codes | 43 |
+| SQL migrations / tables | 10 / 24 |
+| Server tests | 8 unit test files with 54 tests; 6 end-to-end specifications |
+| Client Dart files in `lib` / lines | 119 / 15,993 |
+| Client feature modules | 16 |
+| Client pages | 33 |
+| Interface texts (each in Arabic and English) | 806 |
+| Direct client packages | 16 |
+
+The application has been called **Trisomy** since phase 8; Smart Portage remains the name of the project.
 
 ## 5.2 Server Implementation
 
@@ -90,7 +93,19 @@ A global `NotificationsService` is called by the plan and session services insid
 
 ### 5.2.13 Errors and Audit
 
-`AllExceptionsFilter` turns every error into `{ statusCode, code, message, fields }`. The 35 codes are stable and translated by the client; the server's English message is never shown to users. Database errors are mapped as well (a duplicate value becomes 409 with the field name). The audit table is append-only: a trigger refuses updates and deletes.
+`AllExceptionsFilter` turns every error into `{ statusCode, code, message, fields }`. The 43 codes are stable and translated by the client; the server's English message is never shown to users. Database errors are mapped as well (a duplicate value becomes 409 with the field name). The audit table is append-only: a trigger refuses updates and deletes.
+
+### 5.2.14 Book Versions, Verified Skills and the Owner's View (Phases 7 and 8)
+
+Every import of the activities book is kept as a version (`catalog_versions`): the default book is version 1 and the platform owner can restore any version in one transaction. The platform owner no longer opens children's clinical data; an overview page shows counts per center instead. When the specialist confirms a mastery in the session, the skill is written to `skill_acquisitions`, which the progress views and the next assessment read; a reassessment carries the previous passes, shows each item's previous result and asks failed and acquired items again. The development team page is stored in the database and edited by the owner (names, roles and photos). Phase 7 also fixed the password mascot and added sounds and celebrations that respect the reduced-motion setting; phase 8 brought the new name, palette and icon.
+
+### 5.2.15 Generative AI (Phases 9 and 9b)
+
+One class, `AiProvider`, is the only door to a language model. It sends a request with plain `fetch` to the Anthropic Messages API (model `AI_MODEL`, by default Claude Sonnet 5.5) and asks for an answer that follows a JSON schema; with `AI_PROVIDER=fake` it returns fixed valid content for development and tests (refused in production), and with no provider the features are hidden and the routes answer `AI_UNAVAILABLE`.
+
+- **Language games** (children aged 3 to 6, language items): six types (picture choice, story questions, sequence, follow steps, say it, yes or no) with pictures from a fixed library of 64 keys. `LanguageGamesService.generate` checks that the plan is active, that the item suits the game type and that the center is under its daily limit (`AI_DAILY_LIMIT`, 40), calls the model at most twice until `validateGame` finds no problem, and saves a draft. Only an approved game reaches the child; approving archives the item's previous approved game and notifies the family (`game_ready`). Plays are recorded as attempts and never count as mastery.
+- **How-to guides** (every activity, birth to three years): goal, materials, steps, easier and harder versions, success sign, safety and a one-line summary. `ActivityGuidesService.startJob` creates a `guide_jobs` row and runs two workers in the background that write guides one by one, update the progress and stop when the job is stopped or the platform limit (`AI_GUIDES_DAILY_LIMIT`, 300) is reached. A center approves, and may edit, its own copy (`center_guides`); families see only that copy, and its summary is the default explanation in the errors report.
+- **Privacy:** only the activity text, its age stage and the game type (and the child's age in months for games) are sent; names, photos and birth dates never leave the server, and the specialist's note loses long numbers, e-mail addresses and links.
 
 ## 5.3 Client Implementation
 
@@ -136,7 +151,11 @@ A bell in the top bar shows the unread count, refreshed every minute while the a
 
 ### 5.3.11 Localisation and Theme
 
-All 600 interface texts live in one Python source file that generates the Arabic and English resource files and checks that every key exists in both languages, that no key is unused, and that every text with placeholders is called with the right number of arguments. Colours come from theme tokens; light and dark themes are available and the user's choice is saved on the account.
+All 806 interface texts live in one Python source file that generates the Arabic and English resource files and checks that every key exists in both languages, that no key is unused, and that every text with placeholders is called with the right number of arguments. Colours come from theme tokens; light and dark themes are available and the user's choice is saved on the account.
+
+### 5.3.12 AI Screens
+
+The weekly plan of a child aged 3 to 6 shows a games card for each eligible item: the specialist chooses a game type, waits for the draft, reviews it on a page that shows exactly what the child will see, edits it and approves or deletes it. The child's home shows approved games; the player records each attempt. For guides, a job panel shows the progress of a background run with a stop button, each activity shows its guide with approve, edit and withdraw actions, and the family sees the approved guide inside the weekly plan.
 
 ## 5.4 Security Measures
 
@@ -156,11 +175,13 @@ TABLE: Security measures
 | Lost or doubled updates | Row locks on plan items, assessment items and sessions; notifications written in the event's transaction |
 | Bypassing the cycle | The start lock is checked on the server; an early start needs an admin and a reason, and is audited |
 | Over-sharing with families | Session notes and the activity log are never sent to the child account |
+| Wrong or harmful AI output | Schema-constrained answers, a validator before saving, drafts reviewed and approved by a person; families see only approved content |
+| AI cost and data leaks | Daily limits per center and for the platform; no names, photos or birth dates sent; the API key lives in an environment variable on the server only |
 
 ## 5.5 Deployment
 
-The system has been run on a developer machine: PostgreSQL 16 in a Docker container on host port 5433, the API on port 5000 and the Flutter web application on port 8090. The ports were chosen after the first real run, where another project's database was already using port 5432. A setup script creates the local configuration with random secrets and copies the activity file into the git-ignored folder. Production hosting is still open: a container platform with a managed PostgreSQL database is the recommended option for the demonstration.
+The system runs on an Oracle Cloud virtual machine (Ubuntu, ARM64) with Docker Compose (`deploy/oracle`). Three containers make up Trisomy: `portage-db` (PostgreSQL 16 on an internal network, with its own volume), `portage-api` (the NestJS server on Node 22, port 5000, with a volume for photos) and `portage-web` (Caddy serving the Flutter web build). The machine's existing Caddy server, shared with another project, terminates HTTPS, adds HSTS, limits request bodies to 6 MB and sends `/api/*` to the API and everything else to the web container. The public address is `https://portage.80-225-67-203.sslip.io`. Secrets (database password, JWT secret, owner password, AI key) live in a `.env` file on the server and never in Git. For development the same stack runs locally: PostgreSQL on host port 5433, the API on 5000 and the web application on 8090.
 
 ## 5.6 API Overview
 
-The API has 78 routes under `/api`, grouped in auth (8), profile and account photos (6), children (11), staff (11), platform (8), catalog (10), assessments (8), weekly plans (5), cycles, sessions and dashboard (6), notifications (2), activity log (2) and health (1). Appendix A lists every route with its access rule. An OpenAPI description is generated from the controllers and kept in the repository.
+The API has 97 routes under `/api` in 15 controllers: auth (8), profile and account photos (6), children (11), staff (11), platform (8), catalog (8), assessments (10), weekly plans (5), cycles, sessions and dashboard (6), notifications (2), activity log (2), development team (5), language games (7), activity guides (7) and health (1). Appendix A lists every route; `docs/openapi.yaml` describes them for tools.
