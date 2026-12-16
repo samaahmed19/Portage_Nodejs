@@ -104,10 +104,10 @@ Local ports: API 5000, app 8090, Postgres 5433.
 ## 8. Size (measured 2026-12-16)
 | Item | Count |
 |---|---|
-| Backend TypeScript files in `src/` / lines | 94 / 8,709 |
+| Backend TypeScript files in `src/` / lines | 96 / 8,833 |
 | Backend controllers / services / routes | 15 / 20 / 97 |
 | Stable error codes | 43 |
-| Backend tests | 8 unit files (54 tests, all pass here) + 6 e2e specs (written, not run: packages not installed here) |
+| Backend tests | 9 unit files (69 tests, all pass here) + 6 e2e specs (written, not run: packages not installed here) |
 | SQL migrations / tables | 10 / 24 |
 | Flutter Dart files in `lib/` (without generated l10n) / lines | 119 / 15,993 |
 | Flutter features | 16 (about, activity_log, assessment, auth, catalog, children, cycles, games, guides, home, notifications, platform, profile, search, staff, weekly_plan) |
@@ -117,6 +117,7 @@ Local ports: API 5000, app 8090, Postgres 5433.
 | Flutter tests | 6 files (written, not run here: no Flutter SDK) |
 
 ## 9. Verification status
+- 2026-12-16 (phase 11, SOLID round 1): table readers, game kinds and AI backends refactored to Strategy + registry, session date rule made pure; 15 new unit tests (69/69 pass here), 3 of them compare with outputs recorded from the old code. Edited Nest files type-checked with stub Nest types; Flutter change syntax-checked only (no SDK). Diagrams: 62 (9 SOLID/pattern fragments added), 584 names checked, none missing.
 - 2026-12-16 (phase 10, docs): 53 diagrams redrawn from the code; `docs/diagrams/sources/verify.py` found all 494 names shown in them in the code; the migrations parser matched a migrated PostgreSQL 16 exactly (277 columns, 53 foreign keys). Book rebuilt: 113 pages, 54 figures, 27 tables. Viva Q&A: 381. The diagrams' .drawio files were checked as valid XML here, not opened in the draw.io app.
 - 2026-12-16: unit tests 54/54 run here; migrations 0001-0010 run on PostgreSQL 16 (phase 9b); e2e specs and the Flutter build/analyze/tests not run here (no packages, no SDK). The real Claude API not called yet (all AI runs used `fake`).
 - Deployed (phase 8) on Oracle Cloud: `https://portage.80-225-67-203.sslip.io`, behind the existing Caddy.

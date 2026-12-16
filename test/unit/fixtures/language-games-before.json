@@ -1,0 +1,2376 @@
+{
+ "schemas": {
+  "picture_choice": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "intro",
+    "parentTip",
+    "rounds"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "description": "A short friendly title, at most 5 words"
+    },
+    "intro": {
+     "type": "string",
+     "description": "One sentence the parent reads before playing"
+    },
+    "parentTip": {
+     "type": "string",
+     "description": "One practical tip for the parent, at most 20 words"
+    },
+    "rounds": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "prompt",
+       "options",
+       "answer"
+      ],
+      "properties": {
+       "prompt": {
+        "type": "string",
+        "description": "The question read to the child, at most 12 words"
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "picture",
+          "label",
+          "count"
+         ],
+         "properties": {
+          "picture": {
+           "type": "string",
+           "enum": [
+            "dog",
+            "rabbit",
+            "bird",
+            "fish",
+            "bug",
+            "car",
+            "bus",
+            "train",
+            "plane",
+            "bike",
+            "boat",
+            "house",
+            "chair",
+            "bed",
+            "bath",
+            "door",
+            "lamp",
+            "tv",
+            "phone",
+            "key",
+            "umbrella",
+            "shirt",
+            "cup",
+            "bread",
+            "egg",
+            "cake",
+            "icecream",
+            "pizza",
+            "water",
+            "sun",
+            "moon",
+            "star",
+            "cloud",
+            "rain",
+            "snow",
+            "tree",
+            "flower",
+            "sea",
+            "man",
+            "woman",
+            "boy",
+            "girl",
+            "grandpa",
+            "grandma",
+            "baby",
+            "family",
+            "hand",
+            "ear",
+            "eye",
+            "face",
+            "ball",
+            "toy",
+            "book",
+            "pencil",
+            "paint",
+            "music",
+            "puzzle",
+            "robot",
+            "up",
+            "down",
+            "loud",
+            "soft",
+            "clock",
+            "bag"
+           ],
+           "description": "A key from the picture library"
+          },
+          "label": {
+           "type": "string",
+           "description": "One or two words, Egyptian Arabic"
+          },
+          "count": {
+           "type": "integer",
+           "description": "How many copies of the picture to draw, 1 to 5 (use 1 unless counting matters)"
+          }
+         }
+        },
+        "description": "2 to 4 options"
+       },
+       "answer": {
+        "type": "integer",
+        "description": "Index (from 0) of the right option"
+       }
+      }
+     },
+     "description": "3 to 5 rounds"
+    }
+   }
+  },
+  "story_questions": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "intro",
+    "parentTip",
+    "scenes",
+    "questions"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "description": "A short friendly title, at most 5 words"
+    },
+    "intro": {
+     "type": "string",
+     "description": "One sentence the parent reads before playing"
+    },
+    "parentTip": {
+     "type": "string",
+     "description": "One practical tip for the parent, at most 20 words"
+    },
+    "scenes": {
+     "type": "array",
+     "description": "3 to 5 scenes of a tiny story",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "text",
+       "picture"
+      ],
+      "properties": {
+       "text": {
+        "type": "string",
+        "description": "One short sentence"
+       },
+       "picture": {
+        "type": "string",
+        "enum": [
+         "dog",
+         "rabbit",
+         "bird",
+         "fish",
+         "bug",
+         "car",
+         "bus",
+         "train",
+         "plane",
+         "bike",
+         "boat",
+         "house",
+         "chair",
+         "bed",
+         "bath",
+         "door",
+         "lamp",
+         "tv",
+         "phone",
+         "key",
+         "umbrella",
+         "shirt",
+         "cup",
+         "bread",
+         "egg",
+         "cake",
+         "icecream",
+         "pizza",
+         "water",
+         "sun",
+         "moon",
+         "star",
+         "cloud",
+         "rain",
+         "snow",
+         "tree",
+         "flower",
+         "sea",
+         "man",
+         "woman",
+         "boy",
+         "girl",
+         "grandpa",
+         "grandma",
+         "baby",
+         "family",
+         "hand",
+         "ear",
+         "eye",
+         "face",
+         "ball",
+         "toy",
+         "book",
+         "pencil",
+         "paint",
+         "music",
+         "puzzle",
+         "robot",
+         "up",
+         "down",
+         "loud",
+         "soft",
+         "clock",
+         "bag"
+        ],
+        "description": "A key from the picture library"
+       }
+      }
+     }
+    },
+    "questions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "prompt",
+       "options",
+       "answer"
+      ],
+      "properties": {
+       "prompt": {
+        "type": "string",
+        "description": "The question read to the child, at most 12 words"
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "picture",
+          "label",
+          "count"
+         ],
+         "properties": {
+          "picture": {
+           "type": "string",
+           "enum": [
+            "dog",
+            "rabbit",
+            "bird",
+            "fish",
+            "bug",
+            "car",
+            "bus",
+            "train",
+            "plane",
+            "bike",
+            "boat",
+            "house",
+            "chair",
+            "bed",
+            "bath",
+            "door",
+            "lamp",
+            "tv",
+            "phone",
+            "key",
+            "umbrella",
+            "shirt",
+            "cup",
+            "bread",
+            "egg",
+            "cake",
+            "icecream",
+            "pizza",
+            "water",
+            "sun",
+            "moon",
+            "star",
+            "cloud",
+            "rain",
+            "snow",
+            "tree",
+            "flower",
+            "sea",
+            "man",
+            "woman",
+            "boy",
+            "girl",
+            "grandpa",
+            "grandma",
+            "baby",
+            "family",
+            "hand",
+            "ear",
+            "eye",
+            "face",
+            "ball",
+            "toy",
+            "book",
+            "pencil",
+            "paint",
+            "music",
+            "puzzle",
+            "robot",
+            "up",
+            "down",
+            "loud",
+            "soft",
+            "clock",
+            "bag"
+           ],
+           "description": "A key from the picture library"
+          },
+          "label": {
+           "type": "string",
+           "description": "One or two words, Egyptian Arabic"
+          },
+          "count": {
+           "type": "integer",
+           "description": "How many copies of the picture to draw, 1 to 5 (use 1 unless counting matters)"
+          }
+         }
+        },
+        "description": "2 to 4 options"
+       },
+       "answer": {
+        "type": "integer",
+        "description": "Index (from 0) of the right option"
+       }
+      }
+     },
+     "description": "2 or 3 questions about the story"
+    }
+   }
+  },
+  "sequence": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "intro",
+    "parentTip",
+    "rounds"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "description": "A short friendly title, at most 5 words"
+    },
+    "intro": {
+     "type": "string",
+     "description": "One sentence the parent reads before playing"
+    },
+    "parentTip": {
+     "type": "string",
+     "description": "One practical tip for the parent, at most 20 words"
+    },
+    "rounds": {
+     "type": "array",
+     "description": "2 or 3 rounds",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "prompt",
+       "cards"
+      ],
+      "properties": {
+       "prompt": {
+        "type": "string",
+        "description": "What the child puts in order"
+       },
+       "cards": {
+        "type": "array",
+        "description": "3 to 5 cards in the RIGHT order (the app shuffles them)",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "text",
+          "picture"
+         ],
+         "properties": {
+          "text": {
+           "type": "string",
+           "description": "A very short step"
+          },
+          "picture": {
+           "type": "string",
+           "enum": [
+            "dog",
+            "rabbit",
+            "bird",
+            "fish",
+            "bug",
+            "car",
+            "bus",
+            "train",
+            "plane",
+            "bike",
+            "boat",
+            "house",
+            "chair",
+            "bed",
+            "bath",
+            "door",
+            "lamp",
+            "tv",
+            "phone",
+            "key",
+            "umbrella",
+            "shirt",
+            "cup",
+            "bread",
+            "egg",
+            "cake",
+            "icecream",
+            "pizza",
+            "water",
+            "sun",
+            "moon",
+            "star",
+            "cloud",
+            "rain",
+            "snow",
+            "tree",
+            "flower",
+            "sea",
+            "man",
+            "woman",
+            "boy",
+            "girl",
+            "grandpa",
+            "grandma",
+            "baby",
+            "family",
+            "hand",
+            "ear",
+            "eye",
+            "face",
+            "ball",
+            "toy",
+            "book",
+            "pencil",
+            "paint",
+            "music",
+            "puzzle",
+            "robot",
+            "up",
+            "down",
+            "loud",
+            "soft",
+            "clock",
+            "bag"
+           ],
+           "description": "A key from the picture library"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "follow_steps": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "intro",
+    "parentTip",
+    "rounds"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "description": "A short friendly title, at most 5 words"
+    },
+    "intro": {
+     "type": "string",
+     "description": "One sentence the parent reads before playing"
+    },
+    "parentTip": {
+     "type": "string",
+     "description": "One practical tip for the parent, at most 20 words"
+    },
+    "rounds": {
+     "type": "array",
+     "description": "3 to 5 rounds",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "instruction",
+       "targets",
+       "distractors"
+      ],
+      "properties": {
+       "instruction": {
+        "type": "string",
+        "description": "Two or three simple steps in one sentence, e.g. \"المس الكورة وبعدين العربية\""
+       },
+       "targets": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "dog",
+          "rabbit",
+          "bird",
+          "fish",
+          "bug",
+          "car",
+          "bus",
+          "train",
+          "plane",
+          "bike",
+          "boat",
+          "house",
+          "chair",
+          "bed",
+          "bath",
+          "door",
+          "lamp",
+          "tv",
+          "phone",
+          "key",
+          "umbrella",
+          "shirt",
+          "cup",
+          "bread",
+          "egg",
+          "cake",
+          "icecream",
+          "pizza",
+          "water",
+          "sun",
+          "moon",
+          "star",
+          "cloud",
+          "rain",
+          "snow",
+          "tree",
+          "flower",
+          "sea",
+          "man",
+          "woman",
+          "boy",
+          "girl",
+          "grandpa",
+          "grandma",
+          "baby",
+          "family",
+          "hand",
+          "ear",
+          "eye",
+          "face",
+          "ball",
+          "toy",
+          "book",
+          "pencil",
+          "paint",
+          "music",
+          "puzzle",
+          "robot",
+          "up",
+          "down",
+          "loud",
+          "soft",
+          "clock",
+          "bag"
+         ],
+         "description": "A key from the picture library"
+        },
+        "description": "The pictures to touch, in order (2 or 3)"
+       },
+       "distractors": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "dog",
+          "rabbit",
+          "bird",
+          "fish",
+          "bug",
+          "car",
+          "bus",
+          "train",
+          "plane",
+          "bike",
+          "boat",
+          "house",
+          "chair",
+          "bed",
+          "bath",
+          "door",
+          "lamp",
+          "tv",
+          "phone",
+          "key",
+          "umbrella",
+          "shirt",
+          "cup",
+          "bread",
+          "egg",
+          "cake",
+          "icecream",
+          "pizza",
+          "water",
+          "sun",
+          "moon",
+          "star",
+          "cloud",
+          "rain",
+          "snow",
+          "tree",
+          "flower",
+          "sea",
+          "man",
+          "woman",
+          "boy",
+          "girl",
+          "grandpa",
+          "grandma",
+          "baby",
+          "family",
+          "hand",
+          "ear",
+          "eye",
+          "face",
+          "ball",
+          "toy",
+          "book",
+          "pencil",
+          "paint",
+          "music",
+          "puzzle",
+          "robot",
+          "up",
+          "down",
+          "loud",
+          "soft",
+          "clock",
+          "bag"
+         ],
+         "description": "A key from the picture library"
+        },
+        "description": "1 to 3 other pictures shown too"
+       }
+      }
+     }
+    }
+   }
+  },
+  "say_it": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "intro",
+    "parentTip",
+    "rounds"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "description": "A short friendly title, at most 5 words"
+    },
+    "intro": {
+     "type": "string",
+     "description": "One sentence the parent reads before playing"
+    },
+    "parentTip": {
+     "type": "string",
+     "description": "One practical tip for the parent, at most 20 words"
+    },
+    "rounds": {
+     "type": "array",
+     "description": "3 to 5 rounds",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "prompt",
+       "picture",
+       "example"
+      ],
+      "properties": {
+       "prompt": {
+        "type": "string",
+        "description": "What the parent asks"
+       },
+       "picture": {
+        "type": "string",
+        "enum": [
+         "dog",
+         "rabbit",
+         "bird",
+         "fish",
+         "bug",
+         "car",
+         "bus",
+         "train",
+         "plane",
+         "bike",
+         "boat",
+         "house",
+         "chair",
+         "bed",
+         "bath",
+         "door",
+         "lamp",
+         "tv",
+         "phone",
+         "key",
+         "umbrella",
+         "shirt",
+         "cup",
+         "bread",
+         "egg",
+         "cake",
+         "icecream",
+         "pizza",
+         "water",
+         "sun",
+         "moon",
+         "star",
+         "cloud",
+         "rain",
+         "snow",
+         "tree",
+         "flower",
+         "sea",
+         "man",
+         "woman",
+         "boy",
+         "girl",
+         "grandpa",
+         "grandma",
+         "baby",
+         "family",
+         "hand",
+         "ear",
+         "eye",
+         "face",
+         "ball",
+         "toy",
+         "book",
+         "pencil",
+         "paint",
+         "music",
+         "puzzle",
+         "robot",
+         "up",
+         "down",
+         "loud",
+         "soft",
+         "clock",
+         "bag"
+        ],
+        "description": "A key from the picture library"
+       },
+       "example": {
+        "type": "string",
+        "description": "An example of a good answer by the child"
+       }
+      }
+     }
+    }
+   }
+  },
+  "yes_no": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "intro",
+    "parentTip",
+    "rounds"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "description": "A short friendly title, at most 5 words"
+    },
+    "intro": {
+     "type": "string",
+     "description": "One sentence the parent reads before playing"
+    },
+    "parentTip": {
+     "type": "string",
+     "description": "One practical tip for the parent, at most 20 words"
+    },
+    "rounds": {
+     "type": "array",
+     "description": "3 to 5 rounds",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "prompt",
+       "answer"
+      ],
+      "properties": {
+       "prompt": {
+        "type": "string",
+        "description": "A yes or no question, e.g. \"قطة وبطة شبه بعض؟\""
+       },
+       "answer": {
+        "type": "boolean"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "fake": {
+  "picture_choice": {
+   "data": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "فين الكورة؟",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "إيه اللي بنلعب بيه؟",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "فين الحاجة المدورة؟",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     }
+    ]
+   },
+   "model": "fake",
+   "inputTokens": 0,
+   "outputTokens": 0
+  },
+  "story_questions": {
+   "data": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "scenes": [
+     {
+      "text": "سارة صحيت الصبح.",
+      "picture": "sun"
+     },
+     {
+      "text": "شربت كوباية لبن.",
+      "picture": "cup"
+     },
+     {
+      "text": "لعبت بالكورة.",
+      "picture": "ball"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "سارة لعبت بإيه؟",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "سارة شربت إيه؟",
+      "options": [
+       {
+        "picture": "cup",
+        "label": "كوباية",
+        "count": 1
+       },
+       {
+        "picture": "cake",
+        "label": "تورتة",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     }
+    ]
+   },
+   "model": "fake",
+   "inputTokens": 0,
+   "outputTokens": 0
+  },
+  "sequence": {
+   "data": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "رتّب الحكاية",
+      "cards": [
+       {
+        "text": "نصحى",
+        "picture": "sun"
+       },
+       {
+        "text": "نلبس",
+        "picture": "shirt"
+       },
+       {
+        "text": "ننزل",
+        "picture": "door"
+       }
+      ]
+     },
+     {
+      "prompt": "رتّب الحكاية",
+      "cards": [
+       {
+        "text": "نجيب الكتاب",
+        "picture": "book"
+       },
+       {
+        "text": "نقرا",
+        "picture": "eye"
+       },
+       {
+        "text": "ننام",
+        "picture": "bed"
+       }
+      ]
+     }
+    ]
+   },
+   "model": "fake",
+   "inputTokens": 0,
+   "outputTokens": 0
+  },
+  "follow_steps": {
+   "data": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "instruction": "المس الأولى وبعدين التانية",
+      "targets": [
+       "dog",
+       "rabbit"
+      ],
+      "distractors": [
+       "bird"
+      ]
+     },
+     {
+      "instruction": "المس الأولى وبعدين التانية",
+      "targets": [
+       "bug",
+       "car"
+      ],
+      "distractors": [
+       "bus"
+      ]
+     },
+     {
+      "instruction": "المس الأولى وبعدين التانية",
+      "targets": [
+       "plane",
+       "bike"
+      ],
+      "distractors": [
+       "boat"
+      ]
+     }
+    ]
+   },
+   "model": "fake",
+   "inputTokens": 0,
+   "outputTokens": 0
+  },
+  "say_it": {
+   "data": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "إيه ده؟",
+      "picture": "dog",
+      "example": "ده حاجة حلوة"
+     },
+     {
+      "prompt": "إيه ده؟",
+      "picture": "rabbit",
+      "example": "ده حاجة حلوة"
+     },
+     {
+      "prompt": "إيه ده؟",
+      "picture": "bird",
+      "example": "ده حاجة حلوة"
+     }
+    ]
+   },
+   "model": "fake",
+   "inputTokens": 0,
+   "outputTokens": 0
+  },
+  "yes_no": {
+   "data": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "قطة وبطة شبه بعض؟",
+      "answer": true
+     },
+     {
+      "prompt": "كورة وعربية شبه بعض؟",
+      "answer": false
+     },
+     {
+      "prompt": "نار ودار شبه بعض؟",
+      "answer": true
+     }
+    ]
+   },
+   "model": "fake",
+   "inputTokens": 0,
+   "outputTokens": 0
+  },
+  "none": {
+   "data": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "إيه ده؟",
+      "picture": "dog",
+      "example": "ده حاجة حلوة"
+     },
+     {
+      "prompt": "إيه ده؟",
+      "picture": "rabbit",
+      "example": "ده حاجة حلوة"
+     },
+     {
+      "prompt": "إيه ده؟",
+      "picture": "bird",
+      "example": "ده حاجة حلوة"
+     }
+    ]
+   },
+   "model": "fake",
+   "inputTokens": 0,
+   "outputTokens": 0
+  }
+ },
+ "checks": [
+  {
+   "type": "picture_choice",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "فين الكورة؟",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "إيه اللي بنلعب بيه؟",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "فين الحاجة المدورة؟",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     }
+    ]
+   },
+   "problems": []
+  },
+  {
+   "type": "picture_choice",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "فين الكورة؟",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "picture_choice",
+   "content": {
+    "title": "",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": "x",
+      "picture": "nope",
+      "targets": [
+       "a"
+      ]
+     },
+     {
+      "prompt": "",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": "x",
+      "picture": "nope",
+      "targets": [
+       "a"
+      ]
+     },
+     {
+      "prompt": "",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": "x",
+      "picture": "nope",
+      "targets": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "rounds[0].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds[0].answer",
+     "problem": "not one of the options"
+    },
+    {
+     "path": "rounds[1].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds[1].answer",
+     "problem": "not one of the options"
+    },
+    {
+     "path": "rounds[2].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds[2].answer",
+     "problem": "not one of the options"
+    }
+   ]
+  },
+  {
+   "type": "picture_choice",
+   "content": {},
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "picture_choice",
+   "content": null,
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "story_questions",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "scenes": [
+     {
+      "text": "سارة صحيت الصبح.",
+      "picture": "sun"
+     },
+     {
+      "text": "شربت كوباية لبن.",
+      "picture": "cup"
+     },
+     {
+      "text": "لعبت بالكورة.",
+      "picture": "ball"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "سارة لعبت بإيه؟",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "سارة شربت إيه؟",
+      "options": [
+       {
+        "picture": "cup",
+        "label": "كوباية",
+        "count": 1
+       },
+       {
+        "picture": "cake",
+        "label": "تورتة",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     }
+    ]
+   },
+   "problems": []
+  },
+  {
+   "type": "story_questions",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "scenes": [],
+    "questions": [
+     {
+      "prompt": "سارة لعبت بإيه؟",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     },
+     {
+      "prompt": "سارة شربت إيه؟",
+      "options": [
+       {
+        "picture": "cup",
+        "label": "كوباية",
+        "count": 1
+       },
+       {
+        "picture": "cake",
+        "label": "تورتة",
+        "count": 1
+       }
+      ],
+      "answer": 0
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "scenes",
+     "problem": "needs 3 to 5 scenes"
+    }
+   ]
+  },
+  {
+   "type": "story_questions",
+   "content": {
+    "title": "",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "scenes": [
+     {
+      "text": "سارة صحيت الصبح.",
+      "picture": "sun"
+     },
+     {
+      "text": "شربت كوباية لبن.",
+      "picture": "cup"
+     },
+     {
+      "text": "لعبت بالكورة.",
+      "picture": "ball"
+     }
+    ],
+    "questions": [
+     {
+      "prompt": "",
+      "options": [
+       {
+        "picture": "ball",
+        "label": "كورة",
+        "count": 1
+       },
+       {
+        "picture": "dog",
+        "label": "كلب",
+        "count": 1
+       },
+       {
+        "picture": "car",
+        "label": "عربية",
+        "count": 1
+       }
+      ],
+      "answer": "x",
+      "picture": "nope",
+      "targets": [
+       "a"
+      ]
+     },
+     {
+      "prompt": "",
+      "options": [
+       {
+        "picture": "cup",
+        "label": "كوباية",
+        "count": 1
+       },
+       {
+        "picture": "cake",
+        "label": "تورتة",
+        "count": 1
+       }
+      ],
+      "answer": "x",
+      "picture": "nope",
+      "targets": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "questions[0].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "questions[0].answer",
+     "problem": "not one of the options"
+    },
+    {
+     "path": "questions[1].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "questions[1].answer",
+     "problem": "not one of the options"
+    }
+   ]
+  },
+  {
+   "type": "story_questions",
+   "content": {},
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "scenes",
+     "problem": "needs 3 to 5 scenes"
+    },
+    {
+     "path": "questions",
+     "problem": "needs 2 or 3 questions"
+    }
+   ]
+  },
+  {
+   "type": "story_questions",
+   "content": null,
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "scenes",
+     "problem": "needs 3 to 5 scenes"
+    },
+    {
+     "path": "questions",
+     "problem": "needs 2 or 3 questions"
+    }
+   ]
+  },
+  {
+   "type": "sequence",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "رتّب الحكاية",
+      "cards": [
+       {
+        "text": "نصحى",
+        "picture": "sun"
+       },
+       {
+        "text": "نلبس",
+        "picture": "shirt"
+       },
+       {
+        "text": "ننزل",
+        "picture": "door"
+       }
+      ]
+     },
+     {
+      "prompt": "رتّب الحكاية",
+      "cards": [
+       {
+        "text": "نجيب الكتاب",
+        "picture": "book"
+       },
+       {
+        "text": "نقرا",
+        "picture": "eye"
+       },
+       {
+        "text": "ننام",
+        "picture": "bed"
+       }
+      ]
+     }
+    ]
+   },
+   "problems": []
+  },
+  {
+   "type": "sequence",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "رتّب الحكاية",
+      "cards": [
+       {
+        "text": "نصحى",
+        "picture": "sun"
+       },
+       {
+        "text": "نلبس",
+        "picture": "shirt"
+       },
+       {
+        "text": "ننزل",
+        "picture": "door"
+       }
+      ]
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "rounds",
+     "problem": "needs 2 or 3 rounds"
+    }
+   ]
+  },
+  {
+   "type": "sequence",
+   "content": {
+    "title": "",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "",
+      "cards": [
+       {
+        "text": "نصحى",
+        "picture": "sun"
+       },
+       {
+        "text": "نلبس",
+        "picture": "shirt"
+       },
+       {
+        "text": "ننزل",
+        "picture": "door"
+       }
+      ],
+      "picture": "nope",
+      "answer": "x",
+      "targets": [
+       "a"
+      ]
+     },
+     {
+      "prompt": "",
+      "cards": [
+       {
+        "text": "نجيب الكتاب",
+        "picture": "book"
+       },
+       {
+        "text": "نقرا",
+        "picture": "eye"
+       },
+       {
+        "text": "ننام",
+        "picture": "bed"
+       }
+      ],
+      "picture": "nope",
+      "answer": "x",
+      "targets": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "rounds[0].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds[1].prompt",
+     "problem": "missing"
+    }
+   ]
+  },
+  {
+   "type": "sequence",
+   "content": {},
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds",
+     "problem": "needs 2 or 3 rounds"
+    }
+   ]
+  },
+  {
+   "type": "sequence",
+   "content": null,
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds",
+     "problem": "needs 2 or 3 rounds"
+    }
+   ]
+  },
+  {
+   "type": "follow_steps",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "instruction": "المس الأولى وبعدين التانية",
+      "targets": [
+       "dog",
+       "rabbit"
+      ],
+      "distractors": [
+       "bird"
+      ]
+     },
+     {
+      "instruction": "المس الأولى وبعدين التانية",
+      "targets": [
+       "bug",
+       "car"
+      ],
+      "distractors": [
+       "bus"
+      ]
+     },
+     {
+      "instruction": "المس الأولى وبعدين التانية",
+      "targets": [
+       "plane",
+       "bike"
+      ],
+      "distractors": [
+       "boat"
+      ]
+     }
+    ]
+   },
+   "problems": []
+  },
+  {
+   "type": "follow_steps",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "instruction": "المس الأولى وبعدين التانية",
+      "targets": [
+       "dog",
+       "rabbit"
+      ],
+      "distractors": [
+       "bird"
+      ]
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "follow_steps",
+   "content": {
+    "title": "",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "instruction": "المس الأولى وبعدين التانية",
+      "targets": [
+       "a"
+      ],
+      "distractors": [
+       "bird"
+      ],
+      "prompt": "",
+      "picture": "nope",
+      "answer": "x"
+     },
+     {
+      "instruction": "المس الأولى وبعدين التانية",
+      "targets": [
+       "a"
+      ],
+      "distractors": [
+       "bus"
+      ],
+      "prompt": "",
+      "picture": "nope",
+      "answer": "x"
+     },
+     {
+      "instruction": "المس الأولى وبعدين التانية",
+      "targets": [
+       "a"
+      ],
+      "distractors": [
+       "boat"
+      ],
+      "prompt": "",
+      "picture": "nope",
+      "answer": "x"
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "rounds[0].targets",
+     "problem": "needs 2 or 3 library pictures"
+    },
+    {
+     "path": "rounds[1].targets",
+     "problem": "needs 2 or 3 library pictures"
+    },
+    {
+     "path": "rounds[2].targets",
+     "problem": "needs 2 or 3 library pictures"
+    }
+   ]
+  },
+  {
+   "type": "follow_steps",
+   "content": {},
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "follow_steps",
+   "content": null,
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "say_it",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "إيه ده؟",
+      "picture": "dog",
+      "example": "ده حاجة حلوة"
+     },
+     {
+      "prompt": "إيه ده؟",
+      "picture": "rabbit",
+      "example": "ده حاجة حلوة"
+     },
+     {
+      "prompt": "إيه ده؟",
+      "picture": "bird",
+      "example": "ده حاجة حلوة"
+     }
+    ]
+   },
+   "problems": []
+  },
+  {
+   "type": "say_it",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "إيه ده؟",
+      "picture": "dog",
+      "example": "ده حاجة حلوة"
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "say_it",
+   "content": {
+    "title": "",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "",
+      "picture": "nope",
+      "example": "ده حاجة حلوة",
+      "answer": "x",
+      "targets": [
+       "a"
+      ]
+     },
+     {
+      "prompt": "",
+      "picture": "nope",
+      "example": "ده حاجة حلوة",
+      "answer": "x",
+      "targets": [
+       "a"
+      ]
+     },
+     {
+      "prompt": "",
+      "picture": "nope",
+      "example": "ده حاجة حلوة",
+      "answer": "x",
+      "targets": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "rounds[0].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds[0].picture",
+     "problem": "not in the picture library"
+    },
+    {
+     "path": "rounds[1].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds[1].picture",
+     "problem": "not in the picture library"
+    },
+    {
+     "path": "rounds[2].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds[2].picture",
+     "problem": "not in the picture library"
+    }
+   ]
+  },
+  {
+   "type": "say_it",
+   "content": {},
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "say_it",
+   "content": null,
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "yes_no",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "قطة وبطة شبه بعض؟",
+      "answer": true
+     },
+     {
+      "prompt": "كورة وعربية شبه بعض؟",
+      "answer": false
+     },
+     {
+      "prompt": "نار ودار شبه بعض؟",
+      "answer": true
+     }
+    ]
+   },
+   "problems": []
+  },
+  {
+   "type": "yes_no",
+   "content": {
+    "title": "لعبة الكلام",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "قطة وبطة شبه بعض؟",
+      "answer": true
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "yes_no",
+   "content": {
+    "title": "",
+    "intro": "يلا نلعب سوا ونتكلم.",
+    "parentTip": "شجّعي طفلك بعد كل إجابة.",
+    "rounds": [
+     {
+      "prompt": "",
+      "answer": "x",
+      "picture": "nope",
+      "targets": [
+       "a"
+      ]
+     },
+     {
+      "prompt": "",
+      "answer": "x",
+      "picture": "nope",
+      "targets": [
+       "a"
+      ]
+     },
+     {
+      "prompt": "",
+      "answer": "x",
+      "picture": "nope",
+      "targets": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "rounds[0].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds[0].answer",
+     "problem": "must be true or false"
+    },
+    {
+     "path": "rounds[1].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds[1].answer",
+     "problem": "must be true or false"
+    },
+    {
+     "path": "rounds[2].prompt",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds[2].answer",
+     "problem": "must be true or false"
+    }
+   ]
+  },
+  {
+   "type": "yes_no",
+   "content": {},
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "yes_no",
+   "content": null,
+   "problems": [
+    {
+     "path": "title",
+     "problem": "missing or too long"
+    },
+    {
+     "path": "intro",
+     "problem": "missing"
+    },
+    {
+     "path": "parentTip",
+     "problem": "missing"
+    },
+    {
+     "path": "rounds",
+     "problem": "needs 3 to 5 rounds"
+    }
+   ]
+  },
+  {
+   "type": "unknown_type",
+   "content": {
+    "title": "x",
+    "intro": "y",
+    "parentTip": "z"
+   },
+   "problems": []
+  }
+ ]
+}

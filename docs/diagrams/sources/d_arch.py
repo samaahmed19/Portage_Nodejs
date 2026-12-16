@@ -196,15 +196,16 @@ def dfd2():
 # ------------------------------------------------------------------------------------------- patterns
 @reg
 def pt1():
-    d = new("PT01_ai_provider_strategy", "Pattern 1: one gateway for AI, behaviour chosen by configuration", ranksep=0.7)
+    d = new("PT01_ai_provider_strategy", "Pattern 1: Strategy for the AI provider, chosen by configuration", ranksep=0.7)
     d.node("svc", "LanguageGamesService · ActivityGuidesService", "class", stereo="client", lines=[[], ["ai.isConfigured", "ai.json(request)"]])
-    d.node("prov", "AiProvider", "class", stereo="gateway", lines=[["- env: AppEnv"], ["+ isConfigured: bool", "+ json(req): JsonResult"]])
-    d.node("env", "AppEnv.ai", "class", lines=[["provider: 'anthropic' | 'fake' | null", "model, apiKey, baseUrl", "dailyLimit, guidesDailyLimit"], []])
-    d.node("fake", "fakeGame(req)", "class", stereo="function", lines=[["fixed, valid content"], []])
-    d.node("ant", "Claude Messages API", "class", stereo="external", lines=[["POST /v1/messages (fetch,\nno SDK package)"], []])
-    d.edge("svc", "prov", "dep", label="injected"); d.edge("prov", "env", "dep", label="reads")
-    d.edge("prov", "fake", "dep", label="[fake]"); d.edge("prov", "ant", "dep", label="[anthropic]")
-    d.node("n", "Strategy chosen at start-up from AI_PROVIDER inside one class,\nnot separate subclasses. Unset → feature hidden (503 AI_UNAVAILABLE).", "note")
+    d.node("prov", "AiProvider", "class", stereo="context", lines=[["- backend: AiBackend | null"], ["+ isConfigured: bool", "+ json(req): JsonResult"]])
+    d.node("b", "AiBackend", "class", stereo="interface", lines=[["name"], ["json(req): JsonResult"]])
+    d.node("fake", "FakeAiBackend", "class", lines=[[], ["json(req) → fakeGame(req)"]])
+    d.node("ant", "AnthropicAiBackend", "class", lines=[[], ["json(req) → POST /v1/messages"]])
+    d.node("reg", "AI_BACKENDS", "class", stereo="registry", lines=[["fake, anthropic"], ["createAiBackend(provider, cfg, deps)"]])
+    d.edge("svc", "prov", "dep", label="injected"); d.edge("prov", "b", "dep", label="delegates"); d.edge("prov", "reg", "dep", label="AI_PROVIDER")
+    d.edge("fake", "b", "real"); d.edge("ant", "b", "real")
+    d.node("n", "Unset AI_PROVIDER → no backend → 503 AI_UNAVAILABLE.\nA new provider = one class + one registry entry.", "note")
     return d.layout().save()
 
 

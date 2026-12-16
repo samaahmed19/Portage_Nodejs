@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trisomy: SOLID and design patterns</title><style>
+:root{--bg:#fff;--fg:#1B2140;--mut:#5b647d;--line:#dfe4f2;--brand:#3557C9;--card:#f8faff}
+@media (prefers-color-scheme:dark){:root{--bg:#121522;--fg:#e8ebf5;--mut:#a3abc2;--line:#2a3047;--brand:#8ea6ff;--card:#191d2e}
+ .img img{background:#fff}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:20px 16px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:22px}
+.tabs{display:flex;gap:8px;margin-top:12px}.tabs button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--brand);color:var(--brand);font-weight:600}
+.wrap{display:grid;grid-template-columns:220px 1fr;gap:24px;max-width:1200px;margin:0 auto;padding:16px}
+nav{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;gap:4px}nav a{color:var(--brand);text-decoration:none;padding:6px 0}
+h2{margin:32px 0 8px;font-size:20px;border-bottom:1px solid var(--line);padding-bottom:6px}.n{color:var(--mut);font-size:14px;font-weight:400}
+article{border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;background:var(--card)}article h3{margin:0 0 6px;font-size:17px}
+.id{font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}.img{display:block;overflow:auto}.img img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+main{min-width:0}.meta{font-size:13px;color:var(--mut);overflow-wrap:anywhere}td,th,p,h3{overflow-wrap:anywhere}.meta a{color:var(--brand)}.ok{color:var(--mut)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:start}
+[hidden]{display:none!important}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static;flex-direction:row;flex-wrap:wrap;gap:4px 12px}}
+pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px}.viva{border-inline-start:3px solid var(--brand);padding-inline-start:10px}main{max-width:980px;margin:0 auto;padding:16px}article img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}.sub{flex-wrap:wrap;margin:12px 0}</style></head><body>
+<header><h1>Trisomy: SOLID and design patterns · الـ SOLID والأنماط</h1>
+<div class="tabs" role="tablist"><button data-l="ar" aria-selected="true">العربي</button><button data-l="en" aria-selected="false">English</button></div></header>
+<main><section data-lang="ar" dir="rtl" lang="ar"><p>فين Trisomy بيستخدم SOLID والأنماط، وليه كل واحد مناسب، وغيّر إيه. كل أسماء الملفات حقيقية، وتغييرات السيرفر عليها 15 تيست جديد (69 كلهم بيعدوا).</p><div class="tabs sub" role="tablist"><button role="tab" data-p="ar0" aria-selected="true">الباك إند</button><button role="tab" data-p="ar1" aria-selected="false">الفرونت</button><button role="tab" data-p="ar2" aria-selected="false">كل الأماكن</button><button role="tab" data-p="ar3" aria-selected="false">قبل وبعد</button><button role="tab" data-p="ar4" aria-selected="false">اللي سبناه عمدا</button></div><div class="pane" id="ar0"><article><h3>S · Single responsibility</h3>
+<p><b>الفكرة:</b> الـ service بتجيب البيانات وتقفل وتحفظ وتبعت الإشعار. أما القرار نفسه (المجال وقف؟ الخطة سليمة؟ بدري نعلم الجلسة؟) فهو في دالة لوحدها pure.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">src/common/portage/assessment-rules.ts, plan-rules.ts, cycle-rules.ts (markedTooEarly) · used by AssessmentsService, WeeklyPlansService, CyclesService</code></p>
+<p><b>ليه مناسب هنا:</b> قواعد البورتاج بتتغير لأسباب طبية، والـ SQL بيتغير لأسباب تقنية. لما يبقوا منفصلين، كل تغيير بيلمس مكان واحد.</p>
+<p><b>التأثير:</b> القواعد بتتختبر من غير داتابيز. قاعدة ميعاد الجلسة كانت بتقرا الساعة جوه الـ service، ودلوقتي الوقت بيدخل كـ parameter فالتيست يقدر يثبته.</p>
+<p class="viva"><b>جملة للمناقشة:</b> الـ service بتنظم والقاعدة بتقرر، وعلشان كده بنختبر قاعدة العشرة من غير داتابيز.</p>
+<a href="../diagrams/png/SO01_srp_rules.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO01_srp_rules.png" alt="S · Single responsibility"></a></article><article><h3>O · Open/closed · Strategy + registry</h3>
+<p><b>الفكرة:</b> كل صيغة استيراد ليها قارئ صغير فيه canRead وread. وreadTable بتسأل اللستة مين يعرف الملف ده.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">src/common/portage/table-readers.ts (TableReader, xlsxReader, csvReader, pickReader) · src/catalog/file-readers.ts (pdfReader, TABLE_READERS, readTable)</code></p>
+<p><b>ليه مناسب هنا:</b> ممكن المراكز تطلب صيغ جديدة، وقبل كده أي صيغة جديدة كانت معناها تعديل دالتين فيهم if ورا بعض.</p>
+<p><b>التأثير:</b> صيغة جديدة = قارئ واحد + سطر في TABLE_READERS. وفيه تيست بيضيف قارئ TSV من غير ما يلمس readTable.</p>
+<p class="viva"><b>جملة للمناقشة:</b> علشان نضيف صيغة بنزود قارئ في اللستة، وreadTable نفسها مش بتتعدل.</p>
+<a href="../diagrams/png/SO02_ocp_table_readers.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO02_ocp_table_readers.png" alt="O · Open/closed · Strategy + registry"></a></article><article><h3>O · Open/closed · Strategy + registry</h3>
+<p><b>الفكرة:</b> كل نوع لعبة GameKind واحد: الـ schema بتاعته والتشيكات بتاعته. وgameSchema وvalidateGame بيقروا من الجدول بدل switch.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">src/common/portage/language-games.ts (GameKind, GameCheck, GAME_KINDS, gameSchema, validateGame) · language-games-fake.ts (samples table)</code></p>
+<p><b>ليه مناسب هنا:</b> عندنا 6 أنواع والأخصائيين عايزين أكتر. قبل كده كل نوع كان موجود في 3 switch (الـ schema والتشيك والـ fake).</p>
+<p><b>التأثير:</b> نوع جديد = سطر في الجدول + عينة. وفيه 3 تيستات بتقارن الكود الجديد بنتايج متسجلة من الكود القديم، وتيست بيضيف نوع &#x27;ألوان&#x27; جوه التيست.</p>
+<p class="viva"><b>جملة للمناقشة:</b> نوع اللعبة الجديد بقى بيانات بتتضاف، مش case جديد في 3 أماكن.</p>
+<a href="../diagrams/png/SO03_ocp_game_kinds.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO03_ocp_game_kinds.png" alt="O · Open/closed · Strategy + registry"></a></article><article><h3>L · Liskov substitution</h3>
+<p><b>الفكرة:</b> الـ pool والـ client بتاع الـ transaction الاتنين بيوفوا بوعد Queryable، فكل دالة استعلام بتقبل أي واحد فيهم.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">src/database/db.service.ts (Queryable; one / many / exec take db: Queryable = this.pool; tx gives a PoolClient)</code></p>
+<p><b>ليه مناسب هنا:</b> فيه خطوات كتير بتتعمل جوه transaction وأحيانا لوحدها، ولو كتبنا كل استعلام مرتين هتبقى الأخطاء كتير.</p>
+<p><b>التأثير:</b> كل استعلام متكتب مرة واحدة وبيشتغل جوه أو بره الـ transaction. وAiBackend الجديد نفس الفكرة: الـ fake والحقيقي بيرجعوا نفس الشكل أو نفس الخطأ.</p>
+<p class="viva"><b>جملة للمناقشة:</b> Pool وPoolClient ينفع واحد يحل مكان التاني، فنفس exec بتشتغل جوه وبره الـ transaction.</p>
+<a href="../diagrams/png/SO04_lsp_queryable.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO04_lsp_queryable.png" alt="L · Liskov substitution"></a></article><article><h3>I · Interface segregation</h3>
+<p><b>الفكرة:</b> تشيك الصلاحية بياخد ChildRef (تلات ids بس) مش الطفل كله.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">src/common/auth/auth-user.ts (ChildRef, canSeeChild, canManageChild) · built by ProfileService.childRef() · used by 7 services</code></p>
+<p><b>ليه مناسب هنا:</b> عزل المراكز عن بعض أهم قاعدة أمان، فالمدخلات بتاعتها لازم تبقى قليلة وثابتة.</p>
+<p><b>التأثير:</b> أي تغيير في ملف الطفل مش هيكسر الصلاحيات. وGameCheck نفس الفكرة: نوع اللعبة بيشوف دالتين بس.</p>
+<p class="viva"><b>جملة للمناقشة:</b> canManageChild محتاجة تلات ids، فبتعتمد على interface فيه تلات خانات بس.</p>
+<a href="../diagrams/png/SO05_isp_childref.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO05_isp_childref.png" alt="I · Interface segregation"></a></article><article><h3>D · Dependency inversion · Strategy</h3>
+<p><b>الفكرة:</b> AiProvider بيعتمد على interface اسمها AiBackend، والـ backend بتاع Claude بياخد fetch واللوجر من بره.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">src/ai/ai-backends.ts (AiBackend, FakeAiBackend, AnthropicAiBackend, AiBackendDeps, AI_BACKENDS, createAiBackend) · src/ai/ai.provider.ts</code></p>
+<p><b>ليه مناسب هنا:</b> الذكاء الاصطناعي بفلوس وتبع شركة تانية. قبل كده كود الـ HTTP كان جوه AiProvider، فالتيست كان محتاج نت.</p>
+<p><b>التأثير:</b> الطلب بالظبط وكل حالات الفشل اتختبروا من غير نت بـ fetch وهمي. ومزود جديد = كلاس + سطر.</p>
+<p class="viva"><b>جملة للمناقشة:</b> الكود الكبير بيعتمد على abstraction، والتفاصيل بتتحقن، فبنختبر طلب Claude من غير نت.</p>
+<a href="../diagrams/png/SO06_dip_ai_backend.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO06_dip_ai_backend.png" alt="D · Dependency inversion · Strategy"></a></article><article><h3>Unit of work</h3>
+<p><b>الفكرة:</b> كل خطوات العملية بتمشي على transaction واحدة: القفل والحفظ والتسجيل والإشعار.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">src/database/db.service.ts (tx) · e.g. WeeklyPlansService.create</code></p>
+<p><b>ليه مناسب هنا:</b> الخطة مينفعش تتحفظ نصها، والإشعار مايتبعتش لحاجة اترجعت.</p>
+<p><b>التأثير:</b> يا كله يتحفظ يا ولا حاجة، من غير framework زيادة.</p>
+<p class="viva"><b>جملة للمناقشة:</b> transaction واحدة لكل عملية، ولو خطوة فشلت مفيش حاجة بتتحفظ.</p>
+<a href="../diagrams/png/PT06_transaction_unit_of_work.png" target="_blank"><img loading="lazy" src="../diagrams/png/PT06_transaction_unit_of_work.png" alt="Unit of work"></a></article><article><h3>Chain of responsibility</h3>
+<p><b>الفكرة:</b> الطلب بيعدي على الـ throttler والـ guard وتشيك الأدوار والـ validation، وأي واحد فيهم يقدر يوقفه.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">src/app.module.ts (ThrottlerGuard, AuthGuard as APP_GUARD; AllExceptionsFilter) · src/configure-app.ts (ValidationPipe)</code></p>
+<p><b>ليه مناسب هنا:</b> تشيكات الأمان لازم تشتغل على كل راوت من غير ما كل controller يفتكرها.</p>
+<p><b>التأثير:</b> شكل خطأ واحد ثابت لكل حالات الفشل.</p>
+<p class="viva"><b>جملة للمناقشة:</b> كل حلقة يا تعدي الطلب يا توقفه، والـ filter بيوحد شكل الخطأ.</p>
+<a href="../diagrams/png/PT03_request_pipeline.png" target="_blank"><img loading="lazy" src="../diagrams/png/PT03_request_pipeline.png" alt="Chain of responsibility"></a></article></div><div class="pane" id="ar1" hidden><article><h3>Strategy (client)</h3>
+<p><b>الفكرة:</b> كل شكل شاشة في اللعبة كلاس _Step، والجدول _stepsByType بيحول نوع اللعبة لخطواتها.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">lib/features/games/presentation/game_player_page.dart (_Step, _stepsByType, _buildSteps)</code></p>
+<p><b>ليه مناسب هنا:</b> الـ player نفسه مايتغيرش لما نضيف نوع.</p>
+<p><b>التأثير:</b> نوع جديد = كلاس _Step + سطر. والنوع المجهول بيرجع لـ &#x27;قول الكلمة&#x27; زي الأول. ده اتراجع syntax بس لأن Flutter مش متسطب هنا.</p>
+<p class="viva"><b>جملة للمناقشة:</b> الـ player بيسأل الجدول، وكل خطوة عارفة ترسم نفسها.</p>
+<a href="../diagrams/png/PT04_game_steps_client.png" target="_blank"><img loading="lazy" src="../diagrams/png/PT04_game_steps_client.png" alt="Strategy (client)"></a></article><article><h3>State + Observer</h3>
+<p><b>الفكرة:</b> LoadCubit بيطلع حالة من تلاتة، والشاشة بتسمع وترسم تحميل أو بيانات أو خطأ.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">lib/core/state/load_cubit.dart (LoadCubit&lt;T&gt;, LoadState, Loading, Loaded, LoadFailed) · pages with BlocBuilder</code></p>
+<p><b>ليه مناسب هنا:</b> قاعدة المشروع إن كل شاشة لازم يبقى فيها تحميل وفاضي وخطأ.</p>
+<p><b>التأثير:</b> كلاس واحد بيدي كل الشاشات نفس السلوك.</p>
+<p class="viva"><b>جملة للمناقشة:</b> الـ cubit هو اللي بيبعت، وBlocBuilder هو اللي بيسمع، والحالات التلاتة واضحة.</p>
+<a href="../diagrams/png/PT05_load_cubit_state.png" target="_blank"><img loading="lazy" src="../diagrams/png/PT05_load_cubit_state.png" alt="State + Observer"></a></article><article><h3>Repository + Either</h3>
+<p><b>الفكرة:</b> الشاشة بتكلم repository بترجع Either، عمرها ما بتكلم dio مباشرة.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">lib/features/*/data/*_repository.dart · lib/core/network/api_client.dart</code></p>
+<p><b>ليه مناسب هنا:</b> أخطاء الشبكة لازم تتعامل بنفس الطريقة في كل حتة.</p>
+<p><b>التأثير:</b> كل شاشة بتحول النتيجة لرسالة خطأ أو بيانات.</p>
+<p class="viva"><b>جملة للمناقشة:</b> الشاشة بتعتمد على نوع النتيجة، مش على الـ HTTP.</p>
+<a href="../diagrams/png/PT02_repository_either.png" target="_blank"><img loading="lazy" src="../diagrams/png/PT02_repository_either.png" alt="Repository + Either"></a></article></div><div class="pane" id="ar2" hidden><div class='tw'><table><tr><th>المكان</th><th>المبدأ أو النمط</th><th>الطبقة</th></tr><tr><td dir='ltr'><code>src/common/portage/assessment-rules.ts, plan-rules.ts, cycle-rules.ts (markedTooEarly)</code></td><td>S · Single responsibility</td><td>الباك إند</td></tr><tr><td dir='ltr'><code>src/common/portage/table-readers.ts (TableReader, xlsxReader, csvReader, pickReader)</code></td><td>O · Open/closed · Strategy + registry</td><td>الباك إند</td></tr><tr><td dir='ltr'><code>src/common/portage/language-games.ts (GameKind, GameCheck, GAME_KINDS, gameSchema, validateGame)</code></td><td>O · Open/closed · Strategy + registry</td><td>الباك إند</td></tr><tr><td dir='ltr'><code>src/database/db.service.ts (Queryable; one / many / exec take db: Queryable = this.pool; tx gives a PoolClient)</code></td><td>L · Liskov substitution</td><td>الباك إند</td></tr><tr><td dir='ltr'><code>src/common/auth/auth-user.ts (ChildRef, canSeeChild, canManageChild)</code></td><td>I · Interface segregation</td><td>الباك إند</td></tr><tr><td dir='ltr'><code>src/ai/ai-backends.ts (AiBackend, FakeAiBackend, AnthropicAiBackend, AiBackendDeps, AI_BACKENDS, createAiBackend)</code></td><td>D · Dependency inversion · Strategy</td><td>الباك إند</td></tr><tr><td dir='ltr'><code>lib/features/games/presentation/game_player_page.dart (_Step, _stepsByType, _buildSteps)</code></td><td>Strategy (client)</td><td>الفرونت</td></tr><tr><td dir='ltr'><code>lib/core/state/load_cubit.dart (LoadCubit&lt;T&gt;, LoadState, Loading, Loaded, LoadFailed)</code></td><td>State + Observer</td><td>الفرونت</td></tr><tr><td dir='ltr'><code>src/database/db.service.ts (tx)</code></td><td>Unit of work</td><td>الباك إند</td></tr><tr><td dir='ltr'><code>src/app.module.ts (ThrottlerGuard, AuthGuard as APP_GUARD; AllExceptionsFilter)</code></td><td>Chain of responsibility</td><td>الباك إند</td></tr><tr><td dir='ltr'><code>lib/features/*/data/*_repository.dart</code></td><td>Repository + Either</td><td>الفرونت</td></tr></table></div></div><div class="pane" id="ar3" hidden><p dir='ltr'><code>src/catalog/file-readers.ts</code></p><h3>قبل</h3><pre dir='ltr'>const format = sniffFormat(buf);
+if (!format) throw new AppError(400, &#x27;UNSUPPORTED_FILE&#x27;, &#x27;Use an Excel (.xlsx), CSV or PDF file&#x27;);
+if (format === &#x27;csv&#x27;) return { format, table: parseCsv(buf.toString(&#x27;utf8&#x27;)) };
+if (format === &#x27;xlsx&#x27;) return { format, table: readXlsxTable(buf) };
+return { format, table: tableFromPdfLines(await readPdfLines(buf)) };</pre><h3>بعد</h3><pre dir='ltr'>export const TABLE_READERS: readonly TableReader[] = [pdfReader, xlsxReader, csvReader];
+
+const reader = pickReader(buf, readers);
+if (!reader) throw new AppError(400, &#x27;UNSUPPORTED_FILE&#x27;, &#x27;Use an Excel (.xlsx), CSV or PDF file&#x27;);
+return { format: reader.format as SourceFormat, table: await reader.read(buf) };</pre><article><h3>O · Open/closed · Strategy + registry</h3>
+<p><b>الفكرة:</b> كل صيغة استيراد ليها قارئ صغير فيه canRead وread. وreadTable بتسأل اللستة مين يعرف الملف ده.</p>
+<p><b>فين في الكود:</b> <code dir="ltr">src/common/portage/table-readers.ts (TableReader, xlsxReader, csvReader, pickReader) · src/catalog/file-readers.ts (pdfReader, TABLE_READERS, readTable)</code></p>
+<p><b>ليه مناسب هنا:</b> ممكن المراكز تطلب صيغ جديدة، وقبل كده أي صيغة جديدة كانت معناها تعديل دالتين فيهم if ورا بعض.</p>
+<p><b>التأثير:</b> صيغة جديدة = قارئ واحد + سطر في TABLE_READERS. وفيه تيست بيضيف قارئ TSV من غير ما يلمس readTable.</p>
+<p class="viva"><b>جملة للمناقشة:</b> علشان نضيف صيغة بنزود قارئ في اللستة، وreadTable نفسها مش بتتعدل.</p>
+<a href="../diagrams/png/SO02_ocp_table_readers.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO02_ocp_table_readers.png" alt="O · Open/closed · Strategy + registry"></a></article></div><div class="pane" id="ar4" hidden><article><h3>مفيش repository layer في السيرفر</h3><p>مقصود: الـ SQL قصير، والأقفال لازم تبقى جنب القاعدة، وrepository لكل جدول هيزود حوالي 20 كلاس مالهمش لازمة.</p></article><article><h3>repositories الـ Flutter مالهاش interface</h3><p>مفيش حاجة بتبدلهم لسه، والتيست يقدر يبدل ApiClient. هنعمل interface لما يبقى فيه تنفيذ تاني (زي وضع offline).</p></article><article><h3>CyclesService كبيرة</h3><p>حوالي 480 سطر: الدورة والجلسات ولوحة المتابعة. القواعد منفصلة أصلا، بس استعلامات اللوحة المفروض تتنقل لـ service لوحدها.</p></article><article><h3>الساعة بتتقري مباشرة في كام مكان</h3><p>الـ guard وقفل الدخول والحد اليومي بيستخدموا الساعة مباشرة، ومتغطيين بساعة الداتابيز وتيستات e2e.</p></article><article><h3>switch للنصوص والألوان في Dart</h3><p>الحالات محدودة والكومبايلر بينبه لو حالة ناقصة، فالجدول مش هيزود حاجة.</p></article></div></section><section data-lang="en" dir="ltr" lang="en" hidden><p>Where Trisomy uses SOLID and design patterns, why each one fits, and what it changed. Every file name is real; the server changes are covered by 15 new unit tests (69 in total, all passing).</p><div class="tabs sub" role="tablist"><button role="tab" data-p="en0" aria-selected="true">Backend</button><button role="tab" data-p="en1" aria-selected="false">Frontend</button><button role="tab" data-p="en2" aria-selected="false">All places</button><button role="tab" data-p="en3" aria-selected="false">Before / after</button><button role="tab" data-p="en4" aria-selected="false">Left on purpose</button></div><div class="pane" id="en0"><article><h3>S · Single responsibility</h3>
+<p><b>The idea:</b> A service loads, locks, saves and notifies. The decision itself (did the domain stop, is the plan valid, is it too early to mark a session) sits in a pure function.</p>
+<p><b>Where in the code:</b> <code dir="ltr">src/common/portage/assessment-rules.ts, plan-rules.ts, cycle-rules.ts (markedTooEarly) · used by AssessmentsService, WeeklyPlansService, CyclesService</code></p>
+<p><b>Why it fits here:</b> The Portage rules change for clinical reasons; the SQL changes for technical ones. Keeping them apart means each change touches one place.</p>
+<p><b>Effect:</b> The rules are tested without a database. The session date rule used to read Date.now() inside the service; now the time is a parameter, so a test can fix it.</p>
+<p class="viva"><b>Say it in the viva:</b> The service coordinates and the rule decides. That is why we can unit-test the stop-after-ten rule without a database.</p>
+<a href="../diagrams/png/SO01_srp_rules.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO01_srp_rules.png" alt="S · Single responsibility"></a></article><article><h3>O · Open/closed · Strategy + registry</h3>
+<p><b>The idea:</b> Each import format is a small reader with canRead(bytes) and read(bytes). readTable() asks the list which reader knows the file.</p>
+<p><b>Where in the code:</b> <code dir="ltr">src/common/portage/table-readers.ts (TableReader, xlsxReader, csvReader, pickReader) · src/catalog/file-readers.ts (pdfReader, TABLE_READERS, readTable)</code></p>
+<p><b>Why it fits here:</b> Centers may ask for new formats. Before, a new format meant editing two functions with if-chains.</p>
+<p><b>Effect:</b> A new format = one reader + one line in TABLE_READERS. A test adds a TSV reader without touching readTable().</p>
+<p class="viva"><b>Say it in the viva:</b> To accept a new format we add a reader to the list; readTable stays closed for modification.</p>
+<a href="../diagrams/png/SO02_ocp_table_readers.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO02_ocp_table_readers.png" alt="O · Open/closed · Strategy + registry"></a></article><article><h3>O · Open/closed · Strategy + registry</h3>
+<p><b>The idea:</b> Each game type is one GameKind: its schema fields and its checks. gameSchema() and validateGame() read the registry instead of switching on the type.</p>
+<p><b>Where in the code:</b> <code dir="ltr">src/common/portage/language-games.ts (GameKind, GameCheck, GAME_KINDS, gameSchema, validateGame) · language-games-fake.ts (samples table)</code></p>
+<p><b>Why it fits here:</b> There are six types and specialists want more. Before, every type appeared in three switches (schema, checks, fake provider).</p>
+<p><b>Effect:</b> A new type = one entry + one sample. Three tests compare the new code with outputs recorded from the old code (6 schemas, 31 validation cases, fake games); one adds a &#x27;colours&#x27; kind inside the test.</p>
+<p class="viva"><b>Say it in the viva:</b> A new game type is data, not a new case in three switches.</p>
+<a href="../diagrams/png/SO03_ocp_game_kinds.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO03_ocp_game_kinds.png" alt="O · Open/closed · Strategy + registry"></a></article><article><h3>L · Liskov substitution</h3>
+<p><b>The idea:</b> The pool and a transaction client both keep the Queryable promise, so every query function accepts either.</p>
+<p><b>Where in the code:</b> <code dir="ltr">src/database/db.service.ts (Queryable; one / many / exec take db: Queryable = this.pool; tx gives a PoolClient)</code></p>
+<p><b>Why it fits here:</b> Many steps run inside a transaction and sometimes alone; writing each query twice would be a bug farm.</p>
+<p><b>Effect:</b> Each query is written once and works in or out of a transaction. The new AiBackend follows the same rule: fake and real return the same JsonResult or throw the same AiFailure.</p>
+<p class="viva"><b>Say it in the viva:</b> Pool and PoolClient are substitutable for Queryable, so exec(sql, params, tx) and exec(sql, params) run the same code.</p>
+<a href="../diagrams/png/SO04_lsp_queryable.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO04_lsp_queryable.png" alt="L · Liskov substitution"></a></article><article><h3>I · Interface segregation</h3>
+<p><b>The idea:</b> Access checks take ChildRef (userId, centerId, specialistId), not the whole child or profile.</p>
+<p><b>Where in the code:</b> <code dir="ltr">src/common/auth/auth-user.ts (ChildRef, canSeeChild, canManageChild) · built by ProfileService.childRef() · used by 7 services</code></p>
+<p><b>Why it fits here:</b> Isolation between centers is the most important security rule; its inputs should be small and stable.</p>
+<p><b>Effect:</b> Profile changes cannot break access rules. GameCheck does the same for game kinds: two functions, not the whole validator.</p>
+<p class="viva"><b>Say it in the viva:</b> canManageChild needs three ids, so it depends on a three-field interface.</p>
+<a href="../diagrams/png/SO05_isp_childref.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO05_isp_childref.png" alt="I · Interface segregation"></a></article><article><h3>D · Dependency inversion · Strategy</h3>
+<p><b>The idea:</b> AiProvider depends on the AiBackend interface. The Claude backend gets fetch and the logger from outside.</p>
+<p><b>Where in the code:</b> <code dir="ltr">src/ai/ai-backends.ts (AiBackend, FakeAiBackend, AnthropicAiBackend, AiBackendDeps, AI_BACKENDS, createAiBackend) · src/ai/ai.provider.ts</code></p>
+<p><b>Why it fits here:</b> The AI service costs money and belongs to another company. Before, AiProvider held the HTTP code, so testing needed the network.</p>
+<p><b>Effect:</b> The exact request and every failure (busy, refused, cut off, not JSON, no answer) are tested offline with a stub fetch. A new provider = one class + one entry.</p>
+<p class="viva"><b>Say it in the viva:</b> High-level code depends on an abstraction; the HTTP detail is injected, so we test the Claude request without the network.</p>
+<a href="../diagrams/png/SO06_dip_ai_backend.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO06_dip_ai_backend.png" alt="D · Dependency inversion · Strategy"></a></article><article><h3>Unit of work</h3>
+<p><b>The idea:</b> All steps of a use case run on one transaction client: lock, writes, audit, notification.</p>
+<p><b>Where in the code:</b> <code dir="ltr">src/database/db.service.ts (tx) · e.g. WeeklyPlansService.create</code></p>
+<p><b>Why it fits here:</b> A plan must never be half saved, and a notification must not go out for something that was rolled back.</p>
+<p><b>Effect:</b> All or nothing, with no extra framework.</p>
+<p class="viva"><b>Say it in the viva:</b> One transaction per use case: if any step fails, nothing is saved.</p>
+<a href="../diagrams/png/PT06_transaction_unit_of_work.png" target="_blank"><img loading="lazy" src="../diagrams/png/PT06_transaction_unit_of_work.png" alt="Unit of work"></a></article><article><h3>Chain of responsibility</h3>
+<p><b>The idea:</b> A request passes the throttler, the auth guard, the role checks and the validation pipe; any of them can stop it.</p>
+<p><b>Where in the code:</b> <code dir="ltr">src/app.module.ts (ThrottlerGuard, AuthGuard as APP_GUARD; AllExceptionsFilter) · src/configure-app.ts (ValidationPipe)</code></p>
+<p><b>Why it fits here:</b> Security checks must run on every route without each controller remembering them.</p>
+<p><b>Effect:</b> One stable error shape for every failure.</p>
+<p class="viva"><b>Say it in the viva:</b> Each link either passes the request on or stops it; the filter shapes every error the same way.</p>
+<a href="../diagrams/png/PT03_request_pipeline.png" target="_blank"><img loading="lazy" src="../diagrams/png/PT03_request_pipeline.png" alt="Chain of responsibility"></a></article></div><div class="pane" id="en1" hidden><article><h3>Strategy (client)</h3>
+<p><b>The idea:</b> Each kind of game screen is a _Step class; _stepsByType maps a game type to its steps.</p>
+<p><b>Where in the code:</b> <code dir="ltr">lib/features/games/presentation/game_player_page.dart (_Step, _stepsByType, _buildSteps)</code></p>
+<p><b>Why it fits here:</b> The player should not change when a type is added.</p>
+<p><b>Effect:</b> A new type = one _Step class + one line. Unknown types still fall back to &#x27;say it&#x27;. Syntax-checked only: no Flutter SDK here.</p>
+<p class="viva"><b>Say it in the viva:</b> The player asks the table for steps; each step class knows how to draw itself.</p>
+<a href="../diagrams/png/PT04_game_steps_client.png" target="_blank"><img loading="lazy" src="../diagrams/png/PT04_game_steps_client.png" alt="Strategy (client)"></a></article><article><h3>State + Observer</h3>
+<p><b>The idea:</b> LoadCubit emits one of three states; pages listen and draw a spinner, the data or the error.</p>
+<p><b>Where in the code:</b> <code dir="ltr">lib/core/state/load_cubit.dart (LoadCubit&lt;T&gt;, LoadState, Loading, Loaded, LoadFailed) · pages with BlocBuilder</code></p>
+<p><b>Why it fits here:</b> The project rule says every screen needs loading, empty and error states.</p>
+<p><b>Effect:</b> One generic class gives all screens the same behaviour, including quiet reloads.</p>
+<p class="viva"><b>Say it in the viva:</b> The cubit is the subject, BlocBuilder is the observer, and the sealed state class makes the three cases explicit.</p>
+<a href="../diagrams/png/PT05_load_cubit_state.png" target="_blank"><img loading="lazy" src="../diagrams/png/PT05_load_cubit_state.png" alt="State + Observer"></a></article><article><h3>Repository + Either</h3>
+<p><b>The idea:</b> Pages call a repository that returns Either&lt;Failure, T&gt;; they never call dio.</p>
+<p><b>Where in the code:</b> <code dir="ltr">lib/features/*/data/*_repository.dart · lib/core/network/api_client.dart</code></p>
+<p><b>Why it fits here:</b> Errors from the network must be handled the same way everywhere.</p>
+<p><b>Effect:</b> Every screen folds the result into an error message or the data.</p>
+<p class="viva"><b>Say it in the viva:</b> The page depends on the repository&#x27;s result type, not on HTTP.</p>
+<a href="../diagrams/png/PT02_repository_either.png" target="_blank"><img loading="lazy" src="../diagrams/png/PT02_repository_either.png" alt="Repository + Either"></a></article></div><div class="pane" id="en2" hidden><div class='tw'><table><tr><th>Place</th><th>Principle / pattern</th><th>Layer</th></tr><tr><td dir='ltr'><code>src/common/portage/assessment-rules.ts, plan-rules.ts, cycle-rules.ts (markedTooEarly)</code></td><td>S · Single responsibility</td><td>Backend</td></tr><tr><td dir='ltr'><code>src/common/portage/table-readers.ts (TableReader, xlsxReader, csvReader, pickReader)</code></td><td>O · Open/closed · Strategy + registry</td><td>Backend</td></tr><tr><td dir='ltr'><code>src/common/portage/language-games.ts (GameKind, GameCheck, GAME_KINDS, gameSchema, validateGame)</code></td><td>O · Open/closed · Strategy + registry</td><td>Backend</td></tr><tr><td dir='ltr'><code>src/database/db.service.ts (Queryable; one / many / exec take db: Queryable = this.pool; tx gives a PoolClient)</code></td><td>L · Liskov substitution</td><td>Backend</td></tr><tr><td dir='ltr'><code>src/common/auth/auth-user.ts (ChildRef, canSeeChild, canManageChild)</code></td><td>I · Interface segregation</td><td>Backend</td></tr><tr><td dir='ltr'><code>src/ai/ai-backends.ts (AiBackend, FakeAiBackend, AnthropicAiBackend, AiBackendDeps, AI_BACKENDS, createAiBackend)</code></td><td>D · Dependency inversion · Strategy</td><td>Backend</td></tr><tr><td dir='ltr'><code>lib/features/games/presentation/game_player_page.dart (_Step, _stepsByType, _buildSteps)</code></td><td>Strategy (client)</td><td>Frontend</td></tr><tr><td dir='ltr'><code>lib/core/state/load_cubit.dart (LoadCubit&lt;T&gt;, LoadState, Loading, Loaded, LoadFailed)</code></td><td>State + Observer</td><td>Frontend</td></tr><tr><td dir='ltr'><code>src/database/db.service.ts (tx)</code></td><td>Unit of work</td><td>Backend</td></tr><tr><td dir='ltr'><code>src/app.module.ts (ThrottlerGuard, AuthGuard as APP_GUARD; AllExceptionsFilter)</code></td><td>Chain of responsibility</td><td>Backend</td></tr><tr><td dir='ltr'><code>lib/features/*/data/*_repository.dart</code></td><td>Repository + Either</td><td>Frontend</td></tr></table></div></div><div class="pane" id="en3" hidden><p dir='ltr'><code>src/catalog/file-readers.ts</code></p><h3>Before</h3><pre dir='ltr'>const format = sniffFormat(buf);
+if (!format) throw new AppError(400, &#x27;UNSUPPORTED_FILE&#x27;, &#x27;Use an Excel (.xlsx), CSV or PDF file&#x27;);
+if (format === &#x27;csv&#x27;) return { format, table: parseCsv(buf.toString(&#x27;utf8&#x27;)) };
+if (format === &#x27;xlsx&#x27;) return { format, table: readXlsxTable(buf) };
+return { format, table: tableFromPdfLines(await readPdfLines(buf)) };</pre><h3>After</h3><pre dir='ltr'>export const TABLE_READERS: readonly TableReader[] = [pdfReader, xlsxReader, csvReader];
+
+const reader = pickReader(buf, readers);
+if (!reader) throw new AppError(400, &#x27;UNSUPPORTED_FILE&#x27;, &#x27;Use an Excel (.xlsx), CSV or PDF file&#x27;);
+return { format: reader.format as SourceFormat, table: await reader.read(buf) };</pre><article><h3>O · Open/closed · Strategy + registry</h3>
+<p><b>The idea:</b> Each import format is a small reader with canRead(bytes) and read(bytes). readTable() asks the list which reader knows the file.</p>
+<p><b>Where in the code:</b> <code dir="ltr">src/common/portage/table-readers.ts (TableReader, xlsxReader, csvReader, pickReader) · src/catalog/file-readers.ts (pdfReader, TABLE_READERS, readTable)</code></p>
+<p><b>Why it fits here:</b> Centers may ask for new formats. Before, a new format meant editing two functions with if-chains.</p>
+<p><b>Effect:</b> A new format = one reader + one line in TABLE_READERS. A test adds a TSV reader without touching readTable().</p>
+<p class="viva"><b>Say it in the viva:</b> To accept a new format we add a reader to the list; readTable stays closed for modification.</p>
+<a href="../diagrams/png/SO02_ocp_table_readers.png" target="_blank"><img loading="lazy" src="../diagrams/png/SO02_ocp_table_readers.png" alt="O · Open/closed · Strategy + registry"></a></article></div><div class="pane" id="en4" hidden><article><h3>No repository layer on the server</h3><p>Deliberate: short SQL, locks next to the rule they protect; a repository per table would add about twenty forwarding classes.</p></article><article><h3>Flutter repositories have no interfaces</h3><p>Nothing swaps them yet; ApiClient can still be replaced in tests. An interface comes with a second implementation (offline mode).</p></article><article><h3>CyclesService is large</h3><p>Almost 480 lines: cycle, sessions page and dashboard. Its rules are separate already; the dashboard queries should move to their own service.</p></article><article><h3>The clock is read directly in a few places</h3><p>Auth guard, sign-in lock and AI daily limits use Date.now() or now() in SQL; covered by the database clock and e2e tests.</p></article><article><h3>switch expressions for labels in Dart</h3><p>Closed sets; the compiler warns when a case is missing, so a registry adds nothing.</p></article></div></section></main>
+<script>
+document.querySelectorAll('header .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('header .tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+document.querySelectorAll('section[data-lang]').forEach(s=>s.hidden=s.dataset.lang!==b.dataset.l);document.documentElement.dir=b.dataset.l==='ar'?'rtl':'ltr';document.documentElement.lang=b.dataset.l;});
+document.querySelectorAll('.sub button').forEach(b=>b.onclick=()=>{const s=b.closest('section');s.querySelectorAll('.sub button').forEach(x=>x.setAttribute('aria-selected',x===b));
+s.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.p);});
+</script></body></html>

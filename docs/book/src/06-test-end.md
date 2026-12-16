@@ -61,6 +61,15 @@ TABLE: Test cases: plan follow-up and cycle rules (unit)
 | T-60 | Start check in the cycle, with and without an admin override | Refused before the window; allowed in the last week and after; early start only for an admin | FR-42 | Run |
 | T-61 | Attendance rate, session status values and dashboard layout cleaning | Rate or none; only the four statuses; unknown cards dropped, missing ones appended | FR-43, FR-46 | Run |
 
+TABLE: Test cases: SOLID round 1 (unit, test/unit/solid.test.ts)
+| ID | Scenario | Expected result | Requirement | Status |
+|---|---|---|---|---|
+| T-68 | Game schemas, 31 validation cases and fake games compared with outputs recorded from the code before the refactor | Identical | FR-54 | Run |
+| T-69 | Each game kind checks its own rule; a "colours" kind is added inside the test | Its schema and checks work; gameSchema and validateGame unchanged | FR-54 | Run |
+| T-70 | CSV and XLSX readers, reader order, unknown bytes; a TSV reader added inside the test | Right reader picked; none for unknown bytes; the TSV reader works without changing readTable | FR-15 | Run |
+| T-71 | Claude backend with a stub fetch: request, answer, busy, refused, cut off, not JSON, no answer; a new provider added in the registry | Same request and same status, code and message as before; the new provider is used | FR-54, FR-56 | Run |
+| T-72 | Session marked done or missed 11 and 13 hours before its time, with the time passed in | Refused only beyond 12 hours, only for done or missed | FR-43 | Run |
+
 TABLE: Test cases: API end-to-end
 | ID | Scenario | Expected result | Requirement | Status |
 |---|---|---|---|---|
@@ -101,7 +110,7 @@ TABLE: Test cases: system (manual)
 
 ## 6.3 Results
 
-The 54 unit tests run and pass (16 December 2026). All ten migrations were applied in order to PostgreSQL 16 in the development environment, and the schema that results was compared, column by column and key by key, with the one the diagrams are generated from (277 columns, 53 foreign keys, no difference). Every one of the 53 diagrams in this book was checked against the code by a script (494 names: tables, columns, classes, methods, routes and error codes; none missing). The server was built, migrated and started on a team member's Ubuntu machine, and the system was deployed in phase 8 on the Oracle Cloud server, where it answers at `https://portage.80-225-67-203.sslip.io`. The AI features were exercised with the `fake` provider; the real Claude API has not been called yet. The end-to-end specifications are written but were not run in this environment (the packages could not be installed), and the Flutter analyser and tests were not run here (no Flutter SDK); both are run on the team's machines.
+The 69 unit tests run and pass (16 December 2026), 15 of them added with the SOLID round of section 5.7. All ten migrations were applied in order to PostgreSQL 16 in the development environment, and the schema that results was compared, column by column and key by key, with the one the diagrams are generated from (277 columns, 53 foreign keys, no difference). Every one of the 62 diagrams in this book was checked against the code by a script (584 names: tables, columns, classes, methods, routes and error codes; none missing). The server was built, migrated and started on a team member's Ubuntu machine, and the system was deployed in phase 8 on the Oracle Cloud server, where it answers at `https://portage.80-225-67-203.sslip.io`. The AI features were exercised with the `fake` provider; the real Claude API has not been called yet. The end-to-end specifications are written but were not run in this environment (the packages could not be installed), and the Flutter analyser and tests were not run here (no Flutter SDK); both are run on the team's machines.
 
 ## 6.4 Known Limitations
 
@@ -119,7 +128,7 @@ The 54 unit tests run and pass (16 December 2026). All ten migrations were appli
 
 ## 7.1 Project Summary
 
-Smart Portage turns the Portage checklist into a multi-center, bilingual platform. Centers manage their own specialists and children, guardians use the child's account from a phone, and specialists assess children against the Portage activities while the server enforces the order of the guide and the rule of ten failures in a row. The errors report turns the result into a weekly home plan that the family follows and the specialist confirms, inside a two-month cycle of weekly sessions, with a dashboard, notifications and an activity log around it.
+We started from a printed checklist and a spreadsheet, and we ended with a platform that several centers can share without seeing each other's children. Specialists assess children in the order of the Portage guide, and the server applies the rule of ten failures in a row for them. The errors report becomes a weekly plan, the family follows it at home, and the specialist confirms progress in the weekly session. Around this loop sit the two-month cycle, a dashboard, notifications, an activity log, and AI drafts that a person always approves.
 
 ## 7.2 Key Achievements
 
@@ -161,7 +170,7 @@ The stopping rule is implemented as two pure functions that are independent of t
 
 ## 7.6 Final Remarks
 
-The project shows that a method designed for home visits in 1969 can be supported by modern software without changing it: the software follows the guide, enforces its rules and leaves the clinical judgement to the specialist.
+The Portage method was designed for home visits in 1969, and we did not try to change it. The software follows the guide, keeps its rules consistent, and leaves every clinical decision to the specialist. That was the line we kept to, from the first assessment screen to the AI features.
 
 # References
 

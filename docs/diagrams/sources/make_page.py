@@ -14,7 +14,7 @@ checked = {m.group(1): (m.group(2), m.group(3), m.group(4)) for m in re.finditer
 
 TYPE = {"UC": ("Use case", "حالات استخدام"), "CL": ("Class", "كلاسات"), "SQ": ("Sequence", "تسلسل"), "AC": ("Activity", "نشاط"),
         "ST": ("State", "حالات"), "ERD": ("ERD", "كيانات وعلاقات"), "AR": ("Architecture", "معمارية"), "DFD": ("DFD", "تدفق بيانات"),
-        "PT": ("Pattern", "نمط تصميم")}
+        "PT": ("Pattern", "نمط تصميم"), "SO": ("SOLID fragment", "مبدأ SOLID")}
 
 
 def prefix(n):

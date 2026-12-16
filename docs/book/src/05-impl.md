@@ -7,11 +7,11 @@ The project lives in two Git repositories that always carry branches with the sa
 TABLE: Size of the code base (measured 16 December 2026, generated files excluded)
 | Item | Count |
 |---|---|
-| Server TypeScript files in `src` / lines | 94 / 8,709 |
+| Server TypeScript files in `src` / lines | 96 / 8,833 |
 | Server controllers / services / routes | 15 / 20 / 97 |
 | Stable error codes | 43 |
 | SQL migrations / tables | 10 / 24 |
-| Server tests | 8 unit test files with 54 tests; 6 end-to-end specifications |
+| Server tests | 9 unit test files with 69 tests; 6 end-to-end specifications |
 | Client Dart files in `lib` / lines | 119 / 15,993 |
 | Client feature modules | 16 |
 | Client pages | 33 |
@@ -185,3 +185,289 @@ The system runs on an Oracle Cloud virtual machine (Ubuntu, ARM64) with Docker C
 ## 5.6 API Overview
 
 The API has 97 routes under `/api` in 15 controllers: auth (8), profile and account photos (6), children (11), staff (11), platform (8), catalog (8), assessments (10), weekly plans (5), cycles, sessions and dashboard (6), notifications (2), activity log (2), development team (5), language games (7), activity guides (7) and health (1). Appendix A lists every route; `docs/openapi.yaml` describes them for tools.
+
+## 5.7 SOLID Principles and Design Patterns
+
+### 5.7.1 Purpose and Reading Guide
+
+This section explains where the code follows the five SOLID principles, which design patterns it uses, and why each choice fits this project. The SOLID principles are rules about how classes depend on each other, so each one is shown with a small piece of a class diagram rather than with the full model of section 4.2.
+
+Every principle follows the same order: the principle in one sentence, a real problem from this project, the code before the change, a class-diagram fragment, the code after the change (with the file name, so it can be found), what was used and why, and the effect. The "before" code is not invented: it is the code of the previous branch (`phase-10-docs-diagrams`), and the changes were made in `phase-11-solid-patterns-round1`. Not every part of the code follows every principle. Section 5.7.9 lists the places we left as they are, and says why.
+
+The refactoring changed no behaviour. Every error code, message and status stayed the same, the 54 earlier unit tests still pass, and 15 new tests check the new structure (69 in total). Three of the new tests compare the new code with outputs recorded from the old code: the six game schemas, 31 validation cases and the fake games.
+
+TABLE: Map of the principles and patterns
+| Principle or pattern | Main classes | Layer | Figure |
+|---|---|---|---|
+| Single responsibility | AssessmentsService, WeeklyPlansService, CyclesService; assessment-rules, plan-rules, cycle-rules | server | Fig. 5.1 |
+| Open/closed (Strategy + registry) | TableReader, pdfReader, xlsxReader, csvReader, TABLE_READERS | server | Fig. 5.2 |
+| Open/closed (Strategy + registry) | GameKind, GameCheck, GAME_KINDS, gameSchema, validateGame | server | Fig. 5.3 |
+| Liskov substitution | Queryable, Pool, PoolClient, DbService | server | Fig. 5.4 |
+| Interface segregation | ChildRef, AuthUser, canSeeChild, canManageChild | server | Fig. 5.5 |
+| Dependency inversion (Strategy) | AiProvider, AiBackend, FakeAiBackend, AnthropicAiBackend, AiBackendDeps | server | Fig. 5.6 |
+| Strategy | _Step, _stepsByType, GamePlayerPage | client | Fig. 5.7 |
+| State and Observer | LoadCubit, LoadState, BlocBuilder | client | Fig. 5.8 |
+| Unit of work | DbService.tx, PoolClient | server | Fig. 5.9 |
+| Chain of responsibility | ThrottlerGuard, AuthGuard, ValidationPipe, AllExceptionsFilter | server | Fig. 4.39 |
+| Repository with Either | 13 repositories, ApiClient, Failure | client | Fig. 4.40 |
+
+### 5.7.2 Single Responsibility
+
+**Principle.** A class should have one reason to change.
+
+**Problem.** The rules of the Portage method change for different reasons than the database code does. The stop rule ("ten failures in a row"), the plan selection rule and the session date rule come from the specialists. The SQL, the locks and the notifications come from us. When both live in one method, a change to the rule means reading through transactions to find it, and the rule cannot be tested without a database.
+
+**Before.** Most rules were already pure functions. The one that was not is the session date check, which sat inside `CyclesService.updateSession` and read the clock directly:
+
+```
+if (status && status !== 'scheduled' && status !== 'cancelled' && s.scheduled_at.getTime() > Date.now() + 12 * 60 * 60 * 1000) {
+  throw new AppError(409, 'SESSION_IN_FUTURE', 'A session can be marked done or missed on its day or after');
+}
+```
+
+FIG: Figure_5.01_SO01_srp_rules | SOLID S: services coordinate, pure rule modules decide
+
+**After.** The rule moved to `src/common/portage/cycle-rules.ts`, and the time is now a parameter:
+
+```
+export function markedTooEarly(status: SessionStatus | undefined, scheduledAt: Date, now: Date): boolean {
+  return !!status && status !== 'scheduled' && status !== 'cancelled' && scheduledAt.getTime() > now.getTime() + 12 * 60 * 60 * 1000;
+}
+```
+
+The service only asks the rule (`src/cycles/cycles.service.ts`):
+
+```
+if (markedTooEarly(status, s.scheduled_at, new Date())) { ... }
+```
+
+**What was used and why.** Each service loads the rows, takes the locks, saves and notifies. The decision belongs to a rule module (`assessment-rules.ts`, `plan-rules.ts`, `cycle-rules.ts`) that has no database, no clock and no HTTP. Passing the time in is the smallest form of dependency injection, and it does not need a clock class.
+
+**Effect.** The heart of the method can be tested without a database: `evaluateDomain`, `checkAnswer`, `checkPlanSelection`, `masteryChange`, `cycleState` and now `markedTooEarly` are covered by unit tests that run in under a second. A test can now fix the date, so the check at 11 hours and at 13 hours before a session is tested exactly.
+
+**Why it fits here.** The rules are the part the committee and the specialists will ask about, and they are the part most likely to change. Keeping them small and separate means a specialist's correction is a change to one function plus its test.
+
+### 5.7.3 Open/Closed
+
+**Principle.** Code should be open to new behaviour and closed to modification: adding a case should not mean editing working code.
+
+The project has two places where new cases are expected: new import formats for the activities book, and new types of language game.
+
+**Import formats.**
+
+**Problem.** The platform owner imports the book from Excel, CSV or PDF, and a center has already asked about other formats. In the old code, the format was detected in `sniffFormat` and then read by an if-chain in `readTable`, so a new format meant editing both functions.
+
+**Before** (`src/catalog/file-readers.ts`, previous branch):
+
+```
+const format = sniffFormat(buf);
+if (!format) throw new AppError(400, 'UNSUPPORTED_FILE', 'Use an Excel (.xlsx), CSV or PDF file');
+if (format === 'csv') return { format, table: parseCsv(buf.toString('utf8')) };
+if (format === 'xlsx') return { format, table: readXlsxTable(buf) };
+return { format, table: tableFromPdfLines(await readPdfLines(buf)) };
+```
+
+FIG: Figure_5.02_SO02_ocp_table_readers | SOLID O: one reader per import format
+
+**After.** Each format is a small object with the same two methods (`src/common/portage/table-readers.ts`):
+
+```
+export interface TableReader {
+  readonly format: string;
+  canRead(buf: Buffer): boolean;
+  read(buf: Buffer): Promise<string[][]> | string[][];
+}
+```
+
+`readTable` asks the list which reader recognises the bytes (`src/catalog/file-readers.ts`):
+
+```
+export const TABLE_READERS: readonly TableReader[] = [pdfReader, xlsxReader, csvReader];
+
+const reader = pickReader(buf, readers);
+if (!reader) throw new AppError(400, 'UNSUPPORTED_FILE', 'Use an Excel (.xlsx), CSV or PDF file');
+return { format: reader.format as SourceFormat, table: await reader.read(buf) };
+```
+
+**Language game types.**
+
+**Problem.** There are six game types, and the specialists expect more. Before the change, each type appeared in three `switch` statements: the JSON schema sent to the model, the checks on the answer, and the fake provider used in tests. Adding a type meant finding and editing all three, and forgetting one would only show up at run time.
+
+**Before** (`src/common/portage/language-games.ts`, previous branch, shortened):
+
+```
+switch (type) {
+  case 'picture_choice':
+    need(inRange(rounds.length, [3, 5]), 'rounds', 'needs 3 to 5 rounds');
+    rounds.forEach((r, i) => choice(r, `rounds[${i}]`));
+    break;
+  case 'story_questions': { ... }
+  ...
+}
+```
+
+FIG: Figure_5.03_SO03_ocp_game_kinds | SOLID O: one GameKind per game type
+
+**After.** Each type is one entry in `GAME_KINDS`, holding its schema fields and its checks (`src/common/portage/language-games.ts`):
+
+```
+export interface GameKind {
+  readonly fields: Record<string, unknown>;
+  readonly required: string[];
+  validate(content: Record<string, unknown>, check: GameCheck): void;
+}
+
+export function validateGame(type: string, content: unknown, kinds = GAME_KINDS): GameProblem[] {
+  ...
+  kinds[type]?.validate(c, { need, choice });
+```
+
+The fake provider (`language-games-fake.ts`) uses a table of samples instead of its own switch.
+
+**What was used and why.** Both places use the Strategy pattern with a registry: a small interface, one implementation per case, and a list or table that picks one. A `switch` is fine when the cases are fixed. Here they are not, so the choice moved into data.
+
+**Effect.** A new import format is one new reader added to `TABLE_READERS`. A new game type is one new entry in `GAME_KINDS` and one sample, plus its screen on the client (section 5.7.7). `readTable`, `gameSchema` and `validateGame` do not change. Two tests prove this. One adds a TSV reader inside the test. The other adds a "colours" game kind inside the test. Neither touches the code under test.
+
+**Why it fits here.** The registry is an object, so the default is still a single line (`kinds = GAME_KINDS`). Callers did not change. For a closed set of labels in the client (for example the text of a session status), we kept the Dart `switch` expression: it is shorter and the compiler checks that every case is covered (section 5.7.9).
+
+### 5.7.4 Liskov Substitution
+
+**Principle.** Any implementation of a contract must be usable wherever the contract is expected, without surprises.
+
+**Problem.** Many steps must run inside a transaction (create a plan, answer an item), and the same steps sometimes run alone. If the code took the pool in one place and a transaction client in another, every query would exist twice.
+
+**Before.** This principle was already followed; nothing was changed.
+
+FIG: Figure_5.04_SO04_lsp_queryable | SOLID L: the pool and a transaction client are interchangeable
+
+**After** (`src/database/db.service.ts`):
+
+```
+export interface Queryable {
+  query<R extends QueryResultRow = QueryResultRow>(text: string, params?: unknown[]): Promise<{ rows: R[]; rowCount: number | null }>;
+}
+
+async exec(sql: string, params: unknown[] = [], db: Queryable = this.pool): Promise<number> { ... }
+```
+
+The services pass the transaction client when they have one, for example `await this.db.exec('UPDATE weekly_plans SET status = ...', [...], tx)`, and nothing when they do not.
+
+**What was used and why.** `Pool` and `PoolClient` from node-postgres both keep the `Queryable` promise: same method, same arguments, same result shape. That is why `DbService` can accept either one.
+
+**Effect.** Every query is written once and works inside or outside a transaction. The same holds for the new `AiBackend` contract: both the fake and the real backend return a `JsonResult` or throw an `AiFailure` with the same codes, and a test checks this for the real backend.
+
+**Why it fits here.** Transactions are central to the system's guarantees (no half plan, no double answer), so the contract that makes them cheap to use is worth keeping strict.
+
+### 5.7.5 Interface Segregation
+
+**Principle.** A function should depend only on the data it uses.
+
+**Problem.** Access checks run in almost every service ("may this account manage this child?"). If they needed the whole child row or profile, every service would have to load columns it never uses, and every change to the profile would touch the access code.
+
+**Before.** Already followed; nothing was changed.
+
+FIG: Figure_5.05_SO05_isp_childref | SOLID I: access checks need three fields, not the whole child
+
+**After** (`src/common/auth/auth-user.ts`):
+
+```
+export interface ChildRef {
+  userId: string;
+  centerId: string;
+  specialistId: string;
+}
+
+export function canManageChild(u: AuthUser, c: ChildRef): boolean { ... }
+```
+
+**What was used and why.** A narrow interface of three ids. `ProfileService.childRef()` builds it from one small query, and seven services use it. The new `GameCheck` follows the same idea: a game kind gets two functions (`need`, `choice`), not the whole validator.
+
+**Effect.** Changing the child profile (new fields, new contacts) cannot break the access rules, and the rule that a center never sees another center's child is written in one place.
+
+**Why it fits here.** Isolation between centers is the most important security rule of the platform (section 4.2.8), so its inputs should be as small and as stable as possible.
+
+### 5.7.6 Dependency Inversion
+
+**Principle.** High-level code should depend on an abstraction, not on the details of how something is done.
+
+**Problem.** `AiProvider` chose between the fake provider and the Claude API with an `if`, and it also held the HTTP code of the Claude API. To test the request we would have needed the network and a real key, and adding a second provider meant editing this class.
+
+**Before** (`src/ai/ai.provider.ts`, previous branch, shortened):
+
+```
+async json(req: JsonRequest): Promise<JsonResult> {
+  const ai = this.env.ai;
+  if (!ai.provider) throw unavailable('AI is not configured');
+  if (ai.provider === 'fake') return fakeGame(req);
+  ...
+  res = await fetch(`${ai.baseUrl}/v1/messages`, { ... });
+```
+
+FIG: Figure_5.06_SO06_dip_ai_backend | SOLID D: AiProvider depends on an AiBackend, not on HTTP
+
+**After** (`src/ai/ai-backends.ts` and `src/ai/ai.provider.ts`):
+
+```
+export interface AiBackend {
+  readonly name: string;
+  json(req: JsonRequest): Promise<JsonResult>;
+}
+
+export const AI_BACKENDS: Readonly<Record<string, AiBackendFactory>> = {
+  fake: () => new FakeAiBackend(),
+  anthropic: (cfg, deps) => new AnthropicAiBackend(cfg, deps),
+};
+
+// AiProvider
+this.backend = createAiBackend(env.ai.provider, env.ai, { fetch: (...a) => fetch(...a), warn: (m) => this.logger.warn(m) });
+```
+
+**What was used and why.** The Strategy pattern again, with dependency inversion. `AiProvider` keeps only the NestJS wiring and turns an `AiFailure` into the usual `AppError`. `AnthropicAiBackend` receives `fetch` and the logger from outside, so a test can give it a stub. The services still depend on `AiProvider` through NestJS injection, as before.
+
+**Effect.** The exact request to the Claude API (address, headers, body) and every failure (busy, refused, cut off, not JSON, no answer) are now tested without the network. Adding another provider is one class and one entry in `AI_BACKENDS`.
+
+**Why it fits here.** The AI service is the only part of the system that costs money per call and depends on an outside company. Being able to test it offline, and to swap it, is worth the one extra interface.
+
+### 5.7.7 Other Design Patterns Used
+
+**Strategy on the client (Fig. 5.7).** Every kind of game screen in Flutter is a class that implements `_Step` (`build` and `scored`). Before this round, `_buildSteps` chose the steps with a `switch` on the game type. It now reads a table, `_stepsByType` (`lib/features/games/presentation/game_player_page.dart`). Unknown types still fall back to "say it", as before.
+
+FIG: Figure_5.07_PT04_game_steps_client | Strategy for the game screens on the client
+
+**State and Observer (Fig. 5.8).** `LoadCubit<T>` (`lib/core/state/load_cubit.dart`) emits one of three states: `Loading`, `Loaded` or `LoadFailed`. Pages listen through `BlocBuilder` and draw a spinner, the data or the error. One generic class gives every screen the same three states, which is how the project meets its rule that every screen has loading, empty and error states.
+
+FIG: Figure_5.08_PT05_load_cubit_state | State and Observer with LoadCubit
+
+**Unit of work (Fig. 5.9).** `DbService.tx` opens a transaction and passes its client to a function. Every step of a use case runs on that client: the lock, the writes, the audit row and the notification. Either everything is saved or nothing is.
+
+FIG: Figure_5.09_PT06_transaction_unit_of_work | One transaction per use case
+
+**Chain of responsibility (Fig. 4.39).** A request passes the throttler, the authentication guard, the role checks and the validation pipe. Any of them can stop it. `AllExceptionsFilter` turns any error into the same JSON shape.
+
+**Repository with Either (Fig. 4.40).** Flutter pages never call `dio`. They call a repository that returns `Either<Failure, T>` and then show the error or the data.
+
+### 5.7.8 What the Structure Makes Easy
+
+TABLE: Typical changes and the files they touch
+| Change | Files touched | Code that does not change |
+|---|---|---|
+| Accept a new import format (for example TSV) | one reader in `table-readers.ts` or `file-readers.ts`, one line in `TABLE_READERS` | `readTable`, `CatalogService` |
+| Add a game type | one entry in `GAME_KINDS`, one sample in `language-games-fake.ts`, one `_Step` class and one line in `_stepsByType`, its label | `gameSchema`, `validateGame`, `LanguageGamesService`, `GamePlayerPage` |
+| Use another AI provider | one `AiBackend` class, one entry in `AI_BACKENDS` | `AiProvider`, both AI services |
+| Change the session date rule | `markedTooEarly` and its test | `CyclesService` |
+| Change who may manage a child | `canManageChild` | the seven services that call it |
+
+### 5.7.9 Where the Principles Are Not Fully Followed
+
+We did not apply every principle everywhere. Some places were left on purpose, and some are simply not cleaned yet.
+
+- **No repository layer on the server.** Services write SQL directly through `DbService`. This is deliberate: the SQL is short, the locks (`FOR UPDATE`) and constraints must be visible next to the rule they protect, and a repository per table would add about twenty classes that only forward calls.
+- **Flutter repositories have no interfaces.** The 13 repositories are concrete classes that depend on `ApiClient`. An interface for each would be dependency inversion on paper, but nothing in the app swaps them. Tests can still replace `ApiClient`. We will add an interface when a second implementation (for example offline mode) appears.
+- **`CyclesService` is large.** It holds the child's cycle, the sessions page and the dashboard (almost 480 lines). The rules inside it are separate (`cycle-rules.ts`), but the dashboard queries should move to their own service.
+- **The clock is still read directly in some places.** The authentication guard, the sign-in lock and the daily AI limits call `Date.now()` or `now()` in SQL. They are covered by the database's own clock or by end-to-end tests, so we left them.
+- **`switch` expressions for labels in the client.** Text, colour and icon per status are Dart `switch` expressions. The set of statuses is closed and the compiler warns when one is missing, so a registry would add nothing.
+- **Not run here.** The Flutter change was checked for syntax but not built, because the Flutter SDK is not installed in the documentation environment. The server changes were type-checked and the unit tests were run; the end-to-end tests still need a machine with the packages installed.
+
+### 5.7.10 Conclusion
+
+Most of the structure was already there: rules separated from services, one transaction contract, narrow access checks. This round added the pieces that were missing where the project expects growth: import formats, game types and AI providers. Each of these now changes by adding code, not by editing it, and each is proved by a test that adds a case without touching the core. Where a pattern would only add classes, we kept the simpler code and said so.

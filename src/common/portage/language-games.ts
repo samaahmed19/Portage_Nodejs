@@ -121,104 +121,14 @@ const common = {
 };
 
 /** JSON schema per game type, sent to the model as structured output (all objects closed). */
-export function gameSchema(type: GameType): Record<string, unknown> {
-  const wrap = (props: Record<string, unknown>, required: string[]) => ({
+export function gameSchema(type: string, kinds: Readonly<Record<string, GameKind>> = GAME_KINDS): Record<string, unknown> {
+  const kind = kinds[type];
+  return {
     type: 'object',
     additionalProperties: false,
-    required: ['title', 'intro', 'parentTip', ...required],
-    properties: { ...common, ...props },
-  });
-  switch (type) {
-    case 'picture_choice':
-      return wrap({ rounds: { type: 'array', items: choiceRound, description: '3 to 5 rounds' } }, ['rounds']);
-    case 'story_questions':
-      return wrap(
-        {
-          scenes: {
-            type: 'array',
-            description: '3 to 5 scenes of a tiny story',
-            items: { type: 'object', additionalProperties: false, required: ['text', 'picture'], properties: { text: str('One short sentence'), picture } },
-          },
-          questions: { type: 'array', items: choiceRound, description: '2 or 3 questions about the story' },
-        },
-        ['scenes', 'questions'],
-      );
-    case 'sequence':
-      return wrap(
-        {
-          rounds: {
-            type: 'array',
-            description: '2 or 3 rounds',
-            items: {
-              type: 'object',
-              additionalProperties: false,
-              required: ['prompt', 'cards'],
-              properties: {
-                prompt: str('What the child puts in order'),
-                cards: {
-                  type: 'array',
-                  description: '3 to 5 cards in the RIGHT order (the app shuffles them)',
-                  items: { type: 'object', additionalProperties: false, required: ['text', 'picture'], properties: { text: str('A very short step'), picture } },
-                },
-              },
-            },
-          },
-        },
-        ['rounds'],
-      );
-    case 'follow_steps':
-      return wrap(
-        {
-          rounds: {
-            type: 'array',
-            description: '3 to 5 rounds',
-            items: {
-              type: 'object',
-              additionalProperties: false,
-              required: ['instruction', 'targets', 'distractors'],
-              properties: {
-                instruction: str('Two or three simple steps in one sentence, e.g. "المس الكورة وبعدين العربية"'),
-                targets: { type: 'array', items: picture, description: 'The pictures to touch, in order (2 or 3)' },
-                distractors: { type: 'array', items: picture, description: '1 to 3 other pictures shown too' },
-              },
-            },
-          },
-        },
-        ['rounds'],
-      );
-    case 'say_it':
-      return wrap(
-        {
-          rounds: {
-            type: 'array',
-            description: '3 to 5 rounds',
-            items: {
-              type: 'object',
-              additionalProperties: false,
-              required: ['prompt', 'picture', 'example'],
-              properties: { prompt: str('What the parent asks'), picture, example: str('An example of a good answer by the child') },
-            },
-          },
-        },
-        ['rounds'],
-      );
-    case 'yes_no':
-      return wrap(
-        {
-          rounds: {
-            type: 'array',
-            description: '3 to 5 rounds',
-            items: {
-              type: 'object',
-              additionalProperties: false,
-              required: ['prompt', 'answer'],
-              properties: { prompt: str('A yes or no question, e.g. "قطة وبطة شبه بعض؟"'), answer: { type: 'boolean' } },
-            },
-          },
-        },
-        ['rounds'],
-      );
-  }
+    required: ['title', 'intro', 'parentTip', ...kind.required],
+    properties: { ...common, ...kind.fields },
+  };
 }
 
 /** Words a game for small children must not contain (fear, violence, adult things). Checked after generation. */
@@ -241,11 +151,156 @@ const inRange = (n: number, [lo, hi]: readonly [number, number]) => n >= lo && n
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const isPic = (v: unknown) => typeof v === 'string' && v in PICTURES;
 
+/** What a game type gets to report problems: `need` records one, `choice` checks a multiple-choice round. */
+export interface GameCheck {
+  need(ok: boolean, path: string, problem: string): void;
+  choice(round: Record<string, unknown>, path: string): void;
+}
+
+/**
+ * WHY: the six game types used to be two switches on the type in this file (schema and checks) and a third
+ * in the fake provider, so adding a type meant editing three places. Each type is now one GameKind: the
+ * fields it adds to the schema and the checks it adds to validateGame(). A new type is one new entry,
+ * and gameSchema()/validateGame() do not change (Strategy, open/closed).
+ */
+export interface GameKind {
+  /** Properties this type adds to title / intro / parentTip. */
+  readonly fields: Record<string, unknown>;
+  /** Which of those properties are required. */
+  readonly required: string[];
+  /** Checks the schema cannot express (counts, library pictures, repeats). */
+  validate(content: Record<string, unknown>, check: GameCheck): void;
+}
+
+const roundsOf = (c: Record<string, unknown>) => arr(c.rounds) as Record<string, unknown>[];
+const filled = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+const roundList = (description: string, item: Record<string, unknown>) => ({ rounds: { type: 'array', description, items: item } });
+
+export const GAME_KINDS: Record<GameType, GameKind> = {
+  picture_choice: {
+    fields: { rounds: { type: 'array', items: choiceRound, description: '3 to 5 rounds' } },
+    required: ['rounds'],
+    validate(c, { need, choice }) {
+      const rounds = roundsOf(c);
+      need(inRange(rounds.length, [3, 5]), 'rounds', 'needs 3 to 5 rounds');
+      rounds.forEach((r, i) => choice(r, `rounds[${i}]`));
+    },
+  },
+  story_questions: {
+    fields: {
+      scenes: {
+        type: 'array',
+        description: '3 to 5 scenes of a tiny story',
+        items: { type: 'object', additionalProperties: false, required: ['text', 'picture'], properties: { text: str('One short sentence'), picture } },
+      },
+      questions: { type: 'array', items: choiceRound, description: '2 or 3 questions about the story' },
+    },
+    required: ['scenes', 'questions'],
+    validate(c, { need, choice }) {
+      const scenes = arr(c.scenes) as Record<string, unknown>[];
+      const qs = arr(c.questions) as Record<string, unknown>[];
+      need(inRange(scenes.length, LIMITS.scenes), 'scenes', 'needs 3 to 5 scenes');
+      scenes.forEach((s, i) => {
+        need(filled(s.text), `scenes[${i}].text`, 'missing');
+        need(isPic(s.picture), `scenes[${i}].picture`, 'not in the picture library');
+      });
+      need(inRange(qs.length, [2, 3]), 'questions', 'needs 2 or 3 questions');
+      qs.forEach((q, i) => choice(q, `questions[${i}]`));
+    },
+  },
+  sequence: {
+    fields: roundList('2 or 3 rounds', {
+      type: 'object',
+      additionalProperties: false,
+      required: ['prompt', 'cards'],
+      properties: {
+        prompt: str('What the child puts in order'),
+        cards: {
+          type: 'array',
+          description: '3 to 5 cards in the RIGHT order (the app shuffles them)',
+          items: { type: 'object', additionalProperties: false, required: ['text', 'picture'], properties: { text: str('A very short step'), picture } },
+        },
+      },
+    }),
+    required: ['rounds'],
+    validate(c, { need }) {
+      const rounds = roundsOf(c);
+      need(inRange(rounds.length, [2, 3]), 'rounds', 'needs 2 or 3 rounds');
+      rounds.forEach((r, i) => {
+        const cards = arr(r.cards) as Record<string, unknown>[];
+        need(filled(r.prompt), `rounds[${i}].prompt`, 'missing');
+        need(inRange(cards.length, LIMITS.cards), `rounds[${i}].cards`, 'needs 3 to 5 cards');
+        cards.forEach((k, j) => need(isPic(k.picture), `rounds[${i}].cards[${j}].picture`, 'not in the picture library'));
+      });
+    },
+  },
+  follow_steps: {
+    fields: roundList('3 to 5 rounds', {
+      type: 'object',
+      additionalProperties: false,
+      required: ['instruction', 'targets', 'distractors'],
+      properties: {
+        instruction: str('Two or three simple steps in one sentence, e.g. "المس الكورة وبعدين العربية"'),
+        targets: { type: 'array', items: picture, description: 'The pictures to touch, in order (2 or 3)' },
+        distractors: { type: 'array', items: picture, description: '1 to 3 other pictures shown too' },
+      },
+    }),
+    required: ['rounds'],
+    validate(c, { need }) {
+      const rounds = roundsOf(c);
+      need(inRange(rounds.length, [3, 5]), 'rounds', 'needs 3 to 5 rounds');
+      rounds.forEach((r, i) => {
+        const t = arr(r.targets);
+        const d = arr(r.distractors);
+        need(filled(r.instruction), `rounds[${i}].instruction`, 'missing');
+        need(inRange(t.length, [2, 3]) && t.every(isPic), `rounds[${i}].targets`, 'needs 2 or 3 library pictures');
+        need(inRange(d.length, [1, 3]) && d.every(isPic), `rounds[${i}].distractors`, 'needs 1 to 3 library pictures');
+        need(new Set([...t, ...d]).size === t.length + d.length, `rounds[${i}]`, 'a picture is repeated');
+      });
+    },
+  },
+  say_it: {
+    fields: roundList('3 to 5 rounds', {
+      type: 'object',
+      additionalProperties: false,
+      required: ['prompt', 'picture', 'example'],
+      properties: { prompt: str('What the parent asks'), picture, example: str('An example of a good answer by the child') },
+    }),
+    required: ['rounds'],
+    validate(c, { need }) {
+      const rounds = roundsOf(c);
+      need(inRange(rounds.length, [3, 5]), 'rounds', 'needs 3 to 5 rounds');
+      rounds.forEach((r, i) => {
+        need(filled(r.prompt), `rounds[${i}].prompt`, 'missing');
+        need(isPic(r.picture), `rounds[${i}].picture`, 'not in the picture library');
+        need(filled(r.example), `rounds[${i}].example`, 'missing');
+      });
+    },
+  },
+  yes_no: {
+    fields: roundList('3 to 5 rounds', {
+      type: 'object',
+      additionalProperties: false,
+      required: ['prompt', 'answer'],
+      properties: { prompt: str('A yes or no question, e.g. "قطة وبطة شبه بعض؟"'), answer: { type: 'boolean' } },
+    }),
+    required: ['rounds'],
+    validate(c, { need }) {
+      const rounds = roundsOf(c);
+      need(inRange(rounds.length, [3, 5]), 'rounds', 'needs 3 to 5 rounds');
+      rounds.forEach((r, i) => {
+        need(filled(r.prompt), `rounds[${i}].prompt`, 'missing');
+        need(typeof r.answer === 'boolean', `rounds[${i}].answer`, 'must be true or false');
+      });
+    },
+  },
+};
+
 /**
  * Checks a game's content (from the AI or edited by the specialist). Returns every problem found; [] = valid.
  * Structured output already enforces the shape; this adds the limits the schema cannot express and the word checks.
  */
-export function validateGame(type: GameType, content: unknown): GameProblem[] {
+export function validateGame(type: string, content: unknown, kinds: Readonly<Record<string, GameKind>> = GAME_KINDS): GameProblem[] {
   const p: GameProblem[] = [];
   const c = (content ?? {}) as Record<string, unknown>;
   const need = (ok: boolean, path: string, problem: string) => {
@@ -267,60 +322,7 @@ export function validateGame(type: GameType, content: unknown): GameProblem[] {
     need(Number.isInteger(r.answer) && (r.answer as number) >= 0 && (r.answer as number) < opts.length, `${path}.answer`, 'not one of the options');
   };
 
-  const rounds = arr(c.rounds) as Record<string, unknown>[];
-  switch (type) {
-    case 'picture_choice':
-      need(inRange(rounds.length, [3, 5]), 'rounds', 'needs 3 to 5 rounds');
-      rounds.forEach((r, i) => choice(r, `rounds[${i}]`));
-      break;
-    case 'story_questions': {
-      const scenes = arr(c.scenes) as Record<string, unknown>[];
-      const qs = arr(c.questions) as Record<string, unknown>[];
-      need(inRange(scenes.length, LIMITS.scenes), 'scenes', 'needs 3 to 5 scenes');
-      scenes.forEach((s, i) => {
-        need(typeof s.text === 'string' && s.text.trim().length > 0, `scenes[${i}].text`, 'missing');
-        need(isPic(s.picture), `scenes[${i}].picture`, 'not in the picture library');
-      });
-      need(inRange(qs.length, [2, 3]), 'questions', 'needs 2 or 3 questions');
-      qs.forEach((q, i) => choice(q, `questions[${i}]`));
-      break;
-    }
-    case 'sequence':
-      need(inRange(rounds.length, [2, 3]), 'rounds', 'needs 2 or 3 rounds');
-      rounds.forEach((r, i) => {
-        const cards = arr(r.cards) as Record<string, unknown>[];
-        need(typeof r.prompt === 'string' && r.prompt.trim().length > 0, `rounds[${i}].prompt`, 'missing');
-        need(inRange(cards.length, LIMITS.cards), `rounds[${i}].cards`, 'needs 3 to 5 cards');
-        cards.forEach((k, j) => need(isPic(k.picture), `rounds[${i}].cards[${j}].picture`, 'not in the picture library'));
-      });
-      break;
-    case 'follow_steps':
-      need(inRange(rounds.length, [3, 5]), 'rounds', 'needs 3 to 5 rounds');
-      rounds.forEach((r, i) => {
-        const t = arr(r.targets);
-        const d = arr(r.distractors);
-        need(typeof r.instruction === 'string' && r.instruction.trim().length > 0, `rounds[${i}].instruction`, 'missing');
-        need(inRange(t.length, [2, 3]) && t.every(isPic), `rounds[${i}].targets`, 'needs 2 or 3 library pictures');
-        need(inRange(d.length, [1, 3]) && d.every(isPic), `rounds[${i}].distractors`, 'needs 1 to 3 library pictures');
-        need(new Set([...t, ...d]).size === t.length + d.length, `rounds[${i}]`, 'a picture is repeated');
-      });
-      break;
-    case 'say_it':
-      need(inRange(rounds.length, [3, 5]), 'rounds', 'needs 3 to 5 rounds');
-      rounds.forEach((r, i) => {
-        need(typeof r.prompt === 'string' && r.prompt.trim().length > 0, `rounds[${i}].prompt`, 'missing');
-        need(isPic(r.picture), `rounds[${i}].picture`, 'not in the picture library');
-        need(typeof r.example === 'string' && r.example.trim().length > 0, `rounds[${i}].example`, 'missing');
-      });
-      break;
-    case 'yes_no':
-      need(inRange(rounds.length, [3, 5]), 'rounds', 'needs 3 to 5 rounds');
-      rounds.forEach((r, i) => {
-        need(typeof r.prompt === 'string' && r.prompt.trim().length > 0, `rounds[${i}].prompt`, 'missing');
-        need(typeof r.answer === 'boolean', `rounds[${i}].answer`, 'must be true or false');
-      });
-      break;
-  }
+  kinds[type]?.validate(c, { need, choice });
 
   const all: { path: string; text: string }[] = [];
   texts(c, '', all);

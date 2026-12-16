@@ -31,42 +31,32 @@ export function fakeGame(req: JsonRequest): JsonResult {
     ],
     answer: 0,
   });
-  let data: Record<string, unknown>;
-  switch (req.hint?.gameType ?? 'say_it') {
-    case 'picture_choice':
-      data = { ...base, rounds: [choice('فين الكورة؟'), choice('إيه اللي بنلعب بيه؟'), choice('فين الحاجة المدورة؟')] };
-      break;
-    case 'story_questions':
-      data = {
-        ...base,
-        scenes: [
-          { text: 'سارة صحيت الصبح.', picture: 'sun' },
-          { text: 'شربت كوباية لبن.', picture: 'cup' },
-          { text: 'لعبت بالكورة.', picture: 'ball' },
-        ],
-        questions: [choice('سارة لعبت بإيه؟'), { ...choice('سارة شربت إيه؟'), options: [{ picture: 'cup', label: 'كوباية', count: 1 }, { picture: 'cake', label: 'تورتة', count: 1 }], answer: 0 }],
-      };
-      break;
-    case 'sequence':
-      data = {
-        ...base,
-        rounds: [
-          { prompt: 'رتّب الحكاية', cards: [{ text: 'نصحى', picture: 'sun' }, { text: 'نلبس', picture: 'shirt' }, { text: 'ننزل', picture: 'door' }] },
-          { prompt: 'رتّب الحكاية', cards: [{ text: 'نجيب الكتاب', picture: 'book' }, { text: 'نقرا', picture: 'eye' }, { text: 'ننام', picture: 'bed' }] },
-        ],
-      };
-      break;
-    case 'follow_steps':
-      data = {
-        ...base,
-        rounds: [0, 1, 2].map((i) => ({ instruction: 'المس الأولى وبعدين التانية', targets: [p(i * 4), p(i * 4 + 1)], distractors: [p(i * 4 + 2)] })),
-      };
-      break;
-    case 'yes_no':
-      data = { ...base, rounds: [{ prompt: 'قطة وبطة شبه بعض؟', answer: true }, { prompt: 'كورة وعربية شبه بعض؟', answer: false }, { prompt: 'نار ودار شبه بعض؟', answer: true }] };
-      break;
-    default:
-      data = { ...base, rounds: [0, 1, 2].map((i) => ({ prompt: 'إيه ده؟', picture: p(i), example: 'ده حاجة حلوة' })) };
-  }
+  // One sample per game type, looked up in a table (no switch to edit when a type is added).
+  const samples: Record<string, () => Record<string, unknown>> = {
+    picture_choice: () => ({ ...base, rounds: [choice('فين الكورة؟'), choice('إيه اللي بنلعب بيه؟'), choice('فين الحاجة المدورة؟')] }),
+    story_questions: () => ({
+      ...base,
+      scenes: [
+        { text: 'سارة صحيت الصبح.', picture: 'sun' },
+        { text: 'شربت كوباية لبن.', picture: 'cup' },
+        { text: 'لعبت بالكورة.', picture: 'ball' },
+      ],
+      questions: [choice('سارة لعبت بإيه؟'), { ...choice('سارة شربت إيه؟'), options: [{ picture: 'cup', label: 'كوباية', count: 1 }, { picture: 'cake', label: 'تورتة', count: 1 }], answer: 0 }],
+    }),
+    sequence: () => ({
+      ...base,
+      rounds: [
+        { prompt: 'رتّب الحكاية', cards: [{ text: 'نصحى', picture: 'sun' }, { text: 'نلبس', picture: 'shirt' }, { text: 'ننزل', picture: 'door' }] },
+        { prompt: 'رتّب الحكاية', cards: [{ text: 'نجيب الكتاب', picture: 'book' }, { text: 'نقرا', picture: 'eye' }, { text: 'ننام', picture: 'bed' }] },
+      ],
+    }),
+    follow_steps: () => ({
+      ...base,
+      rounds: [0, 1, 2].map((i) => ({ instruction: 'المس الأولى وبعدين التانية', targets: [p(i * 4), p(i * 4 + 1)], distractors: [p(i * 4 + 2)] })),
+    }),
+    yes_no: () => ({ ...base, rounds: [{ prompt: 'قطة وبطة شبه بعض؟', answer: true }, { prompt: 'كورة وعربية شبه بعض؟', answer: false }, { prompt: 'نار ودار شبه بعض؟', answer: true }] }),
+    say_it: () => ({ ...base, rounds: [0, 1, 2].map((i) => ({ prompt: 'إيه ده؟', picture: p(i), example: 'ده حاجة حلوة' })) }),
+  };
+  const data = (samples[req.hint?.gameType ?? 'say_it'] ?? samples.say_it)();
   return { data, model: 'fake', inputTokens: 0, outputTokens: 0 };
 }

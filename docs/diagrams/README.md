@@ -1,6 +1,6 @@
 # Trisomy diagrams
 
-53 UML diagrams drawn from the code of `phase-9-language-games` (phases 1 to 9b), measured 2026-12-16.
+62 UML diagrams drawn from the code (phases 1 to 9b plus the SOLID round of phase 11), measured 2026-12-16.
 
 | Folder | What |
 |---|---|
@@ -10,10 +10,10 @@
 | `Trisomy_Diagrams_Explained.html` | Every diagram explained in Arabic and English, with the status table |
 | `verify-report.md` | Result of the last check against the code |
 
-Sets: use case (6), class (7, the last one a dependency matrix), sequence (9), activity (6, three with swimlanes), state (7), ERD (6, generated from `migrations/`), architecture (6), DFD (3), design patterns (3).
+Sets: use case (6), class (7, the last one a dependency matrix), sequence (9), activity (6, three with swimlanes), state (7), ERD (6, generated from `migrations/`), architecture (6), DFD (3), SOLID class fragments (6), design patterns (6).
 
 ## Rules followed
-- The code is the only reference: ERDs come from `schema_from_sql.py` (checked against a migrated PostgreSQL 16: 277 columns, 53 foreign keys, no difference); class attributes are read from the same schema and the build fails on an unknown column; `verify.py` looks up every table, column, class, method, route and error code shown (494 names, none missing).
+- The code is the only reference: ERDs come from `schema_from_sql.py` (checked against a migrated PostgreSQL 16: 277 columns, 53 foreign keys, no difference); class attributes are read from the same schema and the build fails on an unknown column; `verify.py` looks up every table, column, class, method, route and error code shown (584 names, none missing).
 - One style: brand border `#3557C9`, light fills, notes in amber, Arial; at most about 15 elements per diagram.
 
 ## Rebuild

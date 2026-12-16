@@ -1,19 +1,8 @@
-import { parseCsv } from '../common/portage/csv';
 import { tableFromPdfLines } from '../common/portage/catalog-rules';
-import { readXlsxTable } from '../common/portage/xlsx';
+import { csvReader, pickReader, TableReader, xlsxReader } from '../common/portage/table-readers';
 import { AppError } from '../common/errors/app-error';
 
 export type SourceFormat = 'csv' | 'xlsx' | 'pdf';
-
-/** File type from its bytes (never from the name alone). */
-export function sniffFormat(buf: Buffer): SourceFormat | null {
-  if (buf.length > 4 && buf.toString('ascii', 0, 5) === '%PDF-') return 'pdf';
-  // .xlsx = a ZIP archive.
-  if (buf.length > 4 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04) return 'xlsx';
-  // CSV / plain text: no NUL bytes.
-  if (buf.length && !buf.subarray(0, 4096).includes(0)) return 'csv';
-  return null;
-}
 
 // Native dynamic import (the build is CommonJS; pdfjs-dist ships ES modules only).
 const importEsm = new Function('s', 'return import(s)') as (s: string) => Promise<any>;
@@ -54,14 +43,26 @@ export async function readPdfLines(buf: Buffer): Promise<string[]> {
   return lines;
 }
 
+export const pdfReader: TableReader = {
+  format: 'pdf',
+  canRead: (buf) => buf.length > 4 && buf.toString('ascii', 0, 5) === '%PDF-',
+  read: async (buf) => tableFromPdfLines(await readPdfLines(buf)),
+};
+
+/** The supported formats, most specific first (CSV accepts almost any text, so it comes last). */
+export const TABLE_READERS: readonly TableReader[] = [pdfReader, xlsxReader, csvReader];
+
+/** File type from its bytes (never from the name alone). */
+export function sniffFormat(buf: Buffer): SourceFormat | null {
+  return (pickReader(buf, TABLE_READERS)?.format as SourceFormat | undefined) ?? null;
+}
+
 /** Any supported file → table (first row = headers). */
-export async function readTable(buf: Buffer): Promise<{ format: SourceFormat; table: string[][] }> {
-  const format = sniffFormat(buf);
-  if (!format) throw new AppError(400, 'UNSUPPORTED_FILE', 'Use an Excel (.xlsx), CSV or PDF file');
+export async function readTable(buf: Buffer, readers: readonly TableReader[] = TABLE_READERS): Promise<{ format: SourceFormat; table: string[][] }> {
+  const reader = pickReader(buf, readers);
+  if (!reader) throw new AppError(400, 'UNSUPPORTED_FILE', 'Use an Excel (.xlsx), CSV or PDF file');
   try {
-    if (format === 'csv') return { format, table: parseCsv(buf.toString('utf8')) };
-    if (format === 'xlsx') return { format, table: readXlsxTable(buf) };
-    return { format, table: tableFromPdfLines(await readPdfLines(buf)) };
+    return { format: reader.format as SourceFormat, table: await reader.read(buf) };
   } catch (err) {
     if (err instanceof AppError) throw err;
     throw new AppError(400, 'IMPORT_PARSE_FAILED', 'The file could not be read');

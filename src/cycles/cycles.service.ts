@@ -6,7 +6,7 @@ import { ProfileService } from '../profile/profile.service';
 import { AssessmentsService } from '../assessments/assessments.service';
 import { AppError, badRequest, notFound } from '../common/errors/app-error';
 import { AuthUser, ChildRef, canManageChild, canSeeChild, isCenterAdmin, isPlatform } from '../common/auth/auth-user';
-import { CYCLE_WEEKS, attendanceRate, cleanLayout, cycleState, parseSessionStatus } from '../common/portage/cycle-rules';
+import { CYCLE_WEEKS, attendanceRate, cleanLayout, cycleState, parseSessionStatus, markedTooEarly } from '../common/portage/cycle-rules';
 import { generateCycleSessions } from './session-schedule';
 import { NotificationsService } from '../notifications/notifications.service';
 
@@ -218,7 +218,7 @@ export class CyclesService {
       if (dto.status !== undefined && status === undefined) {
         throw badRequest('VALIDATION_FAILED', 'status must be scheduled, done, missed or cancelled', { status: 'invalid' });
       }
-      if (status && status !== 'scheduled' && status !== 'cancelled' && s.scheduled_at.getTime() > Date.now() + 12 * 60 * 60 * 1000) {
+      if (markedTooEarly(status, s.scheduled_at, new Date())) {
         throw new AppError(409, 'SESSION_IN_FUTURE', 'A session can be marked done or missed on its day or after');
       }
       const at = dto.scheduledAt ? new Date(dto.scheduledAt) : null;

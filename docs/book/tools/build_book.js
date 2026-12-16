@@ -376,8 +376,8 @@ const pageProps = {
     },
   },
 };
-const footer = () => new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 22 })] })] });
-const header = () => new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: '8EA0BF', space: 2 } }, children: [new TextRun({ text: 'Graduation Project 2026 / 2027 | Smart Portage', font: FONT, size: 18, italics: true, color: '555555' })] })] });
+// The running title sits in the footer with the page number (no header): it leaves the top of each page to the chapter text.
+const footer = () => new Footer({ children: [new Paragraph({ tabStops: [{ type: d.TabStopType.RIGHT, position: CONTENT_W }], border: { top: { style: BorderStyle.SINGLE, size: 4, color: '8EA0BF', space: 4 } }, children: [new TextRun({ text: 'Graduation Project 2026 / 2027 | Trisomy (Smart Portage)', font: FONT, size: 18, italics: true, color: '555555' }), new TextRun({ text: '\t', font: FONT, size: 18 }), new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 20 })] })] });
 
 const doc = new Document({
   creator: 'Smart Portage team', title: PART === 'ch23' ? 'Smart Portage - Chapters Two and Three' : 'Smart Portage - Graduation Project Book',
@@ -392,8 +392,8 @@ const doc = new Document({
   numbering: { config: [{ reference: 'bullets', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 540, hanging: 270 } } } }] }] },
   sections: [
     { properties: { ...pageProps }, children: coverPage() },
-    { properties: { ...pageProps, page: { ...pageProps.page, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footer() }, headers: { default: header() }, children: fill(front) },
-    { properties: { ...pageProps, page: { ...pageProps.page, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } }, footers: { default: footer() }, headers: { default: header() }, children: body },
+    { properties: { ...pageProps, page: { ...pageProps.page, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footer() }, children: fill(front) },
+    { properties: { ...pageProps, page: { ...pageProps.page, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } }, footers: { default: footer() }, children: body },
   ],
 });
 

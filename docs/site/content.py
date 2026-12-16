@@ -80,7 +80,7 @@ The API must run on `http://localhost:5000`. Open `http://localhost:8090`.
 - **Phase 9b (`guides` feature):** `GuideJobPanel` (progress + stop) for the background run; `ActivityGuideTile` with approve, edit (`GuideEditPage`) and withdraw; the family sees the approved guide inside the weekly plan.
 """),
  ("diagrams", "Diagrams", """
-53 UML diagrams drawn from the code live in the backend repo under `docs/diagrams` (draw.io files, SVG, PNG and the Python sources). `docs/diagrams/Trisomy_Diagrams_Explained.html` explains each one in Arabic and English.
+62 UML diagrams drawn from the code live in the backend repo under `docs/diagrams` (draw.io files, SVG, PNG and the Python sources). `docs/diagrams/Trisomy_Diagrams_Explained.html` explains each one in Arabic and English.
 """),
 ]
 FE_AR = [
@@ -131,7 +131,7 @@ flutter run -d web-server --web-port 8090 --dart-define-from-file=env/dev.json
 - **مرحلة 9b (الأدلة):** تشغيل في الخلفية بيكتب دليل "إزاي أعمل النشاط" لكل نشاط، بزرار إيقاف؛ المركز يوافق على نسخته ويعدلها، والأهل بيشوفوا النسخة الموافق عليها بس.
 """),
  ("diagrams", "الديجرامز", """
-53 ديجرام UML متطلعين من الكود، في ريبو الباك تحت `docs/diagrams` (ملفات draw.io وصور وسورس بايثون). الشرح بالعربي والإنجليزي في `docs/diagrams/Trisomy_Diagrams_Explained.html`.
+62 ديجرام UML متطلعين من الكود، في ريبو الباك تحت `docs/diagrams` (ملفات draw.io وصور وسورس بايثون). الشرح بالعربي والإنجليزي في `docs/diagrams/Trisomy_Diagrams_Explained.html`.
 """),
 ]
 
@@ -212,11 +212,11 @@ Node.js 22 + **NestJS 11** + **PostgreSQL 16** through the `pg` driver with para
 
 | Item | Value |
 |---|---|
-| TypeScript files in `src` / lines | 94 / 8,709 |
+| TypeScript files in `src` / lines | 96 / 8,833 |
 | Controllers / services / routes | 15 / 20 / 97 |
 | Migrations / tables | 10 / 24 |
 | Stable error codes | 43 |
-| Unit tests | 54 in 8 files (all pass, 2026-12-16) |
+| Unit tests | 69 in 9 files (all pass, 2026-12-16) |
 """),
  ("layers", "Layers", """
 - `configure-app.ts`: `/api` prefix, helmet, CORS from `CLIENT_URL`, `ValidationPipe` (whitelist + transform), `AllExceptionsFilter`. Used by `main.ts` **and** the e2e tests.
@@ -513,7 +513,7 @@ BOOK_AR = [
 """),
  ("ch5", "الفصل 5: التنفيذ", """
 - **حجم الكود:**
-  - السيرفر: 94 ملف، و8,709 سطر، و97 route.
+  - السيرفر: 96 ملف، و8,833 سطر، و97 route.
   - التطبيق: 119 ملف، و15,993 سطر، و16 feature.
 - **السيرفر:** إزاي بيبدأ، والداتابيز، والدخول والجلسات والـ guards، والحسابات، والكتالوج، ومحرك التقييم، والضيف، والخطة ومتابعتها (masteryChange)، والدورة والجلسات وأقفال البدء، ولوحة المتابعة، والإشعارات والسجل، والأخطاء.
 - **التطبيق:** التقسيمة، والجلسة والتنقل، والفورمز والمشاركة، ودبدوب الجودة، وشاشات الأنشطة والتقييم والتقرير والمتابعة والدورة ولوحة المتابعة والإشعارات والسجل والبحث، والترجمة.
@@ -522,7 +522,7 @@ BOOK_AR = [
 """),
  ("ch6", "الفصل 6: الاختبار", """
 - **67 حالة اختبار (T-01 لحد T-67):**
-  - 54 unit test اتشغلوا ونجحوا (16-12-2026).
+  - 69 unit test اتشغلوا ونجحوا (16-12-2026).
   - 19 e2e متكتبين ولسه ما اتشغلوش.
   - 5 يدوي اتعملوا (منهم الـ migrations وتجميع الإشعارات على PostgreSQL).
   - 6 لسه مخطط ليهم.

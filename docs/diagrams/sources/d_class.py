@@ -148,7 +148,7 @@ def c5():
 # ------------------------------------------------------------------------------------------------- 6 AI
 def c6():
     d = Diagram("CL06_ai", "Class 6: generative AI: activity guides and language games", rankdir="TB", nodesep=0.55, ranksep=0.8)
-    d.node("Prov", "AiProvider", "class", lines=[[("- env: AppEnv", "")], ["+ isConfigured: bool", "+ json(req): JsonResult"]])
+    d.node("Prov", "AiProvider", "class", lines=[[("- backend: AiBackend", "")], ["+ isConfigured: bool", "+ json(req): JsonResult"]])
     d.node("G", "ActivityGuide", "class", lines=[attrs("activity_guides", ["id", "guide_key", "item_no", "status", "source_model", "prompt_version"]), []])
     d.node("CG", "CenterGuide", "class", lines=[attrs("center_guides", ["guide_key", "edited", "approved_at"]), []])
     d.node("J", "GuideJob", "class", lines=[attrs("guide_jobs", ["id", "status", "total", "done", "failed"]), []])

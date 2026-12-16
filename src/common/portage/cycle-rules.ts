@@ -119,3 +119,11 @@ export function cleanLayout(v: { order?: unknown; hidden?: unknown }): { order: 
   const order = keep(v.order);
   return { order: [...order, ...DASHBOARD_CARDS.filter((k) => !order.includes(k))], hidden: keep(v.hidden) };
 }
+
+/**
+ * WHY: this check used to read the clock (Date.now()) inside CyclesService, so it could not be tested.
+ * The time is now a parameter. Done or missed may be recorded from the session's day on (12 hours of slack).
+ */
+export function markedTooEarly(status: SessionStatus | undefined, scheduledAt: Date, now: Date): boolean {
+  return !!status && status !== 'scheduled' && status !== 'cancelled' && scheduledAt.getTime() > now.getTime() + 12 * 60 * 60 * 1000;
+}
