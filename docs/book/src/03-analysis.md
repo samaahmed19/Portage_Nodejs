@@ -255,7 +255,7 @@ TABLE: User stories by epic
 
 ## 3.3 System Models
 
-The requirements above are the basis of the models below. The models were redrawn for this version (phases 1 to 9b, measured on 16 December 2026) straight from the code. Every name in them (tables, columns, classes, methods, routes, error codes) was checked against the source by a script (`docs/diagrams/sources/verify.py`: 62 diagrams, 584 names, none missing; the nine SOLID and pattern fragments are in Section 4.7), and the ERDs are generated from the migrations rather than drawn by hand. Each diagram also exists as an editable draw.io file in `docs/diagrams/drawio`.
+The requirements above are the basis of the models below. The models were redrawn for this version (phases 1 to 9b, measured on 16 December 2026) straight from the code. Every name in them (tables, columns, classes, methods, routes, error codes) was checked against the source by a script (`docs/diagrams/sources/verify.py`: 62 diagrams, 584 names, none missing), and the ERDs are generated from the migrations rather than drawn by hand. Each diagram also exists as an editable draw.io file in `docs/diagrams/drawio`.
 
 ### 3.3.1 Use-Case Diagrams
 
